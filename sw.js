@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alpaka-offline-v1';
+const CACHE_NAME = 'alpaka-offline-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,10 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+
+  const url = new URL(e.request.url);
+  // Zapytania do Arkusza Google (inna domena) zawsze idą bezpośrednio do sieci, bez cache
+  if (url.origin !== self.location.origin) return;
 
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
