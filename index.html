@@ -48,7 +48,8 @@ input#cardNo{font-weight:700;font-size:15px;padding:11px 8px}
 .q-days,.q-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .d-chip{flex:1;background:#e2e8f0;color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;padding:7px 2px;font-size:12px;font-weight:700;cursor:pointer}
 .t-chip{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:14px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer}
-.due-p{margin-top:6px;font-size:12px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:6px 10px;display:none}
+.money-box{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f0fdfa;border:1.5px solid #5eead4;color:#0f766e;font-size:13px;font-weight:700;display:none;justify-content:space-between;align-items:center}
+.money-box.paid{background:#dcfce7;border-color:#86efac;color:#166534}
 .btns{display:flex;gap:8px;margin-top:14px}
 button.act{flex:1;border:0;border-radius:12px;padding:15px 8px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;line-height:1.25}
 .blue{background:#1d4ed8}.green{background:#15803d}
@@ -72,23 +73,26 @@ button.act.sent{opacity:.72}
 .f-pill{flex:1;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .f-pill.active{background:#0f172a;color:#fff;border-color:#0f172a}
 .f-pill.u-pill.active{background:#ea580c;border-color:#ea580c}
-.o-list{display:flex;flex-direction:column;gap:10px;max-height:68vh;overflow-y:auto;padding-right:2px}
-.o-card{border:1.5px solid #cbd5e1;border-radius:12px;padding:11px 12px;background:#f8fafc}
-.o-card.urgent{border-color:#fb923c;background:#fff7ed}
-.o-card.ready{border-color:#86efac;background:#f0fdf4}
-.o-card.picked{border-color:#cbd5e1;background:#f1f5f9;opacity:.85}
-.oc-t{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
-.oc-n{font-weight:800;font-size:13.5px;color:#0f172a;word-break:break-word}
-.oc-s{font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;background:#dbeafe;color:#1e40af;white-space:nowrap;flex-shrink:0}
+.o-list{display:flex;flex-direction:column;gap:12px;max-height:70vh;overflow-y:auto;padding-right:2px}
+.o-card{border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.o-card.urgent{border-color:#fb923c;background:#fffaf5}
+.o-card.ready{border-color:#86efac;background:#f4fbf7}
+.o-card.picked{border-color:#cbd5e1;background:#f8fafc;opacity:.8}
+.oc-t{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+.oc-n{font-weight:800;font-size:14.5px;color:#0f172a}
+.oc-s{font-size:11px;font-weight:800;padding:4px 9px;border-radius:12px;background:#dbeafe;color:#1e40af;white-space:nowrap}
 .o-card.urgent .oc-s{background:#ffedd5;color:#9a3412}
 .o-card.ready .oc-s{background:#dcfce7;color:#166534}
 .o-card.picked .oc-s{background:#e2e8f0;color:#475569}
-.oc-m{font-size:13px;color:#334155;margin-bottom:4px}
-.oc-no{font-size:12px;color:#0f172a;background:rgba(255,255,255,.8);border-left:3px solid #64748b;padding:4px 8px;border-radius:4px;margin-bottom:5px}
-.oc-sm{font-size:11.5px;color:#475569;font-weight:600;margin-bottom:8px}
-.oc-a{display:flex;flex-wrap:wrap;gap:6px}
-.oc-b{flex:1;min-width:70px;border:0;border-radius:8px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff}
-.oc-call{background:#0d9488}.oc-ready{background:#15803d}.oc-pick{background:#6366f1}.oc-edit{background:#475569;flex:.6}.oc-del{background:#dc2626;flex:.35;min-width:38px}
+.oc-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#1e293b;margin-bottom:6px}
+.oc-no{font-size:12.5px;color:#0f172a;background:#f1f5f9;border-left:3px solid #3b82f6;padding:6px 9px;border-radius:6px;margin-bottom:8px}
+.oc-pay{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 9px;font-size:12.5px;margin-bottom:8px}
+.oc-due{font-weight:800;color:#0f766e;font-size:13.5px}
+.oc-due.zero{color:#15803d}
+.oc-dt{font-size:11.5px;color:#64748b;margin-bottom:9px;display:flex;justify-content:space-between}
+.oc-a{display:flex;gap:6px}
+.oc-b{flex:1;border:0;border-radius:9px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff}
+.oc-call{background:#0d9488}.oc-ready{background:#15803d}.oc-pick{background:#6366f1}.oc-edit{background:#475569;flex:.5}.oc-del{background:#dc2626;flex:.4}
 </style>
 </head>
 <body>
@@ -130,9 +134,9 @@ button.act.sent{opacity:.72}
     </div>
     <div class="row">
       <div class="col-h"><label>Cena całkowita (zł)</label><input type="number" id="price" placeholder="np. 80" oninput="updDue()"></div>
-      <div class="col-h"><label>Zadatek (zł)</label><input type="number" id="deposit" placeholder="np. 30" oninput="updDue()"></div>
+      <div class="col-h"><label>Zadatek (zł)</label><input type="number" id="deposit" placeholder="0" oninput="updDue()"></div>
     </div>
-    <div class="due-p" id="dueP"></div>
+    <div class="money-box" id="dueP"><span id="dueTxt"></span><span id="dueVal" style="font-size:15px"></span></div>
     <div class="btns">
       <button class="act blue" id="bIn" onclick="procOrd('sms_in')">📥 SMS PRZYJĘTO</button>
       <button class="act green" id="bOut" onclick="procOrd('sms_out')">✅ SMS GOTOWE</button>
@@ -189,8 +193,21 @@ function prsPL(s){if(!s)return null;s=String(s).trim();if(/^[A-Za-z]{3}\s+[A-Za-
 function ensYr(s){var p=prsPL(s);return p?fmtPL(p):(s||'')}
 function addDays(n){var b=prsPL(document.getElementById('dateIn').value)||new Date();document.getElementById('dateOut').value=fmtPL(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n))}
 function addTag(t){var e=document.getElementById('notes'),c=e.value.trim();if(!c)e.value=t;else if(c.toLowerCase().indexOf(t.toLowerCase())===-1)e.value=c+', '+t}
-function calcDue(p,d){var pv=parseFloat(String(p||'').replace(',','.')),dv=parseFloat(String(d||'').replace(',','.'));if(isNaN(pv))return null;return(isNaN(dv)||dv<=0)?pv:Math.max(0,pv-dv)}
-function updDue(){var p=parseFloat(document.getElementById('price').value.trim().replace(',','.')),d=parseFloat(document.getElementById('deposit').value.trim().replace(',','.')),b=document.getElementById('dueP');if(!isNaN(p)&&!isNaN(d)&&d>0){b.innerText='💳 Cena: '+p+' zł | Zadatek: '+d+' zł → Do dopłaty: '+Math.max(0,p-d)+' zł';b.style.display='block'}else b.style.display='none'}
+
+function numVal(v){var n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?0:n}
+function calcDue(p,d){var pv=parseFloat(String(p||'').replace(',','.'));if(isNaN(pv))return null;var dv=numVal(d);return Math.max(0,pv-dv)}
+
+function updDue(){
+  var pRaw=document.getElementById('price').value.trim(),dRaw=document.getElementById('deposit').value.trim();
+  var box=document.getElementById('dueP');
+  if(!pRaw){box.style.display='none';return}
+  var p=numVal(pRaw),d=numVal(dRaw),rem=Math.max(0,p-d);
+  box.style.display='flex';
+  box.classList.toggle('paid',rem===0&&p>0);
+  document.getElementById('dueTxt').innerText=d>0?'Cena '+p+' zł − Zadatek '+d+' zł':'Bez zadatku';
+  document.getElementById('dueVal').innerText=rem===0&&p>0?'OPŁACONE':('Do dopłaty: '+rem+' zł');
+}
+
 function openCal(){var pk=document.getElementById('nPick'),c=prsPL(document.getElementById('dateOut').value)||new Date();pk.value=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');if(pk.showPicker)pk.showPicker();else pk.click()}
 function onCalPick(v){if(!v)return;var p=v.split('-');document.getElementById('dateOut').value=p[2]+'.'+p[1]+'.'+p[0]}
 function diffDays(s){var t=prsPL(s);if(!t)return null;var n=new Date();return Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000)}
@@ -232,7 +249,7 @@ function closeCld(){document.getElementById('cldMod').style.display='none'}
 function saveCld(){var v=document.getElementById('cldUrl').value.trim();if(!v||v.indexOf('http')!==0){alert('Wklej poprawny URL.');return}localStorage.setItem('pracownia_cloud_url',v);var li=Object.entries(getDB());if(li.length>0){var q=getQ();li.forEach(function(e){e[1].dateIn=ensYr(e[1].dateIn);e[1].dateOut=ensYr(e[1].dateOut);q.push({action:'upsert',item:Object.assign({key:e[0]},e[1])})});saveQ(q)}closeCld();syncCloud(true)}
 function discCld(){if(!confirm('Odłączyć wspólną bazę?'))return;localStorage.removeItem('pracownia_cloud_url');localStorage.removeItem('pracownia_pending_sync');closeCld();syncCloud(false)}
 
-function openStats(){var its=Object.values(getDB()),td=fmtPL(new Date()),ms=td.slice(2),ts=0,mS=0,rS=0,rc=0;its.forEach(function(i){var p=parseFloat(String(i.price||'').replace(',','.'))||0,rm=calcDue(i.price,i.deposit)||0,di=ensYr(i.dateIn);if(di===td)ts+=p;if(di.slice(-ms.length)===ms)mS+=p;if(i.status!=='odebrane')rS+=rm;if(i.status==='gotowe')rc++});document.getElementById('stGrid').innerHTML='<div class="s-item"><div class="s-lbl">Dzisiaj</div><div class="s-val">'+ts.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Ten miesiąc</div><div class="s-val">'+mS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Do dopłaty</div><div class="s-val">'+rS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Gotowe</div><div class="s-val">'+rc+' szt.</div></div>';document.getElementById('stMod').style.display='flex'}
+function openStats(){var its=Object.values(getDB()),td=fmtPL(new Date()),ms=td.slice(2),ts=0,mS=0,rS=0,rc=0;its.forEach(function(i){var p=numVal(i.price),rm=calcDue(i.price,i.deposit)||0,di=ensYr(i.dateIn);if(di===td)ts+=p;if(di.slice(-ms.length)===ms)mS+=p;if(i.status!=='odebrane')rS+=rm;if(i.status==='gotowe')rc++});document.getElementById('stGrid').innerHTML='<div class="s-item"><div class="s-lbl">Dzisiaj</div><div class="s-val">'+ts.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Ten miesiąc</div><div class="s-val">'+mS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Do dopłaty</div><div class="s-val">'+rS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Gotowe</div><div class="s-val">'+rc+' szt.</div></div>';document.getElementById('stMod').style.display='flex'}
 function closeStats(){document.getElementById('stMod').style.display='none'}
 
 async function togScan(){var b=document.getElementById('sBox');if(b.style.display==='block'){stpScan();return}if(!('BarcodeDetector'in window)){alert('Brak skanera w tej przeglądarce.');return}try{vStrm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});var v=document.getElementById('qrV');v.srcObject=vStrm;await v.play();b.style.display='block';var det=new BarcodeDetector({formats:['qr_code']});scTmr=setInterval(async function(){if(v.readyState!==v.HAVE_ENOUGH_DATA)return;try{var c=await det.detect(v);if(c.length>0){onScan(c[0].rawValue);stpScan()}}catch(e){}},250)}catch(e){alert('Brak dostępu do kamery.')}}
@@ -264,12 +281,12 @@ function procOrd(act){
   if(act==='sms_out'&&(pv.smsOutSent||(pv.status==='gotowe'&&pv.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;
   addIt(ds);
   var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=act==='sms_in'?'✉️ SMS Przyjęto':act==='sms_out'?'✉️ SMS Gotowe':(pv.smsInfo||'📵 Bez SMS');
-  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr||pv.price||'',deposit:dp!==''?dp:(pv.deposit||''),desc:ds||pv.desc||'',notes:nt!==''?nt:(pv.notes||''),status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),updatedAt:Date.now()};
+  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,notes:nt,status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),updatedAt:Date.now()};
   db[k]=rec;saveDB(db);qChg('upsert',{item:Object.assign({key:k},rec)});loadRec(k,rec);
   if(act==='no_sms'){alert('Zapisano w bazie.');return}
-  var nr=cn?'nr '+cn:'',due=calcDue(rec.price,rec.deposit),msg='';
-  if(act==='sms_in'){msg=('Dzien dobry, przyjeto zlecenie '+nr).trim();if(di)msg+=' ('+di+')';if(ds)msg+=', asortyment: '+ds;if(rec.price){msg+=', kwota: '+rec.price+' zl';if(Number(rec.deposit)>0)msg+=' (zadatek '+rec.deposit+' zl, do doplaty '+due+' zl)'}msg+='. '+sh+'.'}
-  else{msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=' Do zaplaty: '+due+' zl.';msg+=' '+sh+'.'}
+  var nr=cn?'nr '+cn:'',due=calcDue(rec.price,rec.deposit),depNum=numVal(rec.deposit),msg='';
+  if(act==='sms_in'){msg=('Dzien dobry, przyjeto zlecenie '+nr).trim();if(di)msg+=' ('+di+')';if(ds)msg+=', '+ds;if(rec.price){msg+=', cena: '+rec.price+' zl';if(depNum>0)msg+=' (zadatek: '+depNum+' zl, do doplaty: '+due+' zl)'}msg+='. '+sh+'.'}
+  else{msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=due===0?' Oplacono w calosci.':(' Do zaplaty: '+due+' zl.');msg+=' '+sh+'.'}
   window.location.href='sms:'+ph+'?body='+encodeURIComponent(msg);
 }
 
@@ -284,33 +301,35 @@ function rndList(){
     var rdy=i.status==='gotowe',pck=i.status==='odebrane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
     var st=pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
     if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
-    var cc=pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto'),due=calcDue(i.price,i.deposit);
-    var pt=i.price?(Number(i.deposit)>0?'<b>'+i.price+' zł</b> (zad. '+i.deposit+' zł, dopł. <b>'+due+' zł</b>)':'<b>'+i.price+' zł</b>'):'';
-    var dt=[i.desc?'<b>'+i.desc+'</b>':'',i.phone?'Tel: '+i.phone:'',pt].filter(Boolean).join(' • ');
-    var dts=[i.dateIn?'Przyj.: '+ensYr(i.dateIn):'',co?'Odb.: '+co:''].filter(Boolean).join(' | ');
+    var cc=pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');
+    var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
+    var payHtml='';
+    if(i.price){
+      var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');
+      var right=due===0?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do zapłaty: '+due+' zł</span>';
+      payHtml='<div class="oc-pay"><span>'+left+'</span>'+right+'</div>';
+    }
     var k=i.key.replace(/'/g,"\\'");
     var act=ro?'':'<div class="oc-a">'+(i.phone?'<a href="tel:'+i.phone+'" onclick="mkCall(\''+k+'\')" class="oc-b oc-call">📞</a>':'')+(!pck&&i.phone?'<button class="oc-b oc-ready" onclick="qRdy(\''+k+'\')">✅ SMS</button>':'')+(rdy?'<button class="oc-b oc-pick" onclick="mkPck(\''+k+'\')">🤝 Odebrane</button>':'')+'<button class="oc-b oc-edit" onclick="edOrd(\''+k+'\')">✏️</button><button class="oc-b oc-del" onclick="delOrd(\''+k+'\')">🗑️</button></div>';
-    return'<div class="o-card '+cc+'"><div class="oc-t"><span class="oc-n">'+(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div><div class="oc-m">'+(dt||'Brak opisu')+'</div>'+(i.notes?'<div class="oc-no">✂️ '+i.notes+'</div>':'')+'<div class="oc-sm">'+(dts?dts+' • ':'')+sm+'</div>'+act+'</div>';
+    return'<div class="o-card '+cc+'">'+
+      '<div class="oc-t"><span class="oc-n">'+(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+
+      '<div class="oc-row"><b>'+(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+i.phone:'')+'</span></div>'+
+      (i.notes?'<div class="oc-no">✂️ '+i.notes+'</div>':'')+
+      payHtml+
+      '<div class="oc-dt"><span>'+(i.dateIn?'Przyj.: '+ensYr(i.dateIn):'')+'</span><span>'+(co?'Odb.: <b>'+co+'</b>':'')+' • '+sm+'</span></div>'+
+      act+'</div>';
   }).join('');
 }
 function mkCall(k){var db=getDB();if(db[k]){db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},db[k])})}}
 function mkPck(k){var db=getDB(),i=db[k];if(!i)return;i.status='odebrane';i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});rndList()}
-function qRdy(k){var db=getDB(),i=db[k];if(!i||!i.phone)return;if((i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;var sh=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka';i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});rndList();var nr=(i.cardNo&&i.cardNo!=='Brak nr')?'nr '+i.cardNo:'',due=calcDue(i.price,i.deposit),msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=' Do zaplaty: '+due+' zl.';msg+=' '+sh+'.';window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(msg)}
+function qRdy(k){var db=getDB(),i=db[k];if(!i||!i.phone)return;if((i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;var sh=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka';i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});rndList();var nr=(i.cardNo&&i.cardNo!=='Brak nr')?'nr '+i.cardNo:'',due=calcDue(i.price,i.deposit),msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=due===0?' Oplacono w calosci.':(' Do zaplaty: '+due+' zl.');msg+=' '+sh+'.';window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(msg)}
 function edOrd(k){var i=getDB()[k];if(!i)return;loadRec(k,i);swTab('form')}
 function delOrd(k){if(!confirm('Usunąć zlecenie?'))return;var db=getDB();delete db[k];saveDB(db);qChg('delete',{key:k});rndList()}
 function clrForm(){stpScan();document.getElementById('cardNo').value='';rstFlds();document.getElementById('cInfo').innerText='Zeskanuj QR lub wpisz numer karty';document.getElementById('sBadge').innerText='Nowa karta';document.getElementById('sBadge').classList.remove('active');if(window.history.replaceState)window.history.replaceState({},'',window.location.pathname)}
 function setShop(){var c=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka',n=prompt('Podpis pracowni w SMS:',c);if(n!==null&&n.trim())localStorage.setItem('pracownia_shop',n.trim())}
-function expCSV(){var its=Object.values(getDB()).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Uwagi;Przyjecie;Odbior;Cena;Zadatek;Do doplaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjete',pn=parseFloat(String(i.price||'').replace(',','.')),due=calcDue(i.price,i.deposit);if(!isNaN(pn))tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price||'',i.deposit||'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+function expCSV(){var its=Object.values(getDB()).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Uwagi;Przyjecie;Odbior;Cena;Zadatek;Do doplaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjete',pn=numVal(i.price),due=calcDue(i.price,i.deposit);tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price||'',i.deposit||'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
 
-function init(){
-  rndListIt();updCnt();refUrg();updOff();
-  document.getElementById('dateIn').value=fmtPL(new Date());
-  var q=new URLSearchParams(window.location.search).get('karta');
-  if(q){rstFlds();document.getElementById('cardNo').value=q;chkCard(q)}
-  appRO();syncCloud(false);
-  setInterval(function(){if(!document.hidden&&getUrl())syncCloud(false)},25000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&getUrl())syncCloud(false)});
-}
+function init(){rndListIt();updCnt();refUrg();updOff();document.getElementById('dateIn').value=fmtPL(new Date());var q=new URLSearchParams(window.location.search).get('karta');if(q){rstFlds();document.getElementById('cardNo').value=q;chkCard(q)}appRO();syncCloud(false);setInterval(function(){if(!document.hidden&&getUrl())syncCloud(false)},25000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&getUrl())syncCloud(false)})}
 window.addEventListener('online',function(){syncCloud(false)});
 init();
 </script>
