@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>Alpaka — Pracownia Krawiecka</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 10px; }
+  .box { max-width: 460px; margin: 0 auto; background: white; border-radius: 16px; padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+
+  /* Baner alarmowy (2 dni przed odbiorem) */
+  .urgent-banner {
+    display: none; background: #fff7ed; border: 1.5px solid #f97316; color: #9a3412;
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; cursor: pointer;
+  }
+  .urgent-banner.overdue { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .ub-title { font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .ub-list { font-size: 12px; margin-top: 4px; line-height: 1.4; }
+
+  .tabs { display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; border: none; background: transparent; padding: 10px 8px; border-radius: 9px;
+    font-size: 14px; font-weight: 700; color: #475569; cursor: pointer;
+  }
+  .tab-btn.active { background: white; color: #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+  h2 { margin: 0 0 4px 0; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .card-type-info { font-size: 12px; color: #475569; font-weight: 600; margin-bottom: 10px; min-height: 16px; }
+  .badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: #e2e8f0; color: #334155; font-weight: 700; }
+  .badge.active { background: #dcfce7; color: #15803d; }
+
+  label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin: 10px 0 4px 0; text-transform: uppercase; }
+  input { width: 100%; min-width: 0; padding: 11px 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #f8fafc; color: #0f172a; }
+  input:focus { outline: none; border-color: #2563eb; background: white; }
+
+  .card-scan-wrap { display: flex; gap: 6px; }
+  input#cardNo { font-weight: 700; font-size: 15px; padding: 11px 8px; letter-spacing: 0.2px; }
+  .btn-scan {
+    background: #0f172a; color: white; border: none; border-radius: 10px;
+    padding: 0 11px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
+  }
+  .btn-scan:active { transform: scale(0.97); }
+
+  .scanner-box {
+    display: none; margin-top: 10px; border-radius: 12px; overflow: hidden;
+    background: #000; position: relative; border: 2px solid #0f172a;
+  }
+  .scanner-box video { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+  .scanner-overlay {
+    position: absolute; inset: 0; border: 2px solid rgba(34, 197, 94, 0.7);
+    margin: 28px 55px; border-radius: 10px; pointer-events: none;
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.38);
+  }
+  .scanner-close {
+    width: 100%; background: #dc2626; color: white; border: none;
+    padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  .row { display: flex; gap: 8px; }
+  .col-desc { flex: 1.35; min-width: 0; }
+  .col-date { flex: 1; min-width: 115px; }
+  .col-date input { font-size: 14.5px; padding: 11px 6px; text-align: center; }
+
+  .phone-wrap { display: flex; gap: 6px; }
+  .call-mini {
+    display: flex; align-items: center; justify-content: center;
+    background: #0d9488; color: white; text-decoration: none;
+    border-radius: 10px; padding: 0 13px; font-size: 18px; font-weight: bold; flex-shrink: 0;
+  }
+
+  .date-out-wrap { display: flex; gap: 6px; position: relative; }
+  .cal-btn {
+    background: #334155; color: white; border: none; border-radius: 10px;
+    padding: 0 13px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .hidden-picker {
+    position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0;
+  }
+  .quick-days { display: flex; gap: 5px; margin-top: 6px; }
+  .day-chip {
+    flex: 1; background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 7px 2px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .day-chip:active { background: #2563eb; color: white; border-color: #2563eb; }
+
+  .btns { display: flex; gap: 8px; margin-top: 16px; }
+  button.act { flex: 1; border: none; border-radius: 12px; padding: 15px 8px; font-size: 13.5px; font-weight: 700; color: white; cursor: pointer; line-height: 1.25; }
+  button.act:active { transform: scale(0.98); }
+  .blue { background: #1d4ed8; }
+  .green { background: #15803d; }
+  button.act.sent { opacity: 0.72; }
+  .slate { background: #475569; padding: 12px 8px !important; font-size: 13px !important; width: 100%; margin-top: 8px; }
+
+  .status-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-top: 10px; font-size: 11px; font-weight: 700; color: #64748b;
+    background: #f8fafc; padding: 6px 10px; border-radius: 8px; border: 1px solid #e2e8f0;
+  }
+  .status-strip .ok { color: #15803d; }
+  .sync-btn-mini {
+    background: #e2e8f0; border: none; border-radius: 6px; padding: 3px 8px;
+    font-size: 11px; font-weight: 700; color: #0f172a; cursor: pointer;
+  }
+
+  .footer-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12.5px; color: #64748b; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+  .footer-links span { cursor: pointer; text-decoration: underline; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    z-index: 200; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-card {
+    background: white; width: 100%; max-width: 420px; border-radius: 16px;
+    padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  }
+  .modal-card h3 { margin: 0 0 8px 0; font-size: 17px; }
+  .modal-card p { font-size: 12.5px; color: #475569; line-height: 1.45; margin: 0 0 10px 0; }
+  .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+
+  .filter-bar { display: flex; gap: 5px; margin: 10px 0; }
+  .f-pill {
+    flex: 1; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    padding: 7px 3px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .f-pill.active { background: #0f172a; color: white; border-color: #0f172a; }
+  .f-pill.urgent-pill.active { background: #ea580c; border-color: #ea580c; }
+
+  .order-list { display: flex; flex-direction: column; gap: 10px; max-height: 68vh; overflow-y: auto; padding-right: 2px; }
+  .order-card { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 11px 12px; background: #f8fafc; }
+  .order-card.urgent { border-color: #fb923c; background: #fff7ed; }
+  .order-card.ready { border-color: #86efac; background: #f0fdf4; }
+  .oc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .oc-num { font-weight: 800; font-size: 13.5px; color: #0f172a; word-break: break-word; }
+  .oc-status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px; background: #dbeafe; color: #1e40af; white-space: nowrap; flex-shrink: 0; }
+  .order-card.urgent .oc-status { background: #ffedd5; color: #9a3412; }
+  .order-card.ready .oc-status { background: #dcfce7; color: #166534; }
+  .oc-meta { font-size: 13px; color: #334155; margin-bottom: 4px; }
+  .oc-sms { font-size: 11.5px; color: #475569; font-weight: 600; margin-bottom: 8px; }
+  .oc-actions { display: flex; gap: 6px; }
+  .oc-btn {
+    flex: 1; border: none; border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: 700;
+    cursor: pointer; text-align: center; text-decoration: none; color: white;
+  }
+  .oc-call { background: #0d9488; }
+  .oc-ready { background: #15803d; }
+  .oc-edit { background: #475569; flex: 0.6; }
+  .oc-del { background: #dc2626; flex: 0.35; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div class="urgent-banner" id="urgentBanner" onclick="openUrgentList()">
+    <div class="ub-title">
+      <span id="ubTitle">⏰ Zbliża się termin odbioru!</span>
+      <span>Pokaż ›</span>
+    </div>
+    <div class="ub-list" id="ubList"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabFormBtn" onclick="switchTab('form')">📝 Formularz</button>
+    <button class="tab-btn" id="tabListBtn" onclick="switchTab('list')">📋 Zlecenia (<span id="ordersCount">0</span>)</button>
+  </div>
+
+  <div id="viewForm">
+    <h2>
+      <span>✂️ Alpaka Pracownia</span>
+      <span class="badge" id="statusBadge">Nowa karta</span>
+    </h2>
+    <div class="card-type-info" id="cardTypeInfo">Zeskanuj QR lub wpisz numer karty</div>
+
+    <div>
+      <label>Nr Karty</label>
+      <div class="card-scan-wrap">
+        <input type="text" id="cardNo" placeholder="XX-XXXX-XX" oninput="checkCard(this.value)">
+        <button type="button" class="btn-scan" onclick="toggleScanner()">📷 QR</button>
+      </div>
+    </div>
+
+    <div class="scanner-box" id="scannerBox">
+      <video id="qrVideo" playsinline muted></video>
+      <div class="scanner-overlay"></div>
+      <button type="button" class="scanner-close" onclick="stopScanner()">✖ Zamknij kamerę</button>
+    </div>
+
+    <div>
+      <label>Telefon klienta</label>
+      <div class="phone-wrap">
+        <input type="tel" id="phone" placeholder="xxx xxx xxx">
+        <a href="#" class="call-mini" onclick="callFromForm(event)" title="Zadzwoń teraz">📞</a>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-desc">
+        <label>Asortyment (wybierz / wpisz)</label>
+        <input type="text" id="desc" list="asortymentList" placeholder="np. spodnie">
+        <datalist id="asortymentList"></datalist>
+      </div>
+      <div class="col-date">
+        <label>Data przyjęcia</label>
+        <input type="text" id="dateIn">
+      </div>
+    </div>
+
+    <div>
+      <label>Umówiony odbiór (kliknij dni lub wybierz z kalendarza)</label>
+      <div class="date-out-wrap">
+        <input type="text" id="dateOut" placeholder="dd.mm.rrrr">
+        <button type="button" class="cal-btn" onclick="openNativeCalendar()" title="Wybierz z kalendarza">📅</button>
+        <input type="date" id="nativePicker" class="hidden-picker" onchange="onNativeDatePicked(this.value)">
+      </div>
+      <div class="quick-days">
+        <button type="button" class="day-chip" onclick="addDaysToPickup(2)">+2 dni</button>
+        <button type="button" class="day-chip" onclick="addDaysToPickup(3)">+3 dni</button>
+        <button type="button" class="day-chip" onclick="addDaysToPickup(5)">+5 dni</button>
+        <button type="button" class="day-chip" onclick="addDaysToPickup(7)">+7 dni</button>
+        <button type="button" class="day-chip" onclick="addDaysToPickup(14)">+14 dni</button>
+      </div>
+    </div>
+
+    <div>
+      <label>Cena / Do zapłaty (zł)</label>
+      <input type="number" id="price" placeholder="np. 80">
+    </div>
+
+    <div class="btns">
+      <button class="act blue" id="btnSmsIn" onclick="processOrder('sms_in')">📥 SMS PRZYJĘTO</button>
+      <button class="act green" id="btnSmsOut" onclick="processOrder('sms_out')">✅ SMS GOTOWE</button>
+    </div>
+
+    <button class="act slate" onclick="processOrder('no_sms')">💾 Zapisz (bez SMS)</button>
+
+    <div class="status-strip">
+      <span id="offlineBar">⏳ Offline...</span>
+      <span id="cloudStatus">📱 Tylko ten telefon</span>
+      <button type="button" class="sync-btn-mini" id="syncNowBtn" style="display:none;" onclick="syncWithCloud(true)">🔄 Odśwież</button>
+    </div>
+
+    <div class="footer-links">
+      <span onclick="clearForm()">Wyczyść</span>
+      <span onclick="openCloudModal()">☁️ Wspólna baza</span>
+      <span onclick="exportCSV()">Excel</span>
+      <span onclick="setShopName()">Podpis SMS</span>
+    </div>
+  </div>
+
+  <div id="viewList" style="display:none;">
+    <input type="text" id="searchBox" placeholder="🔍 Szukaj po nr karty, telefonie lub rzeczy..." oninput="renderOrdersList()">
+
+    <div class="filter-bar">
+      <button class="f-pill active" id="fAll" onclick="setFilter('all')">Wszystkie</button>
+      <button class="f-pill urgent-pill" id="fUrgent" onclick="setFilter('urgent')">⏰ Pilne (<span id="urgentCount">0</span>)</button>
+      <button class="f-pill" id="fActive" onclick="setFilter('active')">Przyjęte</button>
+      <button class="f-pill" id="fReady" onclick="setFilter('ready')">Gotowe</button>
+    </div>
+
+    <div class="order-list" id="orderListContainer"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cloudModal">
+  <div class="modal-card">
+    <h3>☁️ Wspólna baza dla wielu telefonów</h3>
+    <p>Wklej adres URL aplikacji internetowej z Arkusza Google (<code>https://google.com</code>), aby wszystkie telefony współdzieliły te same zlecenia.</p>
+    <label>Adres URL bazy Google</label>
+    <input type="url" id="cloudUrlInput" placeholder="https://google.com">
+    <div class="modal-btns">
+      <button class="act blue" onclick="saveCloudSettings()">💾 Zapisz i połącz</button>
+      <button class="act" style="background:#64748b;" onclick="closeCloudModal()">Zamknij</button>
+    </div>
+    <div style="margin-top:10px; text-align:center;">
+      <span style="font-size:12px; color:#dc2626; text-decoration:underline; cursor:pointer;" onclick="disconnectCloud()">Odłącz wspólną bazę (tylko pamięć telefonu)</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateOfflineStatus() {
+    const bar = document.getElementById('offlineBar');
+    if (!('serviceWorker' in navigator)) {
+      bar.innerText = '⚠️ Brak offline';
+      return;
+    }
+    if (navigator.serviceWorker.controller) {
+      bar.innerText = '🟢 Offline OK';
+      bar.classList.add('ok');
+    } else {
+      bar.innerText = '🔄 Odśwież raz';
+    }
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      updateOfflineStatus();
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', updateOfflineStatus);
+  }
+
+  let currentFilter = 'all';
+  let loadedCardKey = null;
+  let videoStream = null;
+  let scanTimer = null;
+
+  const DEFAULT_ITEMS = [
+    'Bluzka', 'Garnitur', 'Koszula', 'Kurtka', 'Marynarka',
+    'Płaszcz', 'Spodnie', 'Spódnica', 'Sukienka', 'Żakiet'
+  ];
+
+  function formatDatePL(dateObj) {
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const yyyy = dateObj.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  }
+
+  function parsePolishDate(str) {
+    if (!str) return null;
+    const s = String(str).trim();
+    if (/^[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(s)) {
+      const parsedEng = new Date(s);
+      if (!isNaN(parsedEng.getTime())) {
+        return new Date(parsedEng.getFullYear(), parsedEng.getMonth(), parsedEng.getDate());
+      }
+    }
+    const clean = s.replace(/[-/]/g, '.');
+    const parts = clean.split('.');
+    if (parts.length < 2) return null;
+    const day = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    let year = parts[2] ? parseInt(parts[2], 10) : new Date().getFullYear();
+    if (year < 100) year += 2000;
+    const d = new Date(year, month, day);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function ensureFullYear(str) {
+    const parsed = parsePolishDate(str);
+    return parsed ? formatDatePL(parsed) : (str || '');
+  }
+
+  function addDaysToPickup(days) {
+    const base = parsePolishDate(document.getElementById('dateIn').value) || new Date();
+    const result = new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+    document.getElementById('dateOut').value = formatDatePL(result);
+  }
+
+  function openNativeCalendar() {
+    const picker = document.getElementById('nativePicker');
+    const current = parsePolishDate(document.getElementById('dateOut').value) || new Date();
+    const y = current.getFullYear();
+    const m = String(current.getMonth() + 1).padStart(2, '0');
+    const d = String(current.getDate()).padStart(2, '0');
+    picker.value = `${y}-${m}-${d}`;
+    if (picker.showPicker) {
+      picker.showPicker();
+    } else {
+      picker.click();
+    }
+  }
+
+  function onNativeDatePicked(isoVal) {
+    if (!isoVal) return;
+    const [y, m, d] = isoVal.split('-');
+    document.getElementById('dateOut').value = `${d}.${m}.${y}`;
+  }
+
+  function getDaysDiffFromToday(dateStr) {
+    const target = parsePolishDate(dateStr);
+    if (!target) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function isUrgentOrder(item) {
+    if (item.status === 'gotowe') return false;
+    const diff = getDaysDiffFromToday(item.dateOut);
+    return diff !== null && diff <= 2;
+  }
+
+  function refreshUrgentAlerts() {
+    const db = getDB();
+    const urgents = Object.values(db).filter(isUrgentOrder);
+    document.getElementById('urgentCount').innerText = urgents.length;
+
+    const banner = document.getElementById('urgentBanner');
+    if (!urgents.length) {
+      banner.style.display = 'none';
+      return;
+    }
+
+    const hasOverdue = urgents.some(u => getDaysDiffFromToday(u.dateOut) < 0);
+    banner.classList.toggle('overdue', hasOverdue);
+    document.getElementById('ubTitle').innerText =
+      `⏰ Przypomnienie: ${urgents.length} ${urgents.length === 1 ? 'pilne zlecenie' : 'pilne zlecenia'} (≤2 dni)`;
+
+    document.getElementById('ubList').innerHTML = urgents.slice(0, 3).map(u => {
+      const cleanOut = ensureFullYear(u.dateOut);
+      const diff = getDaysDiffFromToday(cleanOut);
+      const when = diff < 0 ? `po terminie (${cleanOut})`
+                 : diff === 0 ? `odbiór DZISIAJ (${cleanOut})`
+                 : diff === 1 ? `odbiór JUTRO (${cleanOut})`
+                 : `za 2 dni (${cleanOut})`;
+      return `• <b>${u.cardNo}</b>${u.desc ? ' (' + u.desc + ')' : ''} — ${when}`;
+    }).join('<br>');
+
+    banner.style.display = 'block';
+  }
+
+  function openUrgentList() {
+    switchTab('list');
+    setFilter('urgent');
+  }
+
+  function getCloudUrl() {
+    return (localStorage.getItem('pracownia_cloud_url') || '').trim();
+  }
+
+  function getPendingQueue() {
+    return JSON.parse(localStorage.getItem('pracownia_pending_sync') || '[]');
+  }
+
+  function savePendingQueue(q) {
+    localStorage.setItem('pracownia_pending_sync', JSON.stringify(q));
+  }
+
+  function queueCloudChange(action, payloadObj) {
+    if (!getCloudUrl()) return;
+    const q = getPendingQueue();
+    q.push({ action, ...payloadObj, ts: Date.now() });
+    savePendingQueue(q);
+    syncWithCloud(false);
+  }
+
+  async function syncWithCloud(showAlert) {
+    const url = getCloudUrl();
+    const statusEl = document.getElementById('cloudStatus');
+    const syncBtn = document.getElementById('syncNowBtn');
+
+    if (!url) {
+      statusEl.innerText = '📱 Tylko ten telefon';
+      statusEl.classList.remove('ok');
+      syncBtn.style.display = 'none';
+      return;
+    }
+
+    syncBtn.style.display = 'inline-block';
+    statusEl.innerText = '☁️ Synchronizacja...';
+
+    try {
+      let queue = getPendingQueue();
+      while (queue.length > 0) {
+        const op = queue[0];
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(op)
+        });
+        if (!res.ok) throw new Error('Błąd wysyłania');
+        queue.shift();
+        savePendingQueue(queue);
+      }
+
+      const getRes = await fetch(url, { redirect: 'follow' });
+      const data = await getRes.json();
+      if (data && data.ok && Array.isArray(data.items)) {
+        const mergedDB = {};
+        data.items.forEach(item => {
+          if (item.key) {
+            item.dateIn = ensureFullYear(item.dateIn);
+            item.dateOut = ensureFullYear(item.dateOut);
+            mergedDB[item.key] = item;
+          }
+        });
+        localStorage.setItem('pracownia_simple_db', JSON.stringify(mergedDB));
+        updateCountBadge();
+        refreshUrgentAlerts();
+        if (document.getElementById('viewList').style.display !== 'none') {
+          renderOrdersList();
+        }
+        const currentCard = document.getElementById('cardNo').value.trim();
+        if (currentCard && mergedDB[currentCard.toLowerCase()]) {
+          checkCard(currentCard);
+        }
+      }
+
+      statusEl.innerText = '☁️ Wspólna baza OK';
+      statusEl.classList.add('ok');
+      if (showAlert) alert('Zsynchronizowano ze wspólną bazą!');
+    } catch (e) {
+      const pendingCount = getPendingQueue().length;
+      statusEl.innerText = pendingCount > 0 ? `📴 Czeka do wysłania: ${pendingCount}` : '📴 Brak sieci (lokalnie)';
+      statusEl.classList.remove('ok');
+      if (showAlert) alert('Brak połączenia z bazą — dane są bezpiecznie zapisane w telefonie i wyślą się po odzyskaniu sieci.');
+    }
+  }
+
+  function openCloudModal() {
+    document.getElementById('cloudUrlInput').value = getCloudUrl();
+    document.getElementById('cloudModal').style.display = 'flex';
+  }
+
+  function closeCloudModal() {
+    document.getElementById('cloudModal').style.display = 'none';
+  }
+
+  function saveCloudSettings() {
+    const val = document.getElementById('cloudUrlInput').value.trim();
+    if (!val || !val.startsWith('http')) {
+      alert('Wklej poprawny adres URL zaczynający się od https://google.com...');
+      return;
+    }
+    localStorage.setItem('pracownia_cloud_url', val);
+    const localItems = Object.entries(getDB());
+    if (localItems.length > 0) {
+      const q = getPendingQueue();
+      localItems.forEach(([key, item]) => {
+        item.dateIn = ensureFullYear(item.dateIn);
+        item.dateOut = ensureFullYear(item.dateOut);
+        q.push({ action: 'upsert', item: { key, ...item } });
+      });
+      savePendingQueue(q);
+    }
+    closeCloudModal();
+    syncWithCloud(true);
+  }
+
+  function disconnectCloud() {
+    if (!confirm('Odłączyć wspólną bazę? Zlecenia zostaną w pamięci tego telefonu.')) return;
+    localStorage.removeItem('pracownia_cloud_url');
+    localStorage.removeItem('pracownia_pending_sync');
+    closeCloudModal();
+    syncWithCloud(false);
+  }
+
+  async function toggleScanner() {
+    const box = document.getElementById('scannerBox');
+    if (box.style.display === 'block') {
+      stopScanner();
+      return;
+    }
+
+    if (!('BarcodeDetector' in window)) {
+      alert('Twoja przeglądarka nie wspiera skanera w oknie — użyj zwykłego aparatu w telefonie.');
+      return;
+    }
+
+    try {
+      videoStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      });
+      const video = document.getElementById('qrVideo');
+      video.srcObject = videoStream;
+      await video.play();
+      box.style.display = 'block';
+
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      scanTimer = setInterval(async () => {
+        if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0) {
+            handleScannedText(codes[0].rawValue);
+            stopScanner();
+          }
+        } catch (err) {}
+      }, 250);
+    } catch (e) {
+      alert('Brak dostępu do kamery. Sprawdź uprawnienia aparatu dla Chrome.');
+    }
+  }
+
+  function stopScanner() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (videoStream) {
+      videoStream.getTracks().forEach(t => t.stop());
+      videoStream = null;
+    }
+    document.getElementById('scannerBox').style.display = 'none';
+  }
+
+  function handleScannedText(raw) {
+    let code = raw.trim();
+    if (code.includes('karta=')) {
+      try {
+        const u = new URL(code);
+        code = u.searchParams.get('karta') || code;
+      } catch (e) {
+        code = code.split('karta=')[1].split('&')[0];
+      }
+    }
+    const cleanCode = decodeURIComponent(code);
+    resetClientFields();
+    document.getElementById('cardNo').value = cleanCode;
+    checkCard(cleanCode);
+    if (navigator.vibrate) navigator.vibrate(100);
+  }
+
+  function getItemsList() {
+    const saved = JSON.parse(localStorage.getItem('pracownia_asortyment_v1') || 'null');
+    const list = saved && Array.isArray(saved) ? saved : DEFAULT_ITEMS;
+    return list.sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+  }
+
+  function addNewItemIfNeeded(rawText) {
+    const clean = rawText.trim();
+    if (!clean) return;
+    const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
+    const list = getItemsList();
+    if (!list.some(item => item.toLowerCase() === formatted.toLowerCase())) {
+      list.push(formatted);
+      list.sort((a, b) => a.localeCompare(b, 'pl', { sensitivity: 'base' }));
+      localStorage.setItem('pracownia_asortyment_v1', JSON.stringify(list));
+      renderItemsDatalist();
+    }
+  }
+
+  function renderItemsDatalist() {
+    document.getElementById('asortymentList').innerHTML =
+      getItemsList().map(item => `<option value="${item}">`).join('');
+  }
+
+  function getDB() { return JSON.parse(localStorage.getItem('pracownia_simple_db') || '{}'); }
+  function saveDB(db) {
+    localStorage.setItem('pracownia_simple_db', JSON.stringify(db));
+    updateCountBadge();
+    refreshUrgentAlerts();
+  }
+
+  function updateCountBadge() {
+    document.getElementById('ordersCount').innerText = Object.keys(getDB()).length;
+  }
+
+  function detectCardType(code) {
+    const up = code.trim().toUpperCase();
+    if (up.startsWith('PK-')) return '✂️ Karta Przeróbek — Damska';
+    if (up.startsWith('PM-')) return '✂️ Karta Przeróbek — Męska';
+    if (up.startsWith('DK-')) return '👗 Karta Miarowa — Damska';
+    if (up.startsWith('DM-')) return '👔 Karta Miarowa — Męska';
+    return up ? 'Zlecenie krawieckie' : 'Zeskanuj QR lub wpisz numer karty';
+  }
+
+  function switchTab(tab) {
+    stopScanner();
+    const isForm = tab === 'form';
+    document.getElementById('viewForm').style.display = isForm ? 'block' : 'none';
+    document.getElementById('viewList').style.display = isForm ? 'none' : 'block';
+    document.getElementById('tabFormBtn').classList.toggle('active', isForm);
+    document.getElementById('tabListBtn').classList.toggle('active', !isForm);
+    if (!isForm) {
+      renderOrdersList();
+      syncWithCloud(false);
+    }
+  }
+
+  function resetClientFields() {
+    document.getElementById('phone').value = '';
+    document.getElementById('desc').value = '';
+    document.getElementById('dateIn').value = formatDatePL(new Date());
+    document.getElementById('dateOut').value = '';
+    document.getElementById('price').value = '';
+    loadedCardKey = null;
+    updateSmsButtonsState(null);
+  }
+
+  function updateSmsButtonsState(record) {
+    const btnIn = document.getElementById('btnSmsIn');
+    const btnOut = document.getElementById('btnSmsOut');
+
+    if (record && (record.smsInSent || record.smsInfo === '✉️ SMS Przyjęto')) {
+      btnIn.innerHTML = '📥 SMS PRZYJĘTO<br><small style="font-size:10px;font-weight:600;">(już wysłano)</small>';
+      btnIn.classList.add('sent');
+    } else {
+      btnIn.innerHTML = '📥 SMS PRZYJĘTO';
+      btnIn.classList.remove('sent');
+    }
+
+    if (record && (record.smsOutSent || record.status === 'gotowe' && record.smsInfo === '✉️ SMS Gotowe')) {
+      btnOut.innerHTML = '✅ SMS GOTOWE<br><small style="font-size:10px;font-weight:600;">(już wysłano)</small>';
+      btnOut.classList.add('sent');
+    } else {
+      btnOut.innerHTML = '✅ SMS GOTOWE';
+      btnOut.classList.remove('sent');
+    }
+  }
+
+  function init() {
+    renderItemsDatalist();
+    updateCountBadge();
+    refreshUrgentAlerts();
+    updateOfflineStatus();
+    document.getElementById('dateIn').value = formatDatePL(new Date());
+
+    const qrCard = new URLSearchParams(window.location.search).get('karta');
+    if (qrCard) {
+      resetClientFields();
+      document.getElementById('cardNo').value = qrCard;
+      checkCard(qrCard);
+    }
+
+    syncWithCloud(false);
+  }
+
+  function checkCard(val) {
+    document.getElementById('cardTypeInfo').innerText = detectCardType(val);
+    const key = val.trim().toLowerCase();
+    const badge = document.getElementById('statusBadge');
+
+    if (!key) {
+      if (loadedCardKey !== null) resetClientFields();
+      badge.innerText = 'Nowa karta';
+      badge.classList.remove('active');
+      updateSmsButtonsState(null);
+      return;
+    }
+
+    const db = getDB();
+    if (db[key]) {
+      loadedCardKey = key;
+      document.getElementById('phone').value = db[key].phone || '';
+      document.getElementById('dateIn').value = ensureFullYear(db[key].dateIn) || formatDatePL(new Date());
+      document.getElementById('dateOut').value = ensureFullYear(db[key].dateOut);
+      document.getElementById('price').value = db[key].price || '';
+      document.getElementById('desc').value = db[key].desc || '';
+      badge.innerText = db[key].status === 'gotowe' ? 'Gotowe (w bazie)' : 'Przyjęte (w bazie)';
+      badge.classList.add('active');
+      updateSmsButtonsState(db[key]);
+    } else {
+      if (loadedCardKey !== null) {
+        resetClientFields();
+      }
+      badge.innerText = 'Nowa karta';
+      badge.classList.remove('active');
+      updateSmsButtonsState(null);
+    }
+  }
+
+  function callFromForm(e) {
+    e.preventDefault();
+    const phone = document.getElementById('phone').value.trim().replace(/\s+/g, '');
+    if (!phone) { alert('Wpisz numer telefonu klienta!'); return; }
+    window.location.href = `tel:${phone}`;
+  }
+
+  function processOrder(action) {
+    stopScanner();
+    const cardNo = document.getElementById('cardNo').value.trim();
+    const phone = document.getElementById('phone').value.trim().replace(/\s+/g, '');
+    const dateIn = ensureFullYear(document.getElementById('dateIn').value.trim());
+    const dateOut = ensureFullYear(document.getElementById('dateOut').value.trim());
+    const price = document.getElementById('price').value.trim();
+    const desc = document.getElementById('desc').value.trim();
+    const shop = localStorage.getItem('pracownia_shop') || 'Alpaka Pracownia Krawiecka';
+
+    if (!phone && !cardNo) { alert('Wpisz numer karty lub telefon klienta!'); return; }
+    if ((action === 'sms_in' || action === 'sms_out') && !phone) {
+      alert('Wpisz numer telefonu klienta!');
+      return;
+    }
+
+    const key = (cardNo || phone || String(Date.now())).toLowerCase();
+    const db = getDB();
+    const prev = db[key] || {};
+
+    if (action === 'sms_in' && (prev.smsInSent || prev.smsInfo === '✉️ SMS Przyjęto')) {
+      if (!confirm('SMS o przyjęciu dla tej karty był już wysłany. Czy wysłać jeszcze raz?')) return;
+    }
+    if (action === 'sms_out' && (prev.smsOutSent || (prev.status === 'gotowe' && prev.smsInfo === '✉️ SMS Gotowe'))) {
+      if (!confirm('SMS o gotowości do odbioru był już wysłany. Czy wysłać jeszcze raz?')) return;
+    }
+
+    addNewItemIfNeeded(desc);
+
+    const isReady = (action === 'sms_out') || (action !== 'sms_in' && prev.status === 'gotowe');
+    const smsLog = action === 'sms_in' ? '✉️ SMS Przyjęto'
+                 : action === 'sms_out' ? '✉️ SMS Gotowe'
+                 : (prev.smsInfo || '📵 Bez SMS');
+
+    const record = {
+      cardNo: cardNo || prev.cardNo || 'Brak nr',
+      phone: phone || prev.phone || '',
+      dateIn: dateIn || ensureFullYear(prev.dateIn) || '',
+      dateOut: dateOut || ensureFullYear(prev.dateOut) || '',
+      price: price || prev.price || '',
+      desc: desc || prev.desc || '',
+      status: isReady ? 'gotowe' : 'przyjeto',
+      smsInfo: smsLog,
+      smsInSent: action === 'sms_in' ? true : Boolean(prev.smsInSent),
+      smsOutSent: action === 'sms_out' ? true : Boolean(prev.smsOutSent),
+      updatedAt: Date.now()
+    };
+
+    db[key] = record;
+    saveDB(db);
+    queueCloudChange('upsert', { item: { key, ...record } });
+
+    loadedCardKey = key;
+    checkCard(cardNo);
+
+    if (action === 'no_sms') {
+      alert('Zlecenie zapisane w bazie.');
+      return;
+    }
+
+    const nrText = cardNo ? `nr ${cardNo}` : '';
+    let msg = '';
+
+    if (action === 'sms_in') {
+      msg = `Dzien dobry, przyjeto zlecenie ${nrText}`.trim();
+      if (dateIn) msg += ` (${dateIn})`;
+      if (desc) msg += `, asortyment: ${desc}`;
+      if (price) msg += `, kwota: ${price} zl`;
+      msg += `. ${shop}.`;
+    } else {
+      msg = `Dzien dobry, zapraszamy po odbior zlecenia ${nrText}`.trim() + '.';
+      if (price) msg += ` Do zaplaty: ${price} zl.`;
+      msg += ` ${shop}.`;
+    }
+
+    window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    document.getElementById('fAll').classList.toggle('active', f === 'all');
+    document.getElementById('fUrgent').classList.toggle('active', f === 'urgent');
+    document.getElementById('fActive').classList.toggle('active', f === 'active');
+    document.getElementById('fReady').classList.toggle('active', f === 'ready');
+    renderOrdersList();
+  }
+
+  function renderOrdersList() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const db = getDB();
+    const items = Object.entries(db).map(([key, val]) => ({ key, ...val }))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    const filtered = items.filter(item => {
+      if (currentFilter === 'urgent' && !isUrgentOrder(item)) return false;
+      if (currentFilter === 'active' && item.status === 'gotowe') return false;
+      if (currentFilter === 'ready' && item.status !== 'gotowe') return false;
+      if (!q) return true;
+      return (item.cardNo || '').toLowerCase().includes(q) ||
+             (item.phone || '').toLowerCase().includes(q) ||
+             (item.desc || '').toLowerCase().includes(q);
+    });
+
+    const container = document.getElementById('orderListContainer');
+    if (!filtered.length) {
+      container.innerHTML = '<div style="text-align:center; color:#64748b; padding:24px;">Brak zleceń spełniających kryteria.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const isReady = item.status === 'gotowe';
+      const urgent = isUrgentOrder(item);
+      const cleanOut = ensureFullYear(item.dateOut);
+      const diff = getDaysDiffFromToday(cleanOut);
+
+      let statusTxt = isReady ? '✅ GOTOWE' : '📥 PRZYJĘTE';
+      if (urgent) {
+        statusTxt = diff < 0 ? '⚠️ PO TERMINIE' : diff === 0 ? '⏰ DZIŚ ODBIÓR' : `⏰ ZA ${diff} ${diff === 1 ? 'DZIEŃ' : 'DNI'}`;
+      }
+
+      const cardClass = isReady ? 'ready' : (urgent ? 'urgent' : '');
+      const smsTxt = item.smsInfo || (isReady ? '✉️ SMS Gotowe' : '✉️ SMS Przyjęto');
+      const details = [
+        item.desc ? `<b>${item.desc}</b>` : '',
+        item.phone ? `Tel: ${item.phone}` : '',
+        item.price ? `<b>${item.price} zł</b>` : ''
+      ].filter(Boolean).join(' • ');
+
+      const dates = [
+        item.dateIn ? `Przyjęto: ${ensureFullYear(item.dateIn)}` : '',
+        cleanOut ? `Odbiór: ${cleanOut}` : ''
+      ].filter(Boolean).join(' | ');
+
+      return `
+        <div class="order-card ${cardClass}">
+          <div class="oc-top">
+            <span class="oc-num">${item.cardNo || 'Bez numeru'}</span>
+            <span class="oc-status">${statusTxt}</span>
+          </div>
+          <div class="oc-meta">${details || 'Brak dodatkowego opisu'}</div>
+          <div class="oc-sms">${dates ? dates + ' • ' : ''}${smsTxt}</div>
+          <div class="oc-actions">
+            ${item.phone ? `<a href="tel:${item.phone}" onclick="markCalled('${item.key}')" class="oc-btn oc-call">📞 Zadzwoń</a>` : ''}
+            ${item.phone ? `<button class="oc-btn oc-ready" onclick="quickReadySMS('${item.key}')">✅ SMS Gotowe</button>` : ''}
+            <button class="oc-btn oc-edit" onclick="editOrder('${item.key}')">✏️ Edytuj</button>
+            <button class="oc-btn oc-del" onclick="deleteOrder('${item.key}')">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function markCalled(key) {
+    const db = getDB();
+    if (db[key]) {
+      db[key].smsInfo = '📞 Dzwoniono';
+      db[key].updatedAt = Date.now();
+      saveDB(db);
+      queueCloudChange('upsert', { item: { key, ...db[key] } });
+    }
+  }
+
+  function quickReadySMS(key) {
+    const db = getDB();
+    const item = db[key];
+    if (!item || !item.phone) return;
+
+    if (item.smsOutSent || (item.status === 'gotowe' && item.smsInfo === '✉️ SMS Gotowe')) {
+      if (!confirm('SMS o gotowości do odbioru był już wysłany. Czy wysłać jeszcze raz?')) return;
+    }
+
+    const shop = localStorage.getItem('pracownia_shop') || 'Alpaka Pracownia Krawiecka';
+    item.status = 'gotowe';
+    item.smsInfo = '✉️ SMS Gotowe';
+    item.smsOutSent = true;
+    item.dateIn = ensureFullYear(item.dateIn);
+    item.dateOut = ensureFullYear(item.dateOut);
+    item.updatedAt = Date.now();
+    saveDB(db);
+    queueCloudChange('upsert', { item: { key, ...item } });
+    renderOrdersList();
+
+    const nrText = item.cardNo && item.cardNo !== 'Brak nr' ? `nr ${item.cardNo}` : '';
+    let msg = `Dzien dobry, zapraszamy po odbior zlecenia ${nrText}`.trim() + '.';
+    if (item.price) msg += ` Do zaplaty: ${item.price} zl.`;
+    msg += ` ${shop}.`;
+
+    window.location.href = `sms:${item.phone}?body=${encodeURIComponent(msg)}`;
+  }
+
+  function editOrder(key) {
+    const db = getDB();
+    const item = db[key];
+    if (!item) return;
+    document.getElementById('cardNo').value = item.cardNo !== 'Brak nr' ? item.cardNo : '';
+    checkCard(document.getElementById('cardNo').value);
+    switchTab('form');
+  }
+
+  function deleteOrder(key) {
+    if (!confirm('Usunąć to zlecenie z listy?')) return;
+    const db = getDB();
+    delete db[key];
+    saveDB(db);
+    queueCloudChange('delete', { key });
+    renderOrdersList();
+  }
+
+  function clearForm() {
+    stopScanner();
+    document.getElementById('cardNo').value = '';
+    resetClientFields();
+    document.getElementById('cardTypeInfo').innerText = 'Zeskanuj QR lub wpisz numer karty';
+    document.getElementById('statusBadge').innerText = 'Nowa karta';
+    document.getElementById('statusBadge').classList.remove('active');
+    if (window.history.replaceState) window.history.replaceState({}, '', window.location.pathname);
+  }
+
+  function setShopName() {
+    const curr = localStorage.getItem('pracownia_shop') || 'Alpaka Pracownia Krawiecka';
+    const next = prompt('Wpisz podpis pracowni w SMS:', curr);
+    if (next !== null && next.trim()) localStorage.setItem('pracownia_shop', next.trim());
+  }
+
+  function exportCSV() {
+    const items = Object.values(getDB())
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (!items.length) { alert('Brak zapisanych kart.'); return; }
+
+    const cleanSmsText = (txt) => {
+      if (!txt) return '';
+      return String(txt).replace(/[^\p{L}\p{N}\s.,:-]/gu, '').trim();
+    };
+
+    let totalSum = 0;
+    let csv = '\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Data przyjecia;Umowiony odbior;Kwota (zl);Status;Powiadomienie\n';
+
+    items.forEach((i, idx) => {
+      const statusPL = i.status === 'gotowe' ? 'Gotowe' : 'Przyjete';
+      const priceNum = parseFloat(String(i.price || '').replace(',', '.'));
+      if (!isNaN(priceNum)) totalSum += priceNum;
+
+      const row = [
+        idx + 1,
+        (i.cardNo || '').replace(/;/g, ','),
+        (i.phone || '').replace(/;/g, ','),
+        (i.desc || '').replace(/;/g, ','),
+        ensureFullYear(i.dateIn),
+        ensureFullYear(i.dateOut),
+        i.price || '',
+        statusPL,
+        cleanSmsText(i.smsInfo)
+      ];
+      csv += row.join(';') + '\n';
+    });
+
+    csv += `;SUMA LACZNA;;;;;${totalSum};;\n`;
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `Zlecenia_Alpaka_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  window.addEventListener('online', () => syncWithCloud(false));
+  init();
+</script>
+</body>
+</html>
