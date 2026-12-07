@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alpaka-offline-v4';
+const CACHE_NAME = 'alpaka-offline-v6';
 const ASSETS = [
   './',
   './index.html',
