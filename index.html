@@ -269,9 +269,9 @@
 <div class="modal-bg" id="cloudModal">
   <div class="modal-card">
     <h3>☁️ Wspólna baza dla wielu telefonów</h3>
-    <p>Wklej adres URL aplikacji internetowej z Arkusza Google (<code>https://google.com</code>), aby wszystkie telefony współdzieliły te same zlecenia.</p>
+    <p>Wklej adres URL aplikacji internetowej z Arkusza Google (<code>https://google.com...</code>), aby wszystkie telefony współdzieliły te same zlecenia.</p>
     <label>Adres URL bazy Google</label>
-    <input type="url" id="cloudUrlInput" placeholder="https://google.com">
+    <input type="url" id="cloudUrlInput" placeholder="https://google.com...">
     <div class="modal-btns">
       <button class="act blue" onclick="saveCloudSettings()">💾 Zapisz i połącz</button>
       <button class="act" style="background:#64748b;" onclick="closeCloudModal()">Zamknij</button>
@@ -308,6 +308,7 @@
   let loadedCardKey = null;
   let videoStream = null;
   let scanTimer = null;
+  let isSyncing = false;
 
   const DEFAULT_ITEMS = [
     'Bluzka', 'Garnitur', 'Koszula', 'Kurtka', 'Marynarka',
@@ -390,8 +391,8 @@
     const db = getDB();
     const urgents = Object.values(db).filter(isUrgentOrder);
     document.getElementById('urgentCount').innerText = urgents.length;
-
     const banner = document.getElementById('urgentBanner');
+
     if (!urgents.length) {
       banner.style.display = 'none';
       return;
@@ -399,19 +400,13 @@
 
     const hasOverdue = urgents.some(u => getDaysDiffFromToday(u.dateOut) < 0);
     banner.classList.toggle('overdue', hasOverdue);
-    document.getElementById('ubTitle').innerText =
-      `⏰ Przypomnienie: ${urgents.length} ${urgents.length === 1 ? 'pilne zlecenie' : 'pilne zlecenia'} (≤2 dni)`;
-
+    document.getElementById('ubTitle').innerText = `⏰ Przypomnienie: ${urgents.length} ${urgents.length === 1 ? 'pilne zlecenie' : 'pilne zlecenia'} (≤2 dni)`;
     document.getElementById('ubList').innerHTML = urgents.slice(0, 3).map(u => {
       const cleanOut = ensureFullYear(u.dateOut);
       const diff = getDaysDiffFromToday(cleanOut);
-      const when = diff < 0 ? `po terminie (${cleanOut})`
-                 : diff === 0 ? `odbiór DZISIAJ (${cleanOut})`
-                 : diff === 1 ? `odbiór JUTRO (${cleanOut})`
-                 : `za 2 dni (${cleanOut})`;
+      const when = diff < 0 ? `po terminie (${cleanOut})` : diff === 0 ? `odbiór DZISIAJ (${cleanOut})` : diff === 1 ? `odbiór JUTRO (${cleanOut})` : `za 2 dni (${cleanOut})`;
       return `• <b>${u.cardNo}</b>${u.desc ? ' (' + u.desc + ')' : ''} — ${when}`;
     }).join('<br>');
-
     banner.style.display = 'block';
   }
 
@@ -452,11 +447,16 @@
       return;
     }
 
+    if (isSyncing) return;
+    isSyncing = true;
+
     syncBtn.style.display = 'inline-block';
     statusEl.innerText = '☁️ Synchronizacja...';
 
     try {
       let queue = getPendingQueue();
+      const hadPending = queue.length > 0;
+
       while (queue.length > 0) {
         const op = queue[0];
         const res = await fetch(url, {
@@ -470,9 +470,20 @@
         savePendingQueue(queue);
       }
 
+      if (hadPending) {
+        await new Promise(r => setTimeout(r, 1500));
+      }
+
+      if (getPendingQueue().length > 0) {
+        isSyncing = false;
+        syncWithCloud(showAlert);
+        return;
+      }
+
       const getRes = await fetch(url, { redirect: 'follow' });
       const data = await getRes.json();
-      if (data && data.ok && Array.isArray(data.items)) {
+
+      if (data && data.ok && Array.isArray(data.items) && getPendingQueue().length === 0) {
         const mergedDB = {};
         data.items.forEach(item => {
           if (item.key) {
@@ -501,6 +512,8 @@
       statusEl.innerText = pendingCount > 0 ? `📴 Czeka do wysłania: ${pendingCount}` : '📴 Brak sieci (lokalnie)';
       statusEl.classList.remove('ok');
       if (showAlert) alert('Brak połączenia z bazą — dane są bezpiecznie zapisane w telefonie i wyślą się po odzyskaniu sieci.');
+    } finally {
+      isSyncing = false;
     }
   }
 
@@ -516,7 +529,7 @@
   function saveCloudSettings() {
     const val = document.getElementById('cloudUrlInput').value.trim();
     if (!val || !val.startsWith('http')) {
-      alert('Wklej poprawny adres URL zaczynający się od https://google.com...');
+      alert('Wklej poprawny adres URL zaczynający się od https://...');
       return;
     }
     localStorage.setItem('pracownia_cloud_url', val);
@@ -548,21 +561,16 @@
       stopScanner();
       return;
     }
-
     if (!('BarcodeDetector' in window)) {
       alert('Twoja przeglądarka nie wspiera skanera w oknie — użyj zwykłego aparatu w telefonie.');
       return;
     }
-
     try {
-      videoStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
+      videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       const video = document.getElementById('qrVideo');
       video.srcObject = videoStream;
       await video.play();
       box.style.display = 'block';
-
       const detector = new BarcodeDetector({ formats: ['qr_code'] });
       scanTimer = setInterval(async () => {
         if (video.readyState !== video.HAVE_ENOUGH_DATA) return;
@@ -580,7 +588,10 @@
   }
 
   function stopScanner() {
-    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanTimer) {
+      clearInterval(scanTimer);
+      scanTimer = null;
+    }
     if (videoStream) {
       videoStream.getTracks().forEach(t => t.stop());
       videoStream = null;
@@ -625,11 +636,13 @@
   }
 
   function renderItemsDatalist() {
-    document.getElementById('asortymentList').innerHTML =
-      getItemsList().map(item => `<option value="${item}">`).join('');
+    document.getElementById('asortymentList').innerHTML = getItemsList().map(item => `<option value="${item}">`).join('');
   }
 
-  function getDB() { return JSON.parse(localStorage.getItem('pracownia_simple_db') || '{}'); }
+  function getDB() {
+    return JSON.parse(localStorage.getItem('pracownia_simple_db') || '{}');
+  }
+
   function saveDB(db) {
     localStorage.setItem('pracownia_simple_db', JSON.stringify(db));
     updateCountBadge();
@@ -684,7 +697,7 @@
       btnIn.classList.remove('sent');
     }
 
-    if (record && (record.smsOutSent || record.status === 'gotowe' && record.smsInfo === '✉️ SMS Gotowe')) {
+    if (record && (record.smsOutSent || (record.status === 'gotowe' && record.smsInfo === '✉️ SMS Gotowe'))) {
       btnOut.innerHTML = '✅ SMS GOTOWE<br><small style="font-size:10px;font-weight:600;">(już wysłano)</small>';
       btnOut.classList.add('sent');
     } else {
@@ -699,15 +712,28 @@
     refreshUrgentAlerts();
     updateOfflineStatus();
     document.getElementById('dateIn').value = formatDatePL(new Date());
-
     const qrCard = new URLSearchParams(window.location.search).get('karta');
     if (qrCard) {
       resetClientFields();
       document.getElementById('cardNo').value = qrCard;
       checkCard(qrCard);
     }
-
     syncWithCloud(false);
+  }
+
+  function loadRecordToForm(key, item) {
+    loadedCardKey = key;
+    document.getElementById('cardNo').value = item.cardNo && item.cardNo !== 'Brak nr' ? item.cardNo : '';
+    document.getElementById('cardTypeInfo').innerText = detectCardType(document.getElementById('cardNo').value);
+    document.getElementById('phone').value = item.phone || '';
+    document.getElementById('dateIn').value = ensureFullYear(item.dateIn) || formatDatePL(new Date());
+    document.getElementById('dateOut').value = ensureFullYear(item.dateOut);
+    document.getElementById('price').value = item.price || '';
+    document.getElementById('desc').value = item.desc || '';
+    const badge = document.getElementById('statusBadge');
+    badge.innerText = item.status === 'gotowe' ? 'Gotowe (w bazie)' : 'Przyjęte (w bazie)';
+    badge.classList.add('active');
+    updateSmsButtonsState(item);
   }
 
   function checkCard(val) {
@@ -725,15 +751,7 @@
 
     const db = getDB();
     if (db[key]) {
-      loadedCardKey = key;
-      document.getElementById('phone').value = db[key].phone || '';
-      document.getElementById('dateIn').value = ensureFullYear(db[key].dateIn) || formatDatePL(new Date());
-      document.getElementById('dateOut').value = ensureFullYear(db[key].dateOut);
-      document.getElementById('price').value = db[key].price || '';
-      document.getElementById('desc').value = db[key].desc || '';
-      badge.innerText = db[key].status === 'gotowe' ? 'Gotowe (w bazie)' : 'Przyjęte (w bazie)';
-      badge.classList.add('active');
-      updateSmsButtonsState(db[key]);
+      loadRecordToForm(key, db[key]);
     } else {
       if (loadedCardKey !== null) {
         resetClientFields();
@@ -747,7 +765,10 @@
   function callFromForm(e) {
     e.preventDefault();
     const phone = document.getElementById('phone').value.trim().replace(/\s+/g, '');
-    if (!phone) { alert('Wpisz numer telefonu klienta!'); return; }
+    if (!phone) {
+      alert('Wpisz numer telefonu klienta!');
+      return;
+    }
     window.location.href = `tel:${phone}`;
   }
 
@@ -761,13 +782,16 @@
     const desc = document.getElementById('desc').value.trim();
     const shop = localStorage.getItem('pracownia_shop') || 'Alpaka Pracownia Krawiecka';
 
-    if (!phone && !cardNo) { alert('Wpisz numer karty lub telefon klienta!'); return; }
+    if (!phone && !cardNo) {
+      alert('Wpisz numer karty lub telefon klienta!');
+      return;
+    }
     if ((action === 'sms_in' || action === 'sms_out') && !phone) {
       alert('Wpisz numer telefonu klienta!');
       return;
     }
 
-    const key = (cardNo || phone || String(Date.now())).toLowerCase();
+    const key = (cardNo || loadedCardKey || phone || String(Date.now())).toLowerCase();
     const db = getDB();
     const prev = db[key] || {};
 
@@ -779,11 +803,8 @@
     }
 
     addNewItemIfNeeded(desc);
-
     const isReady = (action === 'sms_out') || (action !== 'sms_in' && prev.status === 'gotowe');
-    const smsLog = action === 'sms_in' ? '✉️ SMS Przyjęto'
-                 : action === 'sms_out' ? '✉️ SMS Gotowe'
-                 : (prev.smsInfo || '📵 Bez SMS');
+    const smsLog = action === 'sms_in' ? '✉️ SMS Przyjęto' : action === 'sms_out' ? '✉️ SMS Gotowe' : (prev.smsInfo || '📵 Bez SMS');
 
     const record = {
       cardNo: cardNo || prev.cardNo || 'Brak nr',
@@ -802,9 +823,7 @@
     db[key] = record;
     saveDB(db);
     queueCloudChange('upsert', { item: { key, ...record } });
-
-    loadedCardKey = key;
-    checkCard(cardNo);
+    loadRecordToForm(key, record);
 
     if (action === 'no_sms') {
       alert('Zlecenie zapisane w bazie.');
@@ -813,7 +832,6 @@
 
     const nrText = cardNo ? `nr ${cardNo}` : '';
     let msg = '';
-
     if (action === 'sms_in') {
       msg = `Dzien dobry, przyjeto zlecenie ${nrText}`.trim();
       if (dateIn) msg += ` (${dateIn})`;
@@ -873,6 +891,7 @@
 
       const cardClass = isReady ? 'ready' : (urgent ? 'urgent' : '');
       const smsTxt = item.smsInfo || (isReady ? '✉️ SMS Gotowe' : '✉️ SMS Przyjęto');
+
       const details = [
         item.desc ? `<b>${item.desc}</b>` : '',
         item.phone ? `Tel: ${item.phone}` : '',
@@ -916,11 +935,9 @@
     const db = getDB();
     const item = db[key];
     if (!item || !item.phone) return;
-
     if (item.smsOutSent || (item.status === 'gotowe' && item.smsInfo === '✉️ SMS Gotowe')) {
       if (!confirm('SMS o gotowości do odbioru był już wysłany. Czy wysłać jeszcze raz?')) return;
     }
-
     const shop = localStorage.getItem('pracownia_shop') || 'Alpaka Pracownia Krawiecka';
     item.status = 'gotowe';
     item.smsInfo = '✉️ SMS Gotowe';
@@ -936,7 +953,6 @@
     let msg = `Dzien dobry, zapraszamy po odbior zlecenia ${nrText}`.trim() + '.';
     if (item.price) msg += ` Do zaplaty: ${item.price} zl.`;
     msg += ` ${shop}.`;
-
     window.location.href = `sms:${item.phone}?body=${encodeURIComponent(msg)}`;
   }
 
@@ -944,8 +960,7 @@
     const db = getDB();
     const item = db[key];
     if (!item) return;
-    document.getElementById('cardNo').value = item.cardNo !== 'Brak nr' ? item.cardNo : '';
-    checkCard(document.getElementById('cardNo').value);
+    loadRecordToForm(key, item);
     switchTab('form');
   }
 
@@ -975,23 +990,21 @@
   }
 
   function exportCSV() {
-    const items = Object.values(getDB())
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    if (!items.length) { alert('Brak zapisanych kart.'); return; }
-
+    const items = Object.values(getDB()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (!items.length) {
+      alert('Brak zapisanych kart.');
+      return;
+    }
     const cleanSmsText = (txt) => {
       if (!txt) return '';
       return String(txt).replace(/[^\p{L}\p{N}\s.,:-]/gu, '').trim();
     };
-
     let totalSum = 0;
     let csv = '\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Data przyjecia;Umowiony odbior;Kwota (zl);Status;Powiadomienie\n';
-
     items.forEach((i, idx) => {
       const statusPL = i.status === 'gotowe' ? 'Gotowe' : 'Przyjete';
       const priceNum = parseFloat(String(i.price || '').replace(',', '.'));
       if (!isNaN(priceNum)) totalSum += priceNum;
-
       const row = [
         idx + 1,
         (i.cardNo || '').replace(/;/g, ','),
@@ -1005,12 +1018,10 @@
       ];
       csv += row.join(';') + '\n';
     });
-
     csv += `;SUMA LACZNA;;;;;${totalSum};;\n`;
-
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = `Zlecenia_Alpaka_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `Zlecenia_Alpaka_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   }
 
