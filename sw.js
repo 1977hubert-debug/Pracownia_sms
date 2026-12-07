@@ -26,7 +26,6 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
   const url = new URL(e.request.url);
-  // Zapytania do Arkusza Google (inna domena) zawsze idą bezpośrednio do sieci, bez cache
   if (url.origin !== self.location.origin) return;
 
   e.respondWith(
