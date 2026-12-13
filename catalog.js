@@ -14,6 +14,18 @@ function getCat(){
   return c;
 }
 function saveCat(c){localStorage.setItem('pracownia_catalog',JSON.stringify(c))}
+function sortMode(t){return localStorage.getItem('pracownia_sort_'+t)==='use'?'use':'az'}
+function setSortMode(t,m){localStorage.setItem('pracownia_sort_'+t,m);if(t==='rzeczy')renderItemList();else renderSvcList()}
+function sortedFor(t){
+  var l=getCat()[t].slice();
+  if(sortMode(t)==='az')l.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'pl',{sensitivity:'base'})});
+  else l.sort(byUse);
+  return l;
+}
+function sortPills(t){
+  var m=sortMode(t);
+  return'<button type="button" class="sort-pill'+(m==='az'?' on':'')+'" onclick="setSortMode(\''+t+'\',\'az\')">A–Z</button><button type="button" class="sort-pill'+(m==='use'?' on':'')+'" onclick="setSortMode(\''+t+'\',\'use\')">Najczęstsze</button>';
+}
 function byUse(a,b){return(b.c||0)-(a.c||0)}
 function sortedCat(t){return getCat()[t].slice().sort(byUse)}
 function cleanNm(v){return String(v||'').replace(/[,;|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)}
@@ -35,7 +47,8 @@ function openItem(){document.getElementById('itemSearch').value='';renderItemLis
 function closeItem(){document.getElementById('itemMod').style.display='none'}
 function renderItemList(){
   var q=plain(document.getElementById('itemSearch').value||'').toLowerCase().trim();
-  var l=sortedCat('rzeczy').filter(function(i){return!q||plain(String(i.n)).toLowerCase().indexOf(q)!==-1});
+  var sp=document.getElementById('itemSort');if(sp)sp.innerHTML=sortPills('rzeczy');
+  var l=sortedFor('rzeczy').filter(function(i){return!q||plain(String(i.n)).toLowerCase().indexOf(q)!==-1});
   document.getElementById('itemList').innerHTML=(l.length?'':'<p style="color:#64748b">Brak takiej rzeczy — wpisz ją w polu „Rzecz”, a dopisze się do listy.</p>')+l.map(function(i){
     return'<button type="button" class="svc-row" data-n="'+esc(i.n)+'" onclick="pickItem(this.dataset.n);closeItem()"><span>'+esc(i.n)+'</span></button>'}).join('');
 }
@@ -67,7 +80,8 @@ function closeSvc(){document.getElementById('svcMod').style.display='none'}
 function renderSvcList(){
   var sel=selSvc.map(function(x){return x.toLowerCase()});
   var q=plain(document.getElementById('svcCustom').value||'').toLowerCase().trim();
-  var lst=sortedCat('uslugi').filter(function(u){return!q||plain(String(u.n)).toLowerCase().indexOf(q)!==-1});
+  var sp=document.getElementById('svcSort');if(sp)sp.innerHTML=sortPills('uslugi');
+  var lst=sortedFor('uslugi').filter(function(u){return!q||plain(String(u.n)).toLowerCase().indexOf(q)!==-1});
   document.getElementById('svcList').innerHTML=(lst.length?'':'<p style="color:#64748b">Brak takiej usługi na liście — naciśnij „Dodaj”, żeby dopisać.</p>')+lst.map(function(u){
     var on=sel.indexOf(String(u.n).toLowerCase())!==-1;
     return'<button type="button" class="svc-row'+(on?' on':'')+'" data-n="'+esc(u.n)+'" onclick="togSvc(this.dataset.n)"><span>'+(on?'✓ ':'')+esc(u.n)+'</span><span class="svc-pr">'+(numVal(u.p)>0?numVal(u.p)+' zł':'')+'</span></button>';
@@ -107,12 +121,22 @@ function saveCatalog(){
 
 // --- licznik "najczęstsze" ---
 function useCat(desc,svcArr){
-  var c=getCat(),dn=cleanNm(desc),d=dn.toLowerCase(),sv=svcArr.map(cleanNm).filter(Boolean),ch=false;
-  // nowa rzecz / usługa wpisana ręcznie -> dopisz do wspólnej listy
-  if(d&&!c.rzeczy.some(function(x){return String(x.n).toLowerCase()===d}))c.rzeczy.push({n:dn,c:0});
+  var c=getCat(),dn=cleanNm(desc),d=dn.toLowerCase(),sv=svcArr.map(cleanNm).filter(Boolean),ch=false,bumped=null;
+  if(d){
+    var dw=' '+plain(dn).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+    // dokładna nazwa z listy albo opis zawierający nazwę z listy ("zielone spodnie" -> Spodnie)
+    var best=null;
+    c.rzeczy.forEach(function(x){
+      var nn=plain(String(x.n)).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+      if(!nn)return;
+      if(dw.indexOf(' '+nn+' ')!==-1&&(!best||nn.length>best.len))best={item:x,len:nn.length};
+    });
+    if(best)bumped=best.item;
+    else{c.rzeczy.push({n:dn,c:0});bumped=c.rzeczy[c.rzeczy.length-1]}
+    bumped.c=(bumped.c||0)+1;ch=true;
+  }
   sv.forEach(function(n){if(!c.uslugi.some(function(x){return String(x.n).toLowerCase()===n.toLowerCase()}))c.uslugi.push({n:n,p:'',c:0})});
   var sl=sv.map(function(x){return x.toLowerCase()});
-  c.rzeczy.forEach(function(x){if(d&&String(x.n).toLowerCase()===d){x.c=(x.c||0)+1;ch=true}});
   c.uslugi.forEach(function(x){if(sl.indexOf(String(x.n).toLowerCase())!==-1){x.c=(x.c||0)+1;ch=true}});
-  if(ch){saveCat(c);rndListIt();renderSvc();qChg('catalog_use',{items:dn?[dn]:[],services:sv})}
+  if(ch){saveCat(c);rndListIt();renderSvc();qChg('catalog_use',{items:bumped?[bumped.n]:[],services:sv})}
 }

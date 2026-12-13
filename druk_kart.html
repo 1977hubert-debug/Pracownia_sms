@@ -233,6 +233,7 @@
 <div class="panel">
   <div class="controls">
     <a class="btn btn-gray" href="./index.html" style="text-decoration:none">← Wróć</a>
+    <button class="btn btn-blue" id="gMic" style="font-size:16px" onclick="gStart('print')">🎤 Powiedz, co drukować</button>
     <div class="field">
       <label>1. Rodzaj karty</label>
       <select id="cardType" onchange="userPicked=true;onTypeChange()">
@@ -946,5 +947,7 @@ loadStockCache();
 renderStock(true);
 fetchStock(true);
 </script>
+<script src="./glos.js"></script>
+<script>if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){var gm=document.getElementById("gMic");if(gm)gm.style.display="none"}</script>
 </body>
 </html>

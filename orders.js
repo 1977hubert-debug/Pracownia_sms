@@ -2,10 +2,16 @@ function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane')return false;var
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
 function updCnt(){document.getElementById('oCnt').innerText=Object.values(getDB()).filter(function(i){return i.status!=='odebrane'}).length}
-function swTab(t){stpScan();if(isRO()&&t==='form')t='list';var f=t==='form';document.getElementById('vForm').style.display=f?'block':'none';document.getElementById('vList').style.display=f?'none':'block';document.getElementById('tForm').classList.toggle('active',f);document.getElementById('tList').classList.toggle('active',!f);if(!f){rndList();syncCloud(false)}}
-function rstFlds(){['phone','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('dateIn').value=fmtPL(new Date());selSvc=[];priceTouched=false;renderSvc();rndItemQuick();updDue();ldKey=null;reuseKey=null;updSmsB(null);chkClient()}
+function swTab(t){
+  stpScan();
+  var V={form:'vForm',list:'vList',szuk:'vSzuk'},T={form:'tForm',list:'tList',szuk:'tSzuk'};
+  Object.keys(V).forEach(function(k){document.getElementById(V[k]).style.display=(k===t)?'block':'none';document.getElementById(T[k]).classList.toggle('active',k===t)});
+  if(t==='list')rndList();if(t==='szuk')rndSzuk();
+  if(t!=='form')syncCloud(false);
+}
+function rstFlds(){['phone','cname','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});cnAuto='';document.getElementById('dateIn').value=fmtPL(new Date());selSvc=[];priceTouched=false;renderSvc();rndItemQuick();updDue();ldKey=null;reuseKey=null;updSmsB(null);chkClient();renderStBox(null)}
 function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='📥 SMS PRZYJĘTO<br><small style="font-size:10px">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='📥 SMS PRZYJĘTO';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='✅ SMS GOTOWE<br><small style="font-size:10px">(wysłano)</small>';bo.classList.add('sent')}else{bo.innerHTML='✅ SMS GOTOWE';bo.classList.remove('sent')}}
-function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte';b.classList.add('active');updSmsB(i)}
+function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';cnAuto='';document.getElementById('cname').value=cliName(i.phone);cnAuto=document.getElementById('cname').value;document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte';b.classList.add('active');updSmsB(i);renderStBox(k,i)}
 var reuseKey=null;
 function chkCard(v){
   document.getElementById('cInfo').innerText=detType(v);
@@ -19,35 +25,42 @@ function chkCard(v){
   if(r)loadRec(k,r);
   else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
 }
-function procOrd(act){
+function procOrd(act,force){
   stpScan();
-  var cn=document.getElementById('cardNo').value.trim(),ph=document.getElementById('phone').value.trim().replace(/\s+/g,''),di=ensYr(document.getElementById('dateIn').value.trim()),doU=ensYr(document.getElementById('dateOut').value.trim()),pr=document.getElementById('price').value.trim(),dp=document.getElementById('deposit').value.trim(),ds=document.getElementById('desc').value.trim(),nt=document.getElementById('notes').value.trim(),sv=selSvc.join(', ');
+  var cn=document.getElementById('cardNo').value.trim(),ph=document.getElementById('phone').value.trim().replace(/\s+/g,''),di=ensYr(document.getElementById('dateIn').value.trim()),doU=ensYr(document.getElementById('dateOut').value.trim()),pr=document.getElementById('price').value.trim(),dp=document.getElementById('deposit').value.trim(),ds=document.getElementById('desc').value.trim(),nt=document.getElementById('notes').value.trim(),sv=selSvc.join(', '),cnm=document.getElementById('cname').value.trim();
   if(!ph&&!cn){alert('Wpisz nr karty lub telefon!');return}
   if((act==='sms_in'||act==='sms_out')&&!ph){alert('Wpisz telefon klienta!');return}
   var db=getDB(),k=(ldKey||cn||(ph+'-'+Date.now())).toLowerCase(),pv=db[k]||{},arch=null;
+  var base=pv.updatedAt||0,undoSnap=pv.cardNo||pv.phone?JSON.parse(JSON.stringify(pv)):null;
   // ta sama karta użyta ponownie po odebraniu: stare zlecenie zostaje w historii
   if(!ldKey&&pv.status==='odebrane'){arch=k+'~'+(pv.updatedAt||Date.now());db[arch]=pv;pv={}}
-  if(act==='sms_in'&&(pv.smsInSent||pv.smsInfo==='✉️ SMS Przyjęto')&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;
-  if(act==='sms_out'&&(pv.smsOutSent||(pv.status==='gotowe'&&pv.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;
+  if(!force&&act==='sms_in'&&(pv.smsInSent||pv.smsInfo==='✉️ SMS Przyjęto')){askYN('SMS już wysłano. Wysłać ponownie?',function(){procOrd(act,true)});return}
+  if(!force&&act==='sms_out'&&(pv.smsOutSent||(pv.status==='gotowe'&&pv.smsInfo==='✉️ SMS Gotowe'))){askYN('SMS już wysłano. Wysłać ponownie?',function(){procOrd(act,true)});return}
   var isNew=!pv.cardNo&&!pv.phone;
   var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=act==='sms_in'?'✉️ SMS Przyjęto':act==='sms_out'?'✉️ SMS Gotowe':(pv.smsInfo||'📵 Bez SMS');
   var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),updatedAt:Date.now()};
+  var archOld=arch?db[arch]:null;
   db[k]=rec;saveDB(db);
-  if(arch)qChg('upsert',{item:Object.assign({},db[arch],{key:arch})});
-  qChg('upsert',{item:Object.assign({},rec,{key:k})});
+  if(rec.phone&&cnm)saveClientName(rec.phone,cnm);
+  if(arch)qChg('upsert',{item:Object.assign({},archOld,{key:arch}),base:0});
+  qChg('upsert',{item:Object.assign({},rec,{key:k}),base:arch?(archOld.updatedAt||0):base});
   if(isNew)useCat(ds,selSvc.slice());
-  loadRec(k,rec);
-  if(act==='no_sms'){alert('Zapisano w bazie.');return}
+  loadRec(k,rec);updCnt();refUrg();
+  if(act==='no_sms'){toastSaved(k,undoSnap,arch);return}
   window.location.href='sms:'+ph+'?body='+encodeURIComponent(buildSms(act==='sms_in'?'in':'out',rec));
 }
 function setFlt(f){curFlt=f;['fAll','fUrg','fAct','fRdy','fPck'].forEach(function(id,i){document.getElementById(id).classList.toggle('active',['all','urgent','active','ready','picked'][i]===f)});rndList()}
 function rndList(){
-  var q=document.getElementById('sBoxIn').value.trim().toLowerCase(),ro=isRO();
+  var ro=false;
   var its=Object.entries(getDB()).map(function(e){return Object.assign({},e[1],{key:e[0]})}).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});
-  var flt=its.filter(function(i){if(curFlt==='all'&&i.status==='odebrane')return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane')return false;if(!q)return true;return(i.cardNo||'').toLowerCase().indexOf(q)!==-1||(i.phone||'').toLowerCase().indexOf(q)!==-1||(i.desc||'').toLowerCase().indexOf(q)!==-1||(i.svc||'').toLowerCase().indexOf(q)!==-1||(i.notes||'').toLowerCase().indexOf(q)!==-1});
+  var flt=its.filter(function(i){if(curFlt==='all'&&i.status==='odebrane')return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane')return false;return true});
   var c=document.getElementById('oListC');
   if(!flt.length){c.innerHTML='<div style="text-align:center;color:#64748b;padding:24px">Brak zleceń.</div>';return}
-  c.innerHTML=flt.map(function(i){
+  c.innerHTML=flt.map(cardHtml).join('');
+}
+// jedna karta zlecenia (lista i wyszukiwarka)
+function cardHtml(i){
+  var ro=false;
     var rdy=i.status==='gotowe',pck=i.status==='odebrane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
     var st=pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
     if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
@@ -69,18 +82,20 @@ function rndList(){
       '<button class="oc-b oc-del" data-k="'+k+'" onclick="delOrd(this.dataset.k)">🗑️</button></div>';
     return'<div class="o-card '+cc+'">'+
       '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+
+      (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
       '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+esc(i.phone):'')+'</span></div>'+
       (i.svc?'<div class="oc-svc">🧵 '+esc(i.svc)+'</div>':'')+
       (i.notes?'<div class="oc-no">📝 '+esc(i.notes)+'</div>':'')+
       payHtml+
       '<div class="oc-dt"><span>'+(i.dateIn?'Przyj.: '+ensYr(i.dateIn):'')+'</span><span>'+(co?'Odb.: <b>'+co+'</b>':'')+' • '+sm+'</span></div>'+
       act+'</div>';
-  }).join('');
 }
-function mkCall(k){var db=getDB();if(db[k]){db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},db[k],{key:k})})}}
-function mkRdy0(k){var db=getDB(),i=db[k];if(!i)return;i.status='gotowe';i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k})});rndList()}
-function mkPck(k){var db=getDB(),i=db[k];if(!i)return;i.status='odebrane';i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k})});if(ldKey===k)clrForm();rndList()}
-function qRdy(k){var db=getDB(),i=db[k];if(!i||!i.phone)return;if((i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k})});rndList();window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('out',i))}
+function mkCall(k){var db=getDB();if(db[k]){var b=db[k].updatedAt||0;db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},db[k],{key:k}),base:b})}}
+function mkRdy0(k){setStatus(k,'gotowe')}
+function mkPck(k){setStatus(k,'odebrane')}
+function qRdy(k,force){var db=getDB(),i=db[k];if(!i||!i.phone)return;if(!force&&(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))){askYN('SMS już wysłano. Wysłać ponownie?',function(){qRdy(k,true)});return}var b=i.updatedAt||0;i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k}),base:b});rndAll();window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('out',i))}
 function edOrd(k){var i=getDB()[k];if(!i)return;loadRec(k,i);swTab('form')}
-function delOrd(k){if(!confirm('Usunąć zlecenie?'))return;var db=getDB();delete db[k];saveDB(db);qChg('delete',{key:k});if(ldKey===k)clrForm();rndList()}
+function delOrd(k){askYN('Zlecenie trafi do kosza (na 30 dni) i będzie można je przywrócić. Usunąć?',function(){delNow(k,true)},'Usuń')}
+function delNow(k,withUndo){var db=getDB(),snap=db[k];if(!snap)return;delete db[k];saveDB(db);qChg('delete',{key:k});if(ldKey===k)clrForm();updCnt();refUrg();rndAll();if(withUndo)toast('Zlecenie '+(snap.cardNo||'')+' usunięte',function(){undoDel(k,snap)})}
+function undoDel(k,snap){var db=getDB();snap=JSON.parse(JSON.stringify(snap));snap.updatedAt=Date.now();db[k]=snap;saveDB(db);qChg('restore',{key:k,updatedAt:snap.updatedAt});updCnt();refUrg();rndAll()}
 function clrForm(){stpScan();document.getElementById('cardNo').value='';rstFlds();document.getElementById('cInfo').innerText='Zeskanuj QR lub wpisz numer karty';document.getElementById('sBadge').innerText='Nowa karta';document.getElementById('sBadge').classList.remove('active');if(window.history.replaceState)window.history.replaceState({},'',window.location.pathname)}

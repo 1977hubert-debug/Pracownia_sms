@@ -12,11 +12,11 @@
 </head>
 <body>
 <div class="box">
-  <div class="ro-bar" id="roBar"><span>👁️ Tryb podglądu (tylko odczyt)</span><button type="button" onclick="toggleRO()">Wyłącz</button></div>
   <div class="ub" id="uBan" onclick="openUrgent()"><div class="ub-t"><span id="ubT">⏰ Pilne!</span><span>Pokaż ›</span></div><div class="ub-l" id="ubL"></div></div>
   <div class="tabs">
     <button class="tab-btn active" id="tForm" onclick="swTab('form')">📝 Formularz</button>
     <button class="tab-btn" id="tList" onclick="swTab('list')">📋 Zlecenia (<span id="oCnt">0</span>)</button>
+    <button class="tab-btn" id="tSzuk" onclick="swTab('szuk')">🔍 Szukaj</button>
     <a class="tab-btn" id="tDruk" href="./druk_kart.html"><span class="druk-ico">🖨️</span> Drukuj<span id="drukLow"></span></a>
   </div>
   <div id="vForm">
@@ -28,15 +28,17 @@
     <label>Telefon klienta</label>
     <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx" oninput="chkClient()"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
     <div class="cli-info" id="cliInfo" style="display:none" onclick="openClient()"></div>
+    <label>Imię i nazwisko <small style="font-weight:400;color:#64748b">(opcjonalnie)</small></label>
+    <div class="cn-w"><input type="text" id="cname" placeholder="np. Małgorzata Bożyk" autocomplete="off" oninput="cnInput()" onblur="cnHide()"><div class="cn-sug" id="cnSug" style="display:none"></div></div>
     <div class="sec sec-rz">
     <div class="row">
-      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="wpisz lub wybierz niżej" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
+      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="np. spodnie" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
       <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"></div>
     </div>
     <div class="svc-chips" id="itemQuick" style="margin-top:4px"></div>
     </div>
-    <label>Uwagi</label>
-    <input type="text" id="notes" placeholder="np. skrócić o 3 cm, klient przyjdzie w piątek">
+    <label>Uwagi i opis</label>
+    <input type="text" id="notes" placeholder="np. zielone, w kratę, skrócić o 3 cm">
     <div class="sec sec-us">
     <label>Usługi <span class="lnk" onclick="openCat('uslugi')">✏️</span></label>
     <div class="svc-chips" id="svcChips"></div>
@@ -56,6 +58,7 @@
       <div class="col-h"><label>Zadatek (zł)</label><input type="number" id="deposit" placeholder="0" oninput="updDue()"></div>
     </div>
     <div class="money-box" id="dueP"><span id="dueTxt"></span><span id="dueVal" style="font-size:15px"></span></div>
+    <div class="st-box" id="stBox" style="display:none"></div>
     <div class="btns">
       <button class="act blue" id="bIn" onclick="procOrd('sms_in')">📥 SMS PRZYJĘTO</button>
       <button class="act green" id="bOut" onclick="procOrd('sms_out')">✅ SMS GOTOWE</button>
@@ -63,16 +66,17 @@
     <button class="act slate" onclick="procOrd('no_sms')">💾 Zapisz (bez SMS)</button>
     <div class="st-strip"><span id="offBar">⏳ Offline...</span><span id="cldSt">📱 Tylko ten telefon</span><button type="button" class="sync-m" id="syncBtn" style="display:none" onclick="syncCloud(true)">🔄 Odśwież</button></div>
     <div class="f-links">
-      <span onclick="clrForm()">Wyczyść</span>
+      <span onclick="askClear()">Wyczyść</span>
       <span onclick="openStats()">💰 Utarg</span>
       <span onclick="openCld()">☁️ Wspólna baza</span>
       <span onclick="expCSV()">Excel</span>
-      <span onclick="toggleRO()">👁️ Podgląd</span>
+      <span onclick="openKlienci()">👥 Klienci</span>
+      <span onclick="openKosz()">🗑️ Kosz</span>
+      <span onclick="cycleZoom()" id="zoomLnk">🔠 Tekst</span>
       <span onclick="setShop()">Podpis SMS</span>
     </div>
   </div>
   <div id="vList" style="display:none">
-    <input type="text" id="sBoxIn" placeholder="🔍 Szukaj po nr karty, telefonie lub rzeczy..." oninput="rndList()">
     <div class="f-bar">
       <button class="f-pill active" id="fAll" onclick="setFlt('all')">W pracowni</button>
       <button class="f-pill u-pill" id="fUrg" onclick="setFlt('urgent')">⏰ Pilne (<span id="uCnt">0</span>)</button>
@@ -81,6 +85,22 @@
       <button class="f-pill" id="fPck" onclick="setFlt('picked')">Odebrane</button>
     </div>
     <div class="o-list" id="oListC"></div>
+  </div>
+  <div id="vSzuk" style="display:none">
+    <input type="text" id="szIn" placeholder="🔍 Szukaj: nazwisko, telefon, nr karty, rzecz..." oninput="rndSzuk()">
+    <div class="sec sec-dt">
+      <div class="dt-t">📅 Zakres dat przyjęcia</div>
+      <div class="dt-row"><div><div class="dt-l">OD</div><input type="date" id="szFrom" onchange="rndSzuk()"></div><div><div class="dt-l">DO</div><input type="date" id="szTo" onchange="rndSzuk()"></div></div>
+      <div class="dt-chips"><button type="button" onclick="szRange('week')">Ten tydzień</button><button type="button" onclick="szRange('7')">Ostatnie 7 dni</button><button type="button" onclick="szRange('month')">Ten miesiąc</button><button type="button" class="dt-x" onclick="szRange('clear')">✖ Wyczyść</button></div>
+    </div>
+    <div class="f-bar">
+      <button class="f-pill active" id="szAll" onclick="szStatus('all')">Wszystkie</button>
+      <button class="f-pill" id="szAct" onclick="szStatus('active')">Przyjęte</button>
+      <button class="f-pill" id="szRdy" onclick="szStatus('ready')">Gotowe</button>
+      <button class="f-pill" id="szPck" onclick="szStatus('picked')">Odebrane</button>
+    </div>
+    <div class="sz-info" id="szInfo"></div>
+    <div class="o-list" id="szList"></div>
   </div>
 </div>
 <div class="m-bg" id="cldMod">
@@ -94,12 +114,13 @@
   </div>
 </div>
 <div class="m-bg" id="stMod">
-  <div class="m-card"><h3>💰 Podsumowanie kwot</h3><div class="s-grid" id="stGrid"></div><div class="m-btns"><button class="act blue" onclick="closeStats()">Zamknij</button></div></div>
+  <div class="m-card"><h3>💰 Podsumowanie kwot</h3><label>Miesiąc</label><input type="month" id="stMon" onchange="openStats(this.value)"><div class="s-grid" id="stGrid"></div><div class="m-btns"><button class="act blue" onclick="closeStats()">Zamknij</button></div></div>
 </div>
 <div class="m-bg" id="svcMod">
   <div class="m-card tall">
     <h3>🧵 Usługi</h3>
     <p>Dotknij usługę, żeby ją dodać lub odjąć. Najczęstsze są na górze.</p>
+    <div class="sort-pills" id="svcSort"></div>
     <div class="cat-row"><input type="text" id="svcCustom" placeholder="Szukaj lub wpisz nową usługę" oninput="renderSvcList()" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSvc()}"><button type="button" class="cat-add" onclick="addCustomSvc()">Dodaj</button></div>
     <div class="svc-list" id="svcList"></div>
     <div class="m-btns"><button class="act blue" onclick="closeSvc()">Gotowe</button><button class="act" style="background:#64748b" onclick="openCat('uslugi')">✏️ Edytuj listę</button></div>
@@ -109,6 +130,7 @@
   <div class="m-card tall">
     <h3>👕 Rzeczy</h3>
     <p>Wpisz początek nazwy albo wybierz z listy. Najczęstsze są na górze.</p>
+    <div class="sort-pills" id="itemSort"></div>
     <div class="cat-row"><input type="text" id="itemSearch" placeholder="Szukaj rzeczy" oninput="renderItemList()"></div>
     <div class="svc-list" id="itemList"></div>
     <div class="m-btns"><button class="act blue" onclick="closeItem()">Zamknij</button><button class="act" style="background:#64748b" onclick="openCat('rzeczy')">✏️ Edytuj listę</button></div>
@@ -123,9 +145,10 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 16</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 18</div>
 <script>window.addEventListener('error',function(ev){try{var b=document.getElementById('errBan2');if(!b){b=document.createElement('div');b.id='errBan2';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;font:14px/1.3 sans-serif;padding:10px 12px';b.onclick=function(){b.style.display='none'};document.body.appendChild(b)}b.style.display='block';b.innerText='Błąd: '+(ev.message||'?')+' ['+String(ev.filename||'').split('/').pop()+':'+ev.lineno+'] (dotknij, by zamknąć)'}catch(e){}});</script>
 <script src="./utils.js"></script>
+<script src="./ui.js"></script>
 <script src="./storage.js"></script>
 <script src="./sms.js"></script>
 <script src="./catalog.js"></script>
@@ -134,7 +157,12 @@
 <script src="./jsqr.min.js"></script>
 <script src="./scanner.js"></script>
 <script src="./orders.js"></script>
+<script src="./status.js"></script>
+<script src="./szukaj.js"></script>
+<script src="./kosz.js"></script>
+<script src="./klienci.js"></script>
 <script src="./reports.js"></script>
+<script src="./glos.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
