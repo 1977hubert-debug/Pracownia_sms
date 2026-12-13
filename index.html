@@ -23,22 +23,25 @@
     <h2><span>✂️ Alpaka Pracownia</span><span class="badge" id="sBadge">Nowa karta</span></h2>
     <div class="c-info" id="cInfo">Zeskanuj QR lub wpisz numer karty</div>
     <label>Nr Karty</label>
-    <div class="scan-w"><input type="text" id="cardNo" placeholder="XX-XXXX-XX" oninput="chkCard(this.value)"><button type="button" class="btn-scan" onclick="togScan()">📷 QR</button></div>
+    <div class="scan-w"><input type="text" id="cardNo" placeholder="XX-XXXX-XX" oninput="chkCard(this.value)" onchange="onCardIn(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCardIn(this)}"><button type="button" class="btn-scan" onclick="togScan()">📷 QR</button></div>
     <div class="s-box" id="sBox"><video id="qrV" playsinline muted></video><div class="s-ov"></div><button type="button" class="s-cl" onclick="stpScan()">✖ Zamknij kamerę</button></div>
     <label>Telefon klienta</label>
     <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx" oninput="chkClient()"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
     <div class="cli-info" id="cliInfo" style="display:none" onclick="openClient()"></div>
+    <div class="sec sec-rz">
     <div class="row">
       <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="wpisz lub wybierz niżej" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
       <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"></div>
     </div>
     <div class="svc-chips" id="itemQuick" style="margin-top:4px"></div>
+    </div>
+    <label>Uwagi</label>
+    <input type="text" id="notes" placeholder="np. skrócić o 3 cm, klient przyjdzie w piątek">
+    <div class="sec sec-us">
     <label>Usługi <span class="lnk" onclick="openCat('uslugi')">✏️</span></label>
     <div class="svc-chips" id="svcChips"></div>
     <div class="q-tags" id="svcQuick"></div>
-    <button type="button" class="btn-svc" onclick="openSvc()">➕ Wybierz z listy usług</button>
-    <label>Uwagi</label>
-    <input type="text" id="notes" placeholder="np. skrócić o 3 cm, klient przyjdzie w piątek">
+    </div>
     <label>Umówiony odbiór</label>
     <div class="do-w"><input type="text" id="dateOut" placeholder="dd.mm.rrrr"><button type="button" class="cal-b" onclick="openCal()">📅</button><input type="date" id="nPick" class="hid-p" onchange="onCalPick(this.value)"></div>
     <div class="q-days">
@@ -102,6 +105,15 @@
     <div class="m-btns"><button class="act blue" onclick="closeSvc()">Gotowe</button><button class="act" style="background:#64748b" onclick="openCat('uslugi')">✏️ Edytuj listę</button></div>
   </div>
 </div>
+<div class="m-bg" id="itemMod">
+  <div class="m-card tall">
+    <h3>👕 Rzeczy</h3>
+    <p>Wpisz początek nazwy albo wybierz z listy. Najczęstsze są na górze.</p>
+    <div class="cat-row"><input type="text" id="itemSearch" placeholder="Szukaj rzeczy" oninput="renderItemList()"></div>
+    <div class="svc-list" id="itemList"></div>
+    <div class="m-btns"><button class="act blue" onclick="closeItem()">Zamknij</button><button class="act" style="background:#64748b" onclick="openCat('rzeczy')">✏️ Edytuj listę</button></div>
+  </div>
+</div>
 <div class="m-bg" id="catMod">
   <div class="m-card tall">
     <h3>✏️ Edycja list (wspólne dla wszystkich telefonów)</h3>
@@ -111,7 +123,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 14</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 16</div>
 <script>window.addEventListener('error',function(ev){try{var b=document.getElementById('errBan2');if(!b){b=document.createElement('div');b.id='errBan2';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;font:14px/1.3 sans-serif;padding:10px 12px';b.onclick=function(){b.style.display='none'};document.body.appendChild(b)}b.style.display='block';b.innerText='Błąd: '+(ev.message||'?')+' ['+String(ev.filename||'').split('/').pop()+':'+ev.lineno+'] (dotknij, by zamknąć)'}catch(e){}});</script>
 <script src="./utils.js"></script>
 <script src="./storage.js"></script>
@@ -119,6 +131,7 @@
 <script src="./catalog.js"></script>
 <script src="./clients.js"></script>
 <script src="./stock.js"></script>
+<script src="./jsqr.min.js"></script>
 <script src="./scanner.js"></script>
 <script src="./orders.js"></script>
 <script src="./reports.js"></script>

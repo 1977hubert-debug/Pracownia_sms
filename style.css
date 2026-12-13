@@ -112,3 +112,14 @@ button.act.sent{opacity:.72}
 #itemQuick .t-chip{font-size:14px;padding:7px 12px}
 .t-chip.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 #svcQuick .t-chip{font-size:14px;padding:7px 12px}
+.t-chip.more{background:#fff;border-style:dashed;color:#1d4ed8}
+#svcQuick{display:flex;flex-wrap:wrap;gap:5px}
+#svcChips:empty{display:none}
+#svcChips{margin-bottom:6px}
+
+.sec{border-radius:14px;padding:10px 12px 12px;margin:12px 0}
+.sec .col-d label{margin-top:0}
+.sec-rz{background:#e8f0ff;border:1.5px solid #b9cdf3}
+.sec-us{background:#e6f7ee;border:1.5px solid #a8dcc0}
+.sec-rz input[type=text]{background:#fff}
+#svcQuick .t-chip,#itemQuick .t-chip{font-size:14px;padding:7px 12px}
