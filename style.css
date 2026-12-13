@@ -213,3 +213,5 @@ a.act.call{box-sizing:border-box;border-radius:12px;padding:15px 8px;font-weight
 .qa-t{font-size:15px;color:#1e3a8a;margin-bottom:8px;line-height:1.35}
 .qa-btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:13px 8px;margin:6px 0 0;font-size:16.5px;font-weight:800;color:#fff;text-align:center;text-decoration:none;cursor:pointer}
 .qa-rdy{background:#15803d}.qa-call{background:#0d9488}.qa-issue{background:#6366f1}
+.qa-box.qa-block{border-color:#dc2626;background:#fef2f2}
+.qa-box.qa-block .qa-t{color:#991b1b;font-weight:700}

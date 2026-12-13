@@ -71,6 +71,7 @@ function pillStatus(k,s){
 // panel szybkich akcji na górze po wczytaniu istniejącej karty
 function renderQa(k,i){
   var el=document.getElementById('qaBox');if(!el)return;
+  el.className='qa-box';el.removeAttribute('data-blk');
   if(!k||!i||i.status==='odebrane'){el.style.display='none';el.innerHTML='';return}
   var ek=esc(k),nm=(typeof cliName==='function')?cliName(i.phone):'';
   var line=[(i.cardNo&&i.cardNo!=='Brak nr')?'<b>'+esc(i.cardNo)+'</b>':'',nm?esc(nm):'',i.desc?esc(i.desc):'',i.svc?esc(i.svc):'',i.dateOut?'termin '+esc(ensYr(i.dateOut)):''].filter(Boolean).join(' · ');

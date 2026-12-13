@@ -18,19 +18,26 @@ function chkCard(v){
   var k=v.trim().toLowerCase(),b=document.getElementById('sBadge');reuseKey=null;
   if(!k){if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}
   var db=getDB(),r=db[k];
+  var qb=document.getElementById('qaBox');if(qb&&qb.getAttribute('data-blk')){qb.removeAttribute('data-blk');qb.className='qa-box';qb.style.display='none';qb.innerHTML=''}
   if(r&&r.status==='odebrane'&&ldKey!==k){
     if(ldKey!==null)rstFlds();
-    reuseKey=k;b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);
-    document.getElementById('cInfo').innerText='♻️ Karta była już odebrana ('+ensYr(r.dateIn)+') — nowe zlecenie';return}
+    reuseKey=k;b.innerText='Odebrane';b.classList.remove('active');updSmsB(null);
+    document.getElementById('cInfo').innerText='⛔ Karta już wydana';
+    qb.setAttribute('data-blk','1');qb.className='qa-box qa-block';qb.style.display='block';
+    qb.innerHTML='<div class="qa-t">⛔ Ta karta została już wydana klientowi ('+esc(ensYr(r.dateIn))+(cliName(r.phone)?', '+esc(cliName(r.phone)):'')+(r.desc?', '+esc(r.desc):'')+').<br>Nie można założyć na niej nowego zlecenia.</div><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkShow(this.dataset.k)">📄 Pokaż zlecenie</button><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkReopen(this.dataset.k)">↩️ Otwórz ponownie</button><button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
+    return}
   if(r)loadRec(k,r);
   else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
 }
+function blkShow(k){var r=getDB()[k];if(r)loadRec(k,r)}
+function blkReopen(k){askYN('Otworzyć to zlecenie ponownie?\n(status wróci na „Przyjęte”)',function(){setStatus(k,'przyjeto');var r=getDB()[k];if(r)loadRec(k,r)})}
 function procOrd(act,force){
   stpScan();
   var cn=document.getElementById('cardNo').value.trim(),ph=document.getElementById('phone').value.trim().replace(/\s+/g,''),di=ensYr(document.getElementById('dateIn').value.trim()),doU=ensYr(document.getElementById('dateOut').value.trim()),pr=document.getElementById('price').value.trim(),dp=document.getElementById('deposit').value.trim(),ds=document.getElementById('desc').value.trim(),nt=document.getElementById('notes').value.trim(),sv=selSvc.join(', '),cnm=document.getElementById('cname').value.trim();
   if(!ph&&!cn){alert('Wpisz nr karty lub telefon!');return}
   if((act==='sms_in'||act==='sms_out')&&!ph){alert('Wpisz telefon klienta!');return}
   var db=getDB(),k=(ldKey||cn||(ph+'-'+Date.now())).toLowerCase(),pv=db[k]||{},arch=null;
+  if(!ldKey&&pv.status==='odebrane'){alert('Ta karta została już wydana klientowi.\nNie można założyć na niej nowego zlecenia.\nUżyj „Pokaż zlecenie” albo „Otwórz ponownie”.');return}
   var base=pv.updatedAt||0,undoSnap=pv.cardNo||pv.phone?JSON.parse(JSON.stringify(pv)):null;
   // ta sama karta użyta ponownie po odebraniu: stare zlecenie zostaje w historii
   if(!ldKey&&pv.status==='odebrane'){arch=k+'~'+(pv.updatedAt||Date.now());db[arch]=pv;pv={}}
