@@ -55,9 +55,9 @@ function rpRender(){
 }
 function rpCsv(){
   var c=rpS.last;if(!c)return;
-  var csv='﻿sep=;\nRaport utargu;'+c.lbl+'\nDzien;Zadatki;Doplaty;Razem\n';
+  var csv='﻿sep=;\nRaport utargu;'+c.lbl+'\nDzień;Zadatki;Dopłaty;Razem\n';
   Object.keys(c.days).forEach(function(k){var v=c.days[k];csv+=rpPL(k)+';'+v.dep+';'+v.pay+';'+(v.dep+v.pay)+'\n'});
-  csv+='SUMA;'+c.dep+';'+c.pay+';'+(c.dep+c.pay)+'\n\nPrzyjete zlecenia;'+c.inN+'\nWydane zlecenia;'+c.outN+'\nDo doplaty (nieodebrane);'+c.rest+'\n';
+  csv+='SUMA;'+c.dep+';'+c.pay+';'+(c.dep+c.pay)+'\n\nPrzyjęte zlecenia;'+c.inN+'\nWydane zlecenia;'+c.outN+'\nDo dopłaty (nieodebrane);'+c.rest+'\n';
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Utarg_Alpaka_'+c.R.a+'_'+c.R.b+'.csv';a.click();
 }
 function rpPrint(){
@@ -67,4 +67,4 @@ function rpPrint(){
   w.document.close();w.focus();setTimeout(function(){w.print()},300);
 }
 function closeStats(){document.getElementById('stMod').style.display='none'}
-function expCSV(list){var its=(Array.isArray(list)?list:Object.values(getDB())).slice().sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Uslugi;Uwagi;Przyjecie;Odbior;Cena;Zadatek;Do doplaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjete',pn=numVal(i.price),dp=numVal(i.deposit),due=calcDue(i.price,i.deposit);tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.svc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price?pn:'',i.deposit?dp:'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+function expCSV(list){var its=(Array.isArray(list)?list:Object.values(getDB())).slice().sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Usługi;Uwagi;Przyjęcie;Odbiór;Cena;Zadatek;Do dopłaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte',pn=numVal(i.price),dp=numVal(i.deposit),due=calcDue(i.price,i.deposit);tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.svc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price?pn:'',i.deposit?dp:'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}

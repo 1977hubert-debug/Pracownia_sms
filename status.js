@@ -22,14 +22,14 @@ function mutRec(k,fn){
 function stLabel(s){return s==='odebrane'?'Odebrane':s==='gotowe'?'Gotowe':'Przyjęte'}
 function setStatus(k,st,quiet){
   var db=getDB();if(!db[k])return;
-  var old=mutRec(k,function(r){if(st==='odebrane'&&r.status!=='odebrane')stampOut(r);else if(st!=='odebrane'&&r.status==='odebrane')unstampOut(r);r.status=st;if(st==='gotowe'&&!r.smsInfo)r.smsInfo='📵 Bez SMS'});
+  var old=mutRec(k,function(r){if(st==='odebrane'&&r.status!=='odebrane')stampOut(r);else if(st!=='odebrane'&&r.status==='odebrane')unstampOut(r);if(st==='gotowe'&&r.status!=='gotowe')r.readyAt=Date.now();else if(st==='przyjeto')r.readyAt=0;r.status=st;if(st==='gotowe'&&!r.smsInfo)r.smsInfo='📵 Bez SMS'});
   updCnt();refUrg();rndAll();
   if(ldKey===k){
     if(st==='odebrane'){clrForm()}else refreshStatusUI(k);
   }
   if(!quiet)toast('Zlecenie '+(db[k].cardNo||'')+': '+stLabel(st),function(){
     var cur=getDB()[k];if(!cur)return;
-    mutRec(k,function(r){r.status=old.status;r.smsInfo=old.smsInfo;r.smsInSent=old.smsInSent;r.smsOutSent=old.smsOutSent;r.outAt=old.outAt||0;r.payOut=old.payOut||''});
+    mutRec(k,function(r){r.status=old.status;r.smsInfo=old.smsInfo;r.smsInSent=old.smsInSent;r.smsOutSent=old.smsOutSent;r.outAt=old.outAt||0;r.payOut=old.payOut||'';r.readyAt=old.readyAt||0});
     updCnt();refUrg();rndAll();if(ldKey===k)refreshStatusUI(k);
   });
 }

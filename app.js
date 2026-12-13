@@ -1,4 +1,4 @@
-function updOff(){var b=document.getElementById('offBar');if(!('serviceWorker'in navigator)){b.innerText='⚠️ Brak offline';return}if(navigator.serviceWorker.controller){b.innerText='🟢 Offline OK';b.classList.add('ok')}else b.innerText='🔄 Odśwież raz'}
+function updOff(){var b=document.getElementById('offBar');if(!('serviceWorker'in navigator)){b.innerText='⚠️ Brak offline';return}if(navigator.serviceWorker.controller){b.innerText='🟢 Offline OK';b.classList.add('ok')}else b.innerText='🔄 Zamknij i otwórz ponownie'}
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(updOff).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',updOff)}
 function isRO(){return false}
 function setShop(){var c=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka',n=prompt('Podpis pracowni w SMS:',c);if(n!==null&&n.trim())localStorage.setItem('pracownia_shop',n.trim())}

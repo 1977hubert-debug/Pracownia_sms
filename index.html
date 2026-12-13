@@ -67,14 +67,14 @@
     <button class="act slate" onclick="procOrd('no_sms')">💾 Zapisz (bez SMS)</button>
     <div class="st-strip"><span id="offBar">⏳ Offline...</span><span id="cldSt">📱 Tylko ten telefon</span><button type="button" class="sync-m" id="syncBtn" style="display:none" onclick="syncCloud(true)">🔄 Odśwież</button></div>
     <div class="f-links">
-      <span onclick="askClear()">Wyczyść</span>
+      <span onclick="askClear()">Wyczyść formularz</span>
       <span onclick="openStats()">💰 Utarg</span>
       <span onclick="openCld()">☁️ Wspólna baza</span>
       <span onclick="expCSV()">Excel</span>
       <span onclick="openKlienci()">👥 Klienci</span>
       <span onclick="openKosz()">🗑️ Kosz</span>
-      <span onclick="cycleZoom()" id="zoomLnk">🔠 Tekst</span>
-      <span onclick="setShop()">Podpis SMS</span>
+      <span onclick="cycleZoom()" id="zoomLnk">🔠 Rozmiar liter</span>
+      <span onclick="setShop()">Nazwa w SMS-ie</span>
       <span id="smsPlT" onclick="togSmsPl()">🔤 SMS: polskie znaki</span>
     </div>
   </div>
@@ -126,6 +126,9 @@
     <div class="m-btns"><button class="act green" onclick="rpCsv()">📊 Excel</button><button class="act blue" onclick="rpPrint()">🖨️ Drukuj</button><button class="act" style="background:#64748b" onclick="closeStats()">Zamknij</button></div>
   </div>
 </div>
+<div class="m-bg" id="detMod">
+  <div class="m-card tall"><div id="detBody"></div></div>
+</div>
 <div class="m-bg" id="svcMod">
   <div class="m-card tall">
     <h3>🧵 Usługi</h3>
@@ -155,7 +158,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 22</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 23</div>
 <script>window.addEventListener('error',function(ev){try{var b=document.getElementById('errBan2');if(!b){b=document.createElement('div');b.id='errBan2';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;font:14px/1.3 sans-serif;padding:10px 12px';b.onclick=function(){b.style.display='none'};document.body.appendChild(b)}b.style.display='block';b.innerText='Błąd: '+(ev.message||'?')+' ['+String(ev.filename||'').split('/').pop()+':'+ev.lineno+'] (dotknij, by zamknąć)'}catch(e){}});</script>
 <script src="./utils.js"></script>
 <script src="./ui.js"></script>

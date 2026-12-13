@@ -42,7 +42,7 @@ var ZOOMS=[{z:1,n:'Normalny'},{z:1.15,n:'Duży'},{z:1.3,n:'Bardzo duży'}];
 function zoomIdx(){var v=parseInt(localStorage.getItem('pracownia_zoom')||'0',10);return(v>=0&&v<ZOOMS.length)?v:0}
 function applyZoom(){
   var i=zoomIdx();document.body.style.zoom=ZOOMS[i].z===1?'':ZOOMS[i].z;
-  var l=document.getElementById('zoomLnk');if(l)l.innerText='🔠 Tekst: '+ZOOMS[i].n;
+  var l=document.getElementById('zoomLnk');if(l)l.innerText='🔠 Rozmiar liter: '+ZOOMS[i].n;
 }
 function cycleZoom(){localStorage.setItem('pracownia_zoom',String((zoomIdx()+1)%ZOOMS.length));applyZoom()}
 applyZoom();

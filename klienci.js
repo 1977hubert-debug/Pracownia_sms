@@ -1,3 +1,4 @@
+function plZl(n){var a=n%10,b=n%100;return n===1?'zlecenie':(a>=2&&a<=4&&!(b>=12&&b<=14))?'zlecenia':'zleceń'}
 // Kartoteka klientów: lista osób, historia ich zleceń, zmiana imienia, Excel
 var kliCur=null;
 function kliBox(){
@@ -32,7 +33,7 @@ function kliList(){
   document.getElementById('kliInfo').innerText='Osób: '+all.length+(all.length>80?' (pokazuję 80 — wpisz fragment nazwiska)':'');
   document.getElementById('kliLst').innerHTML=shown.length?shown.map(function(c){
     var s=kliSum(c);
-    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>📞 '+cliFmt(c.phone)+'</small></div><div style="text-align:right"><b>'+c.orders.length+'</b> zl.<br><small>'+(s?s+' zł':'')+'</small></div></div>';
+    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>📞 '+cliFmt(c.phone)+'</small></div><div style="text-align:right"><b>'+c.orders.length+'</b> '+plZl(c.orders.length)+'<br><small>'+(s?s+' zł':'')+'</small></div></div>';
   }).join(''):'<div style="text-align:center;color:#64748b;padding:18px">Brak klientów. Imię zapisuje się razem ze zleceniem (potrzebny numer telefonu).</div>';
 }
 function kliOpen(p){
