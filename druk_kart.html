@@ -196,23 +196,23 @@
   }
 
   /* Większy pasek sterowania (czytelność) */
-  .panel { padding: 18px 22px; }
-  .controls { gap: 18px; }
-  .panel .field label { font-size: 20px; color: #e2e8f0; letter-spacing: 0.5px; }
-  .panel .field select, .panel .field input { font-size: 22px; padding: 14px 16px; border-radius: 10px; }
-  .panel #prefix { width: 270px !important; }
-  .panel #cardCount { width: 150px !important; }
-  .panel .btn { font-size: 20px; padding: 16px 24px; border-radius: 10px; }
-  .panel .btn-green { font-size: 22px; }
-  .panel .btn-gray { font-size: 17px; padding: 14px 18px; }
-  .history-bar { font-size: 17px; gap: 10px; }
-  .hist-tag { padding: 6px 12px; }
+  .panel { padding: 14px 20px; }
+  .controls { gap: 14px; }
+  .panel .field label { font-size: 14px; color: #e2e8f0; letter-spacing: 0.4px; }
+  .panel .field select, .panel .field input { font-size: 16px; padding: 11px 13px; border-radius: 9px; }
+  .panel #prefix { width: 200px !important; }
+  .panel #cardCount { width: 110px !important; }
+  .panel .btn { font-size: 15px; padding: 12px 18px; border-radius: 9px; }
+  .panel .btn-green { font-size: 16px; }
+  .panel .btn-gray { font-size: 13px; padding: 11px 14px; }
+  .history-bar { font-size: 13px; gap: 8px; }
+  .hist-tag { padding: 5px 10px; }
 
   /* Telefon: podgląd kartek zmniejszony, panel pełnej szerokości */
   @media screen and (max-width: 900px) {
     .page { zoom: 0.42; margin: 8px auto; }
     .panel { position: static; }
-    .panel .field select { font-size: 18px; padding: 14px 10px; }
+    .panel .field select { font-size: 15px; padding: 11px 9px; }
     .panel .field { width: 100%; }
     .panel .field select, .panel #prefix, .panel #cardCount { width: 100% !important; }
     .panel .btn { flex: 1 1 100%; }
@@ -250,7 +250,7 @@
 
     <div class="field">
       <label>3. Ile kartek A4</label>
-      <div id="cardHint" style="font-size:19px;color:#e2e8f0;margin-top:2px"></div>
+      <div id="cardHint" style="font-size:13px;color:#e2e8f0;margin-top:2px"></div>
       <input type="number" id="cardCount" min="1" max="100" value="2" oninput="renderPreview()" style="width: 110px;">
     </div>
 
