@@ -17,7 +17,7 @@
   <div class="tabs">
     <button class="tab-btn active" id="tForm" onclick="swTab('form')">📝 Formularz</button>
     <button class="tab-btn" id="tList" onclick="swTab('list')">📋 Zlecenia (<span id="oCnt">0</span>)</button>
-    <a class="tab-btn" href="./druk_kart.html" style="text-align:center;text-decoration:none">🖨️ Drukuj</a>
+    <a class="tab-btn" id="tDruk" href="./druk_kart.html"><span class="druk-ico">🖨️</span> Drukuj<span id="drukLow"></span></a>
   </div>
   <div id="vForm">
     <h2><span>✂️ Alpaka Pracownia</span><span class="badge" id="sBadge">Nowa karta</span></h2>
@@ -26,19 +26,18 @@
     <div class="scan-w"><input type="text" id="cardNo" placeholder="XX-XXXX-XX" oninput="chkCard(this.value)"><button type="button" class="btn-scan" onclick="togScan()">📷 QR</button></div>
     <div class="s-box" id="sBox"><video id="qrV" playsinline muted></video><div class="s-ov"></div><button type="button" class="s-cl" onclick="stpScan()">✖ Zamknij kamerę</button></div>
     <label>Telefon klienta</label>
-    <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
+    <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx" oninput="chkClient()"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
+    <div class="cli-info" id="cliInfo" style="display:none" onclick="openClient()"></div>
     <div class="row">
-      <div class="col-d"><label>Asortyment</label><input type="text" id="desc" list="aList" placeholder="np. spodnie"><datalist id="aList"></datalist></div>
+      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="np. spodnie" autocomplete="off"><datalist id="aList"></datalist></div>
       <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"></div>
     </div>
-    <label>Zakres przeróbki / Uwagi</label>
-    <input type="text" id="notes" placeholder="np. skrócenie o 3 cm">
-    <div class="q-tags">
-      <button type="button" class="t-chip" onclick="addTag('skrócenie')">+ skrócenie</button>
-      <button type="button" class="t-chip" onclick="addTag('zwężenie')">+ zwężenie</button>
-      <button type="button" class="t-chip" onclick="addTag('wymiana zamka')">+ zamek</button>
-      <button type="button" class="t-chip" onclick="addTag('podszewka')">+ podszewka</button>
-    </div>
+    <label>Usługi <span class="lnk" onclick="openCat('uslugi')">✏️</span></label>
+    <div class="svc-chips" id="svcChips"></div>
+    <div class="q-tags" id="svcQuick"></div>
+    <button type="button" class="btn-svc" onclick="openSvc()">➕ Wybierz z listy usług</button>
+    <label>Uwagi</label>
+    <input type="text" id="notes" placeholder="np. skrócić o 3 cm, klient przyjdzie w piątek">
     <label>Umówiony odbiór</label>
     <div class="do-w"><input type="text" id="dateOut" placeholder="dd.mm.rrrr"><button type="button" class="cal-b" onclick="openCal()">📅</button><input type="date" id="nPick" class="hid-p" onchange="onCalPick(this.value)"></div>
     <div class="q-days">
@@ -49,7 +48,7 @@
       <button type="button" class="d-chip" onclick="addDays(14)">+14 dni</button>
     </div>
     <div class="row">
-      <div class="col-h"><label>Cena całkowita (zł)</label><input type="number" id="price" placeholder="0" oninput="updDue()"></div>
+      <div class="col-h"><label>Cena całkowita (zł)</label><input type="number" id="price" placeholder="0" oninput="onPrice()"></div>
       <div class="col-h"><label>Zadatek (zł)</label><input type="number" id="deposit" placeholder="0" oninput="updDue()"></div>
     </div>
     <div class="money-box" id="dueP"><span id="dueTxt"></span><span id="dueVal" style="font-size:15px"></span></div>
@@ -93,8 +92,30 @@
 <div class="m-bg" id="stMod">
   <div class="m-card"><h3>💰 Podsumowanie kwot</h3><div class="s-grid" id="stGrid"></div><div class="m-btns"><button class="act blue" onclick="closeStats()">Zamknij</button></div></div>
 </div>
+<div class="m-bg" id="svcMod">
+  <div class="m-card tall">
+    <h3>🧵 Usługi</h3>
+    <p>Dotknij usługę, żeby ją dodać lub odjąć. Najczęstsze są na górze.</p>
+    <div class="cat-row"><input type="text" id="svcCustom" placeholder="Szukaj lub wpisz nową usługę" oninput="renderSvcList()" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomSvc()}"><button type="button" class="cat-add" onclick="addCustomSvc()">Dodaj</button></div>
+    <div class="svc-list" id="svcList"></div>
+    <div class="m-btns"><button class="act blue" onclick="closeSvc()">Gotowe</button><button class="act" style="background:#64748b" onclick="openCat('uslugi')">✏️ Edytuj listę</button></div>
+  </div>
+</div>
+<div class="m-bg" id="catMod">
+  <div class="m-card tall">
+    <h3>✏️ Edycja list (wspólne dla wszystkich telefonów)</h3>
+    <div class="tabs cat-tabs"><button class="tab-btn active" id="catT1" onclick="catTabSw('rzeczy')">Rzeczy</button><button class="tab-btn" id="catT2" onclick="catTabSw('uslugi')">Usługi i ceny</button></div>
+    <div id="catRows"></div>
+    <button type="button" class="btn-svc" onclick="catAdd()">➕ Dodaj pozycję</button>
+    <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
+  </div>
+</div>
 <script src="./utils.js"></script>
 <script src="./storage.js"></script>
+<script src="./sms.js"></script>
+<script src="./catalog.js"></script>
+<script src="./clients.js"></script>
+<script src="./stock.js"></script>
 <script src="./scanner.js"></script>
 <script src="./orders.js"></script>
 <script src="./reports.js"></script>

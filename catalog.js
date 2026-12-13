@@ -1,0 +1,96 @@
+var selSvc=[],priceTouched=false,catOpen=false,catTab='rzeczy',catDraft=null;
+var DEF_RZECZY=['Spodnie','Jeansy','Spódnica','Sukienka','Bluzka','Koszula','Sweter','Marynarka','Żakiet','Garnitur','Kamizelka','Kurtka','Płaszcz','Zasłona','Firana'];
+var DEF_USLUGI=['Skrócenie','Zwężenie','Poszerzenie','Wymiana zamka','Wymiana podszewki','Cerowanie','Łatanie','Przyszycie guzika','Wymiana gumki','Zaszewki','Podszycie','Szycie na miarę'];
+
+function getCat(){
+  var c=null;try{c=JSON.parse(localStorage.getItem('pracownia_catalog')||'null')}catch(e){}
+  if(!c||!Array.isArray(c.rzeczy)||!Array.isArray(c.uslugi)||(!c.rzeczy.length&&!c.uslugi.length))
+    c={rzeczy:DEF_RZECZY.map(function(n){return{n:n,c:0}}),uslugi:DEF_USLUGI.map(function(n){return{n:n,p:'',c:0}})};
+  return c;
+}
+function saveCat(c){localStorage.setItem('pracownia_catalog',JSON.stringify(c))}
+function byUse(a,b){return(b.c||0)-(a.c||0)}
+function sortedCat(t){return getCat()[t].slice().sort(byUse)}
+function cleanNm(v){return String(v||'').replace(/[,;|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)}
+function findSvc(n){var k=String(n).toLowerCase();return getCat().uslugi.filter(function(u){return String(u.n).toLowerCase()===k})[0]}
+function parseSvc(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+
+// --- rzecz (pole z podpowiedziami) ---
+function rndListIt(){document.getElementById('aList').innerHTML=sortedCat('rzeczy').map(function(i){return'<option value="'+esc(i.n)+'">'}).join('')}
+
+// --- usługi wybrane w zleceniu ---
+function renderSvc(){
+  var ch=document.getElementById('svcChips'),q=document.getElementById('svcQuick');
+  ch.innerHTML=selSvc.map(function(n){return'<span class="svc-chip" data-n="'+esc(n)+'" onclick="rmSvc(this.dataset.n)">'+esc(n)+' ✕</span>'}).join('');
+  var sel=selSvc.map(function(x){return x.toLowerCase()});
+  q.innerHTML=sortedCat('uslugi').filter(function(u){return sel.indexOf(String(u.n).toLowerCase())===-1}).slice(0,5).map(function(u){return'<button type="button" class="t-chip" data-n="'+esc(u.n)+'" onclick="addSvc(this.dataset.n)">+ '+esc(u.n)+'</button>'}).join('');
+}
+function addSvc(n){n=cleanNm(n);if(!n)return;if(selSvc.some(function(x){return x.toLowerCase()===n.toLowerCase()}))return;selSvc.push(n);renderSvc();autoPrice();if(document.getElementById('svcMod').style.display==='flex')renderSvcList()}
+function rmSvc(n){selSvc=selSvc.filter(function(x){return x!==n});renderSvc();autoPrice();if(document.getElementById('svcMod').style.display==='flex')renderSvcList()}
+function togSvc(n){selSvc.some(function(x){return x.toLowerCase()===String(n).toLowerCase()})?rmSvc(selSvc.filter(function(x){return x.toLowerCase()===String(n).toLowerCase()})[0]):addSvc(n)}
+
+// --- cena z cennika ---
+function autoPrice(){
+  if(priceTouched)return;
+  var sum=0;selSvc.forEach(function(s){var u=findSvc(s);if(u&&numVal(u.p)>0)sum+=numVal(u.p)});
+  var el=document.getElementById('price');
+  if(sum>0)el.value=String(Math.round(sum*100)/100);else if(!selSvc.length)el.value='';
+  updDue();
+}
+function onPrice(){priceTouched=document.getElementById('price').value.trim()!=='';updDue()}
+
+// --- okno wyboru usług ---
+function openSvc(){document.getElementById('svcCustom').value='';renderSvcList();document.getElementById('svcMod').style.display='flex'}
+function closeSvc(){document.getElementById('svcMod').style.display='none'}
+function renderSvcList(){
+  var sel=selSvc.map(function(x){return x.toLowerCase()});
+  var q=plain(document.getElementById('svcCustom').value||'').toLowerCase().trim();
+  var lst=sortedCat('uslugi').filter(function(u){return!q||plain(String(u.n)).toLowerCase().indexOf(q)!==-1});
+  document.getElementById('svcList').innerHTML=(lst.length?'':'<p style="color:#64748b">Brak takiej usługi na liście — naciśnij „Dodaj”, żeby dopisać.</p>')+lst.map(function(u){
+    var on=sel.indexOf(String(u.n).toLowerCase())!==-1;
+    return'<button type="button" class="svc-row'+(on?' on':'')+'" data-n="'+esc(u.n)+'" onclick="togSvc(this.dataset.n)"><span>'+(on?'✓ ':'')+esc(u.n)+'</span><span class="svc-pr">'+(numVal(u.p)>0?numVal(u.p)+' zł':'')+'</span></button>';
+  }).join('');
+}
+function addCustomSvc(){var el=document.getElementById('svcCustom');addSvc(el.value);el.value='';renderSvcList()}
+
+// --- edycja list (wspólnych dla wszystkich telefonów) ---
+function openCat(t){catTab=t||'rzeczy';var c=getCat();catDraft={rzeczy:c.rzeczy.map(function(x){return{n:x.n,c:x.c}}),uslugi:c.uslugi.map(function(x){return{n:x.n,p:x.p,c:x.c}})};catOpen=true;closeSvc();renderCat();document.getElementById('catMod').style.display='flex'}
+function catTabSw(t){catTab=t;renderCat()}
+function renderCat(){
+  document.getElementById('catT1').classList.toggle('active',catTab==='rzeczy');
+  document.getElementById('catT2').classList.toggle('active',catTab==='uslugi');
+  var u=catTab==='uslugi';
+  document.getElementById('catRows').innerHTML=catDraft[catTab].map(function(x,i){
+    return'<div class="cat-row"><input type="text" value="'+esc(x.n)+'" oninput="catSet(\'n\','+i+',this.value)" placeholder="nazwa">'+(u?'<input type="number" class="cat-pr" value="'+esc(x.p)+'" oninput="catSet(\'p\','+i+',this.value)" placeholder="zł">':'')+'<button type="button" class="cat-del" onclick="catDel('+i+')">🗑️</button></div>';
+  }).join('');
+}
+function catSet(f,i,v){catDraft[catTab][i][f]=v}
+function catDel(i){catDraft[catTab].splice(i,1);renderCat()}
+function catAdd(){catDraft[catTab].push(catTab==='uslugi'?{n:'',p:'',c:0}:{n:'',c:0});renderCat();var r=document.querySelectorAll('#catRows .cat-row');if(r.length)r[r.length-1].querySelector('input').focus()}
+function closeCat(){catOpen=false;catDraft=null;document.getElementById('catMod').style.display='none'}
+function saveCatalog(){
+  var old=getCat(),cnt={};
+  old.rzeczy.forEach(function(x){cnt['r|'+String(x.n).toLowerCase()]=x.c||0});
+  old.uslugi.forEach(function(x){cnt['u|'+String(x.n).toLowerCase()]=x.c||0});
+  var seen={},out={rzeczy:[],uslugi:[]};
+  ['rzeczy','uslugi'].forEach(function(t){catDraft[t].forEach(function(x){
+    var n=cleanNm(x.n),k=t[0]+'|'+n.toLowerCase();if(!n||seen[k])return;seen[k]=1;
+    var it={n:n,c:cnt[k]||0};if(t==='uslugi'){var p=String(x.p==null?'':x.p).replace(',','.').trim();it.p=(p!==''&&!isNaN(Number(p))&&Number(p)>=0)?Number(p):''}
+    out[t].push(it)})});
+  if(!out.rzeczy.length&&!out.uslugi.length){alert('Lista nie może być pusta.');return}
+  saveCat(out);
+  qChg('catalog_save',{rzeczy:out.rzeczy.map(function(x){return{n:x.n}}),uslugi:out.uslugi.map(function(x){return{n:x.n,p:x.p}})});
+  closeCat();rndListIt();renderSvc();autoPrice();
+}
+
+// --- licznik "najczęstsze" ---
+function useCat(desc,svcArr){
+  var c=getCat(),dn=cleanNm(desc),d=dn.toLowerCase(),sv=svcArr.map(cleanNm).filter(Boolean),ch=false;
+  // nowa rzecz / usługa wpisana ręcznie -> dopisz do wspólnej listy
+  if(d&&!c.rzeczy.some(function(x){return String(x.n).toLowerCase()===d}))c.rzeczy.push({n:dn,c:0});
+  sv.forEach(function(n){if(!c.uslugi.some(function(x){return String(x.n).toLowerCase()===n.toLowerCase()}))c.uslugi.push({n:n,p:'',c:0})});
+  var sl=sv.map(function(x){return x.toLowerCase()});
+  c.rzeczy.forEach(function(x){if(d&&String(x.n).toLowerCase()===d){x.c=(x.c||0)+1;ch=true}});
+  c.uslugi.forEach(function(x){if(sl.indexOf(String(x.n).toLowerCase())!==-1){x.c=(x.c||0)+1;ch=true}});
+  if(ch){saveCat(c);rndListIt();renderSvc();qChg('catalog_use',{items:dn?[dn]:[],services:sv})}
+}

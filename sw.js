@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alpaka-offline-v7';
+const CACHE_NAME = 'alpaka-offline-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,10 @@ const ASSETS = [
   './style.css',
   './utils.js',
   './storage.js',
+  './sms.js',
+  './catalog.js',
+  './clients.js',
+  './stock.js',
   './scanner.js',
   './orders.js',
   './reports.js',
