@@ -64,7 +64,6 @@
       <button class="act blue" id="bIn" onclick="procOrd('sms_in')">📥 SMS PRZYJĘTO</button>
       <button class="act green" id="bOut" onclick="procOrd('sms_out')">✅ SMS GOTOWE</button>
     </div>
-    <button class="act call" id="bCall" onclick="callForm(event)">📞 ZADZWOŃ DO KLIENTA</button>
     <button class="act slate" onclick="procOrd('no_sms')">💾 Zapisz (bez SMS)</button>
     <div class="st-strip"><span id="offBar">⏳ Offline...</span><span id="cldSt">📱 Tylko ten telefon</span><button type="button" class="sync-m" id="syncBtn" style="display:none" onclick="syncCloud(true)">🔄 Odśwież</button></div>
     <div class="f-links">
@@ -76,6 +75,7 @@
       <span onclick="openKosz()">🗑️ Kosz</span>
       <span onclick="cycleZoom()" id="zoomLnk">🔠 Tekst</span>
       <span onclick="setShop()">Podpis SMS</span>
+      <span id="smsPlT" onclick="togSmsPl()">🔤 SMS: polskie znaki</span>
     </div>
   </div>
   <div id="vList" style="display:none">
@@ -117,7 +117,14 @@
   </div>
 </div>
 <div class="m-bg" id="stMod">
-  <div class="m-card"><h3>💰 Podsumowanie kwot</h3><label>Miesiąc</label><input type="month" id="stMon" onchange="openStats(this.value)"><div class="s-grid" id="stGrid"></div><div class="m-btns"><button class="act blue" onclick="closeStats()">Zamknij</button></div></div>
+  <div class="m-card tall"><h3>💰 Raport utargu</h3>
+    <div class="rp-tabs"><button type="button" id="rpW" onclick="rpMode('week')">Tydzień</button><button type="button" id="rpM" onclick="rpMode('month')">Miesiąc</button><button type="button" id="rpC" onclick="rpMode('custom')">Własny</button></div>
+    <div class="rp-nav" id="rpNav"><button type="button" onclick="rpMove(-1)">◀</button><span id="rpLbl"></span><button type="button" onclick="rpMove(1)">▶</button></div>
+    <div class="rp-cust" id="rpCust" style="display:none"><label>Od <input type="date" id="rpFrom" onchange="rpRender()"></label><label>Do <input type="date" id="rpTo" onchange="rpRender()"></label></div>
+    <div class="s-grid" id="stGrid"></div>
+    <div id="rpDays"></div>
+    <div class="m-btns"><button class="act green" onclick="rpCsv()">📊 Excel</button><button class="act blue" onclick="rpPrint()">🖨️ Drukuj</button><button class="act" style="background:#64748b" onclick="closeStats()">Zamknij</button></div>
+  </div>
 </div>
 <div class="m-bg" id="svcMod">
   <div class="m-card tall">
@@ -148,7 +155,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 21</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 22</div>
 <script>window.addEventListener('error',function(ev){try{var b=document.getElementById('errBan2');if(!b){b=document.createElement('div');b.id='errBan2';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;font:14px/1.3 sans-serif;padding:10px 12px';b.onclick=function(){b.style.display='none'};document.body.appendChild(b)}b.style.display='block';b.innerText='Błąd: '+(ev.message||'?')+' ['+String(ev.filename||'').split('/').pop()+':'+ev.lineno+'] (dotknij, by zamknąć)'}catch(e){}});</script>
 <script src="./utils.js"></script>
 <script src="./ui.js"></script>

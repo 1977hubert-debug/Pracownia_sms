@@ -12,6 +12,8 @@ function updDue(){
   var box=document.getElementById('dueP');
   if(!pRaw){box.style.display='none';return}
   var p=numVal(pRaw),d=numVal(dRaw),rem=Math.max(0,p-d);
+  var oRec=(typeof ldKey!=='undefined'&&ldKey&&getDB()[ldKey]&&getDB()[ldKey].status==='odebrane')?getDB()[ldKey]:null;
+  if(oRec&&p>0){box.style.display='flex';box.classList.add('paid');document.getElementById('dueTxt').innerText='Cena '+p+' zł'+(d>0?' = zadatek '+d+' zł':'')+(numVal(oRec.payOut)>0?' + dopłata '+numVal(oRec.payOut)+' zł':'');document.getElementById('dueVal').innerText='OPŁACONE';return}
   box.style.display='flex';
   box.classList.toggle('paid',rem===0&&p>0);
   document.getElementById('dueTxt').innerText=d>0?'Cena '+p+' zł − Zadatek '+d+' zł':'Bez zadatku';
@@ -20,5 +22,5 @@ function updDue(){
 function openCal(){var pk=document.getElementById('nPick'),c=prsPL(document.getElementById('dateOut').value)||new Date();pk.value=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');if(pk.showPicker)pk.showPicker();else pk.click()}
 function onCalPick(v){if(!v)return;var p=v.split('-');document.getElementById('dateOut').value=p[2]+'.'+p[1]+'.'+p[0]}
 function diffDays(s){var t=prsPL(s);if(!t)return null;var n=new Date();return Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000)}
-function detType(c){var u=c.trim().toUpperCase();if(u.indexOf('PK-')===0)return'✂️ Karta Przeróbek — Damska';if(u.indexOf('PM-')===0)return'✂️ Karta Przeróbek — Męska';if(u.indexOf('DK-')===0)return'👗 Karta Miarowa — Damska';if(u.indexOf('DM-')===0)return'👔 Karta Miarowa — Męska';return u?'Zlecenie krawieckie':'Zeskanuj QR lub wpisz numer karty'}
+function detType(c){var u=c.trim().toUpperCase();if(u.indexOf('PK-')===0)return'✂️ Przeróbki damskie (karta PK)';if(u.indexOf('PM-')===0)return'✂️ Przeróbki męskie (karta PM)';if(u.indexOf('DK-')===0)return'👗 Karta Miarowa — Damska';if(u.indexOf('DM-')===0)return'👔 Karta Miarowa — Męska';return u?'Zlecenie krawieckie':'Zeskanuj QR lub wpisz numer karty'}
 function callForm(e){e.preventDefault();var p=document.getElementById('phone').value.trim().replace(/\s+/g,'');if(!p){alert('Wpisz telefon!');return}window.location.href='tel:'+p}

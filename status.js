@@ -1,8 +1,11 @@
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}
-function fmtHM(ts){var d=new Date(ts);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes())}
-function nowHM(){var d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())}
+function fmtHM(ts){
+  var o={};new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(ts)).forEach(function(x){o[x.type]=x.value});
+  return o.day+'.'+o.month+'.'+o.year+', '+(o.hour==='24'?'00':o.hour)+':'+o.minute;
+}
+function nowHM(){return fmtHM(Date.now()).slice(-5)}
 function stampOut(r){var due=calcDue(r.price,r.deposit)||0;r.outAt=Date.now();r.payOut=due>0?String(due):''}
 function unstampOut(r){r.outAt=0;r.payOut=''}
 function depMap(){try{return JSON.parse(localStorage.getItem('pracownia_depprev')||'{}')}catch(e){return{}}}
@@ -64,8 +67,10 @@ function issueNow(k){
   });
 }
 // przycisk statusu „Gotowe” w polu statusu: po zmianie pyta, czy wysłać SMS (przy „Odebrane” nigdy nic nie wysyłamy)
+function pickAsk(k,fn){var i=getDB()[k],due=i?(calcDue(i.price,i.deposit)||0):0;if(due>0)askYN('Do zapłaty jeszcze '+due+' zł.\n\nKlient dopłacił i odbiera zlecenie?',fn,'Tak, odebrane');else fn()}
 function pillStatus(k,s){
   var i=getDB()[k],was=i&&i.status;
+  if(s==='odebrane'&&was!=='odebrane'){pickAsk(k,function(){setStatus(k,s)});return}
   setStatus(k,s);
   if(s==='gotowe'&&was!=='gotowe'&&i&&i.phone&&!i.smsOutSent){
     askYN('Zlecenie'+(i.cardNo&&i.cardNo!=='Brak nr'?' '+i.cardNo:'')+' oznaczone jako gotowe.\n\nWysłać klientowi SMS?',function(){qRdy(k,true)},'Wyślij SMS');
@@ -85,7 +90,10 @@ function renderQa(k,i){
   }
   if(i.phone)b+='<a class="qa-btn qa-call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'">📞 Zadzwoń do klienta</a>';
   b+='<button type="button" class="qa-btn qa-issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 Wydaj klientowi</button>';
-  el.innerHTML='<div class="qa-t">'+line+'</div>'+b;
+  var dueQ=calcDue(i.price,i.deposit),big='';
+  if(numVal(i.price)>0){big=dueQ>0?'<div class="due-big">💰 KLIENT DOPŁACA<b>'+dueQ+' zł</b><small>cena '+numVal(i.price)+' zł'+(numVal(i.deposit)>0?' − zadatek '+numVal(i.deposit)+' zł':'')+'</small></div>':'<div class="due-big paid">✓ OPŁACONE W CAŁOŚCI<small>nic nie trzeba dopłacać</small></div>'}
+  b=b.replace('🤝 Wydaj klientowi','🤝 Wydaj klientowi'+(dueQ>0?' <small style="font-weight:600">(przyjąłem '+dueQ+' zł)</small>':''));
+  el.innerHTML='<div class="qa-t">'+line+'</div>'+big+b;
   el.style.display='block';
 }
 
@@ -118,10 +126,8 @@ function renderStBox(k,i){
     var reached=ix<=cur,tick=reached?'✓ ':'',sm=(s==='gotowe'&&i.smsOutSent)?' ✉️':'';
     return'<button type="button" class="st-pill'+(reached?' on':'')+(ix===cur?' cur':'')+'" data-k="'+ek+'" data-s="'+s+'" onclick="pillStatus(this.dataset.k,this.dataset.s)">'+tick+stLabel(s)+sm+'</button>'}).join('');
   var issue=i.status!=='odebrane'?'<button type="button" class="act issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 WYDAJ KLIENTOWI'+(due>0?'<small>do zapłaty: '+due+' zł</small>':(paid?'<small>opłacone</small>':''))+'</button>':'';
-  el.innerHTML=outBox(i)+'<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+issue+
+  el.innerHTML=outBox(i)+'<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+
     '<div class="st-pills">'+pills+'</div>'+
-    (i.phone?'<a class="act call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'" style="display:block;text-align:center;text-decoration:none;margin:2px 0 6px">📞 ZADZWOŃ DO KLIENTA</a>':'')+
-    (!i.smsInSent&&!i.smsOutSent?'<div class="st-nosms"><span class="nosms-ck">✔</span> 📵 Zapisano bez SMS <small>— klient jeszcze nie dostał powiadomienia</small></div>':'')+
     '<label class="chk"><input type="checkbox" '+(paid?'checked':'')+' data-k="'+ek+'" onchange="setPaid(this.dataset.k,this.checked)"> ✔ Opłacone w całości</label>'+
     '<label class="chk"><input type="checkbox" '+(i.smsInSent?'checked':'')+' data-k="'+ek+'" onchange="setSmsFlag(this.dataset.k,\'in\',this.checked)"> SMS „przyjęto” został wysłany</label>'+
     '<label class="chk"><input type="checkbox" '+(i.smsOutSent?'checked':'')+' data-k="'+ek+'" onchange="setSmsFlag(this.dataset.k,\'out\',this.checked)"> SMS „gotowe” został wysłany</label>';

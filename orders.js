@@ -105,7 +105,7 @@ function cardHtml(i){
 }
 function mkCall(k){var db=getDB();if(db[k]){var b=db[k].updatedAt||0;db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},db[k],{key:k}),base:b})}}
 function mkRdy0(k){setStatus(k,'gotowe')}
-function mkPck(k){setStatus(k,'odebrane')}
+function mkPck(k){pickAsk(k,function(){setStatus(k,'odebrane')})}
 function qRdy(k,force){var db=getDB(),i=db[k];if(!i||!i.phone)return;if(!force&&(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))){askYN('SMS już wysłano. Wysłać ponownie?',function(){qRdy(k,true)});return}if(!force){var rc=i.updatedAt&&(Date.now()-i.updatedAt)<600000;askYN('Wysłać klientowi SMS, że zlecenie'+(i.cardNo&&i.cardNo!=='Brak nr'?' '+i.cardNo:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){qRdy(k,true)},'Wyślij SMS');return}
 var b=i.updatedAt||0;i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k}),base:b});rndAll();window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('out',i))}
 function edOrd(k){var i=getDB()[k];if(!i)return;loadRec(k,i);swTab('form')}
