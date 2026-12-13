@@ -83,7 +83,7 @@ function cardHtml(i){
     var payHtml='';
     if(i.price){
       var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');if(pck&&numVal(i.payOut)>0)left+=' • Dopłata: <b>'+numVal(i.payOut)+' zł</b>';
-      var right=(due===0||pck)?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do zapłaty: '+due+' zł</span>';
+      var right=(due===0||pck)?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do '+(d>0?'dopłaty':'zapłaty')+': '+due+' zł</span>';
       payHtml='<div class="oc-pay"><span>'+left+'</span>'+right+'</div>';
     }
     var k=esc(i.key);
@@ -135,6 +135,10 @@ function smsPendingCheck(){
   askYN('Czy SMS „'+(s.kind==='in'?'przyjęto':'gotowe')+'” do klienta (zlecenie'+nm+') został wysłany?\n\nTak = oznaczę jako wysłany.\nNie = zlecenie zostaje bez SMS (zobaczysz je w filtrze „Bez SMS”).',function(){smsDone(s.k,s.kind)},'Tak, wysłany');
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(smsPendingCheck,500)});
+window.addEventListener('focus',function(){setTimeout(smsPendingCheck,500)});
+window.addEventListener('pageshow',function(){setTimeout(smsPendingCheck,500)});
+// gdy aplikacja SMS otworzyła się „nad” programem (strona nie została ukryta), pytamy przy pierwszym dotknięciu ekranu
+document.addEventListener('pointerdown',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#uiDlg'))return;smsPendingCheck()},true);
 setTimeout(smsPendingCheck,1200);
 
 // ---- karta podglądu zlecenia (po kliknięciu na liście) ----

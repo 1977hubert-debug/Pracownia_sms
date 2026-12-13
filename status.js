@@ -67,7 +67,7 @@ function issueNow(k){
   });
 }
 // przycisk statusu „Gotowe” w polu statusu: po zmianie pyta, czy wysłać SMS (przy „Odebrane” nigdy nic nie wysyłamy)
-function pickAsk(k,fn){var i=getDB()[k],due=i?(calcDue(i.price,i.deposit)||0):0;if(due>0)askYN('Do zapłaty jeszcze '+due+' zł.\n\nKlient dopłacił i odbiera zlecenie?',fn,'Tak, odebrane');else fn()}
+function pickAsk(k,fn){var i=getDB()[k],due=i?(calcDue(i.price,i.deposit)||0):0;if(due>0)askYN('Do '+(numVal(i.deposit)>0?'dopłaty':'zapłaty')+' jeszcze '+due+' zł.\n\nKlient dopłacił i odbiera zlecenie?',fn,'Tak, odebrane');else fn()}
 function pillStatus(k,s){
   var i=getDB()[k],was=i&&i.status;
   if(s==='odebrane'&&was!=='odebrane'){pickAsk(k,function(){setStatus(k,s)});return}
