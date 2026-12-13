@@ -194,6 +194,19 @@
     padding: 2.5mm 3.5mm; height: 12mm; font-size: 9.5pt;
   }
 
+  /* Większy pasek sterowania (czytelność) */
+  .panel { padding: 18px 22px; }
+  .controls { gap: 18px; }
+  .panel .field label { font-size: 15px; }
+  .panel .field select, .panel .field input { font-size: 22px; padding: 14px 16px; border-radius: 10px; }
+  .panel #prefix { width: 270px !important; }
+  .panel #cardCount { width: 150px !important; }
+  .panel .btn { font-size: 20px; padding: 16px 24px; border-radius: 10px; }
+  .panel .btn-green { font-size: 22px; }
+  .panel .btn-gray { font-size: 17px; padding: 14px 18px; }
+  .history-bar { font-size: 17px; gap: 10px; }
+  .hist-tag { padding: 6px 12px; }
+
   @media print {
     @page { size: A4 portrait; margin: 0; }
     body { background: #fff; }
