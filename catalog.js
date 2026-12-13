@@ -4,8 +4,10 @@ var DEF_USLUGI=['Skrócenie','Zwężenie','Poszerzenie','Wymiana zamka','Wymiana
 
 function getCat(){
   var c=null;try{c=JSON.parse(localStorage.getItem('pracownia_catalog')||'null')}catch(e){}
-  if(!c||!Array.isArray(c.rzeczy)||!Array.isArray(c.uslugi)||(!c.rzeczy.length&&!c.uslugi.length))
-    c={rzeczy:DEF_RZECZY.map(function(n){return{n:n,c:0}}),uslugi:DEF_USLUGI.map(function(n){return{n:n,p:'',c:0}})};
+  if(!c)c={};
+  // każda lista osobno: gdy któraś jest pusta, wracają listy startowe
+  if(!Array.isArray(c.rzeczy)||!c.rzeczy.length)c.rzeczy=DEF_RZECZY.map(function(n){return{n:n,c:0}});
+  if(!Array.isArray(c.uslugi)||!c.uslugi.length)c.uslugi=DEF_USLUGI.map(function(n){return{n:n,p:'',c:0}});
   return c;
 }
 function saveCat(c){localStorage.setItem('pracownia_catalog',JSON.stringify(c))}
