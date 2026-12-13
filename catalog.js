@@ -16,7 +16,15 @@ function findSvc(n){var k=String(n).toLowerCase();return getCat().uslugi.filter(
 function parseSvc(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
 
 // --- rzecz (pole z podpowiedziami) ---
-function rndListIt(){document.getElementById('aList').innerHTML=sortedCat('rzeczy').map(function(i){return'<option value="'+esc(i.n)+'">'}).join('')}
+function rndListIt(){document.getElementById('aList').innerHTML=sortedCat('rzeczy').map(function(i){return'<option value="'+esc(i.n)+'">'}).join('');rndItemQuick()}
+function rndItemQuick(){
+  var el=document.getElementById('itemQuick');if(!el)return;
+  var v=document.getElementById('desc').value,q=plain(v).toLowerCase().trim();
+  var l=sortedCat('rzeczy').filter(function(i){return!q||plain(String(i.n)).toLowerCase().indexOf(q)!==-1}).slice(0,8);
+  el.innerHTML=l.map(function(i){var on=String(i.n).toLowerCase()===v.trim().toLowerCase();
+    return'<button type="button" class="t-chip'+(on?' on':'')+'" data-n="'+esc(i.n)+'" onclick="pickItem(this.dataset.n)">'+esc(i.n)+'</button>'}).join('');
+}
+function pickItem(n){document.getElementById('desc').value=n;rndItemQuick()}
 
 // --- usługi wybrane w zleceniu ---
 function renderSvc(){

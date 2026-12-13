@@ -29,9 +29,10 @@
     <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx" oninput="chkClient()"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
     <div class="cli-info" id="cliInfo" style="display:none" onclick="openClient()"></div>
     <div class="row">
-      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="np. spodnie" autocomplete="off"><datalist id="aList"></datalist></div>
+      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="wpisz lub wybierz niżej" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
       <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"></div>
     </div>
+    <div class="svc-chips" id="itemQuick" style="margin-top:4px"></div>
     <label>Usługi <span class="lnk" onclick="openCat('uslugi')">✏️</span></label>
     <div class="svc-chips" id="svcChips"></div>
     <div class="q-tags" id="svcQuick"></div>

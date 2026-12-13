@@ -8,7 +8,7 @@ body{margin:0;background:#f1f5f9;color:#0f172a;padding:10px}
 .ub-t{font-weight:800;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .ub-l{font-size:12px;margin-top:4px;line-height:1.4}
 .tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px;margin-bottom:14px}
-.tab-btn{flex:1;border:0;background:0 0;padding:10px 8px;border-radius:9px;font-size:14px;font-weight:700;color:#475569;cursor:pointer}
+.tab-btn{flex:1;border:0;background:0 0;padding:10px 4px;border-radius:9px;font-size:13px;font-weight:700;color:#475569;cursor:pointer;white-space:nowrap;text-align:center;text-decoration:none;position:relative;display:block;font-family:inherit}
 .tab-btn.active{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 h2{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
 .c-info{font-size:12px;color:#475569;font-weight:600;margin-bottom:10px;min-height:16px}
@@ -82,3 +82,32 @@ button.act.sent{opacity:.72}
 .oc-a{display:flex;gap:6px}
 .oc-b{flex:1;min-width:44px;border:0;border-radius:9px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff}
 .oc-call{background:#0d9488}.oc-ready{background:#15803d}.oc-rdy0{background:#0284c7}.oc-pick{background:#6366f1}.oc-edit{background:#475569;flex:.5}.oc-del{background:#dc2626;flex:.4}
+
+/* usługi, katalog, stali klienci */
+.lnk{cursor:pointer;font-size:13px;text-transform:none;margin-left:4px}
+.svc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.svc-chip{background:#1d4ed8;color:#fff;border-radius:14px;padding:5px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn-svc{width:100%;margin-top:8px;border:1.5px dashed #94a3b8;background:#f8fafc;color:#334155;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer}
+.m-card.tall{max-height:88vh;overflow-y:auto}
+.svc-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.svc-row{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:11px 12px;font-size:14px;font-weight:600;color:#0f172a;cursor:pointer;text-align:left}
+.svc-row.on{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+.svc-pr{color:#0f766e;font-weight:800;font-size:13px}
+.cat-row{display:flex;gap:6px;margin:6px 0}
+.cat-row input{flex:1;min-width:0}
+.cat-row input.cat-pr{flex:0 0 78px}
+.cat-del,.cat-add{border:0;border-radius:10px;padding:0 12px;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
+.cat-del{background:#dc2626}.cat-add{background:#1d4ed8}
+.cat-tabs{margin:8px 0 10px}
+.cli-info{margin-top:6px;padding:7px 10px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12.5px;cursor:pointer}
+.oc-svc{font-size:12.5px;color:#0f172a;background:#eff6ff;border-left:3px solid #2563eb;padding:6px 9px;border-radius:6px;margin-bottom:6px}
+
+/* zakładka Drukuj: delikatnie pulsująca drukarka, gdy kończą się karty */
+#drukLow{display:none;position:absolute;top:-7px;right:3px;background:#ea580c;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;letter-spacing:.3px}
+.tab-btn.low .druk-ico{display:inline-block;animation:drukPulse 2.2s ease-in-out infinite}
+@keyframes drukPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.tab-btn.low .druk-ico{animation:none}}
+.m-card.tall .m-btns{position:sticky;bottom:-18px;background:#fff;padding:10px 0 4px;margin-top:10px;z-index:2}
+
+#itemQuick .t-chip{font-size:14px;padding:7px 12px}
+.t-chip.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
