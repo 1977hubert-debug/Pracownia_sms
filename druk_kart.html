@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pracownia Krawiecka — Generator Kart z QR</title>
 <style>
   * { box-sizing: border-box; }
@@ -197,7 +198,7 @@
   /* Większy pasek sterowania (czytelność) */
   .panel { padding: 18px 22px; }
   .controls { gap: 18px; }
-  .panel .field label { font-size: 15px; }
+  .panel .field label { font-size: 20px; color: #e2e8f0; letter-spacing: 0.5px; }
   .panel .field select, .panel .field input { font-size: 22px; padding: 14px 16px; border-radius: 10px; }
   .panel #prefix { width: 270px !important; }
   .panel #cardCount { width: 150px !important; }
@@ -206,6 +207,16 @@
   .panel .btn-gray { font-size: 17px; padding: 14px 18px; }
   .history-bar { font-size: 17px; gap: 10px; }
   .hist-tag { padding: 6px 12px; }
+
+  /* Telefon: podgląd kartek zmniejszony, panel pełnej szerokości */
+  @media screen and (max-width: 900px) {
+    .page { zoom: 0.42; margin: 8px auto; }
+    .panel { position: static; }
+    .panel .field select { font-size: 18px; padding: 14px 10px; }
+    .panel .field { width: 100%; }
+    .panel .field select, .panel #prefix, .panel #cardCount { width: 100% !important; }
+    .panel .btn { flex: 1 1 100%; }
+  }
 
   @media print {
     @page { size: A4 portrait; margin: 0; }
@@ -238,8 +249,9 @@
     
 
     <div class="field">
-      <label>3. Ile kart wydrukować</label>
-      <input type="number" id="cardCount" min="1" max="200" value="4" onchange="renderPreview()" style="width: 110px;">
+      <label>3. Ile kartek A4</label>
+      <div id="cardHint" style="font-size:19px;color:#e2e8f0;margin-top:2px"></div>
+      <input type="number" id="cardCount" min="1" max="100" value="2" oninput="renderPreview()" style="width: 110px;">
     </div>
 
     <button class="btn btn-blue" onclick="renderPreview()">🔄 Odśwież</button>
@@ -617,7 +629,7 @@ function onTypeChange() {
   const currentPrefix = `${mapPrefix[type]}-${today}-`;
   document.getElementById('prefix').value = currentPrefix;
 
-  document.getElementById('cardCount').value = type.startsWith('mala') ? 4 : 2;
+  document.getElementById('cardCount').value = 2;
   renderPreview();
 }
 
@@ -762,11 +774,19 @@ function buildBespokeCardHTML(isMan, code) {
     </div>`;
 }
 
+// ilość kartek A4 -> ilość kart (przeróbki: 2 na kartce, miarowe: 1)
+function cardsToPrint() {
+  const sheets = Math.min(100, Math.max(1, parseInt(document.getElementById('cardCount').value, 10) || 1));
+  const perSheet = document.getElementById('cardType').value.startsWith('mala') ? 2 : 1;
+  return sheets * perSheet;
+}
+
 function renderPreview(startNum) {
+  document.getElementById('cardHint').textContent = '= ' + cardsToPrint() + ' kart (numerów)';
   const type = document.getElementById('cardType').value;
   const prefix = document.getElementById('prefix').value.trim();
   document.getElementById('againBtn').style.display = startNum ? '' : 'none';
-  const count = Math.min(200, Math.max(1, parseInt(document.getElementById('cardCount').value, 10) || 1));
+  const count = cardsToPrint();
 
   const isRepair = type.startsWith('mala');
   const isMan = type.endsWith('_m');
@@ -796,7 +816,7 @@ async function printCards() {
   const type = document.getElementById('cardType').value;
   const names = { mala_k: 'Przeróbki Damska', mala_m: 'Przeróbki Męska', duza_k: 'Miarowa Damska (A4)', duza_m: 'Miarowa Męska (A4)' };
   const prefix = document.getElementById('prefix').value;
-  const count = Math.min(200, Math.max(1, parseInt(document.getElementById('cardCount').value, 10) || 1));
+  const count = cardsToPrint();
   const btn = document.getElementById('printBtn');
   btn.disabled = true;
   try {
