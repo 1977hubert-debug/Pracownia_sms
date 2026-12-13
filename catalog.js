@@ -1,6 +1,6 @@
 var selSvc=[],priceTouched=false,catOpen=false,catTab='rzeczy',catDraft=null;
 var DEF_RZECZY=['Spodnie','Jeansy','Spódnica','Sukienka','Bluzka','Koszula','Sweter','Marynarka','Żakiet','Garnitur','Kamizelka','Kurtka','Płaszcz','Zasłona','Firana'];
-var DEF_USLUGI=['Skrócenie','Zwężenie','Poszerzenie','Wymiana zamka','Wymiana podszewki','Cerowanie','Łatanie','Przyszycie guzika','Wymiana gumki','Zaszewki','Podszycie','Szycie na miarę'];
+var DEF_USLUGI=['Skrócenie','Zwężenie','Poszerzenie','Wymiana zamka','Wymiana podszewki','Cerowanie','Łatanie','Przyszycie guzika','Wymiana gumki','Zaszewki','Podszycie','Podłożenie','Podłożenie podszywarką','Szycie na miarę'];
 
 function getCat(){
   var c=null;try{c=JSON.parse(localStorage.getItem('pracownia_catalog')||'null')}catch(e){}
@@ -31,7 +31,7 @@ function renderSvc(){
   var ch=document.getElementById('svcChips'),q=document.getElementById('svcQuick');
   ch.innerHTML=selSvc.map(function(n){return'<span class="svc-chip" data-n="'+esc(n)+'" onclick="rmSvc(this.dataset.n)">'+esc(n)+' ✕</span>'}).join('');
   var sel=selSvc.map(function(x){return x.toLowerCase()});
-  q.innerHTML=sortedCat('uslugi').filter(function(u){return sel.indexOf(String(u.n).toLowerCase())===-1}).slice(0,5).map(function(u){return'<button type="button" class="t-chip" data-n="'+esc(u.n)+'" onclick="addSvc(this.dataset.n)">+ '+esc(u.n)+'</button>'}).join('');
+  q.innerHTML=sortedCat('uslugi').filter(function(u){return sel.indexOf(String(u.n).toLowerCase())===-1}).slice(0,6).map(function(u){return'<button type="button" class="t-chip" data-n="'+esc(u.n)+'" onclick="addSvc(this.dataset.n)">+ '+esc(u.n)+'</button>'}).join('');
 }
 function addSvc(n){n=cleanNm(n);if(!n)return;if(selSvc.some(function(x){return x.toLowerCase()===n.toLowerCase()}))return;selSvc.push(n);renderSvc();autoPrice();if(document.getElementById('svcMod').style.display==='flex')renderSvcList()}
 function rmSvc(n){selSvc=selSvc.filter(function(x){return x!==n});renderSvc();autoPrice();if(document.getElementById('svcMod').style.display==='flex')renderSvcList()}
