@@ -56,7 +56,7 @@ function renderItemList(){
 // --- usługi wybrane w zleceniu ---
 function renderSvc(){
   var ch=document.getElementById('svcChips'),q=document.getElementById('svcQuick');
-  ch.innerHTML=selSvc.map(function(n){return'<span class="svc-chip" data-n="'+esc(n)+'" onclick="rmSvc(this.dataset.n)">'+esc(n)+' ✕</span>'}).join('');
+  ch.innerHTML=!selSvc.length?'<span class="svc-ph">Wybierz usługę…</span>':selSvc.map(function(n){return'<span class="svc-chip" data-n="'+esc(n)+'" onclick="rmSvc(this.dataset.n)">'+esc(n)+' ✕</span>'}).join('');
   var sel=selSvc.map(function(x){return x.toLowerCase()});
   q.innerHTML=sortedCat('uslugi').filter(function(u){return sel.indexOf(String(u.n).toLowerCase())===-1}).slice(0,5).map(function(u){return'<button type="button" class="t-chip" data-n="'+esc(u.n)+'" onclick="addSvc(this.dataset.n)">+ '+esc(u.n)+'</button>'}).join('')+'<button type="button" class="t-chip more" onclick="openSvc()">Więcej ▾</button>';
 }

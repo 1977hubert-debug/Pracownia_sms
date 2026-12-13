@@ -70,6 +70,7 @@ function css(){
   '.g-edit{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;margin-bottom:8px;display:none}'+
   '.g-res{font-size:18px;line-height:1.4;color:#0f172a;margin-bottom:12px}.g-res small{color:#64748b;font-size:14px}.g-res .g-bad{color:#b91c1c;font-weight:700}'+
   '.g-btns{display:flex;gap:8px;flex-wrap:wrap}.g-b{flex:1;min-width:92px;border:none;border-radius:12px;padding:15px 6px;font-size:17px;font-weight:800;color:#fff;background:#64748b;cursor:pointer}'+
+  '.g-pick{border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:18px;cursor:pointer;background:#f8fafc}.g-pick:active{background:#dbeafe}.g-pick small{color:#475569;font-size:14px}'+
   '.g-svc{width:100%;margin:2px 0 6px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;border-radius:12px;padding:12px;font-size:16px;font-weight:800;cursor:pointer}.g-ok{background:#15803d}.g-again{background:#1d4ed8}.g-x{background:#64748b}';
   document.head.appendChild(s);
 }
@@ -230,6 +231,7 @@ function closeSearch(txt){
   el.value=v;
   try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
 }
+window.gPickCard=function(k){closeOv();if(typeof edOrd==='function')edOrd(k)};
 window.gStart=function(mode,target){
   if(!SR){alert('Rozpoznawanie mowy nie działa w tej przeglądarce. Użyj Chrome na telefonie z Androidem.');return}
   ensureOv();
@@ -250,10 +252,25 @@ function attach(id,mode,target){
 window.gAttachAll=function(){
   if(!SR)return;css();
   attach('cname','name');attach('desc','item');attach('notes','notes');attach('phone','phone');
-  var sc=$('svcChips');
-  if(sc&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='g-svc';mb.innerText='🎤 Powiedz usługi';mb.onclick=function(){gStart('svc')};sc.parentNode.insertBefore(mb,sc)}
+  var sb=$('svcBox');if(sb&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='mic-b';mb.innerText='🎤';mb.title='Mów';mb.onclick=function(){gStart('svc')};sb.appendChild(mb)}
+  var cm=$('cardMic');if(cm)cm.style.display='';
   attach('szIn','search','szIn');attach('svcCustom','svc');attach('itemSearch','search','itemSearch');
 };
+MODES.card={title:'Powiedz numer karty',parse:function(text){
+  var d=digitsOf(text);if(!d)return{ok:false,html:'<span class="g-bad">Nie usłyszałem cyfr. Powiedz np. „P K trzy jeden dwa pięć”.</span>'};
+  var db=(typeof getDB==='function')?getDB():{},list=Object.keys(db).map(function(k){var r=db[k];r.__k=k;return r}).filter(function(r){return String(r.cardNo||'').replace(/\D/g,'')});
+  var dz=d.replace(/^0+/,'')||d;
+  function tail(r){return String(r.cardNo||'').replace(/\D/g,'')}
+  var ex=list.filter(function(r){var t=tail(r);return t.slice(-d.length)===d||t.replace(/^0+/,'').slice(-dz.length)===dz&&dz.length>=1&&t.replace(/^0+/,'').length>=dz.length});
+  if(!ex.length&&d.length>=2)ex=list.filter(function(r){return tail(r).indexOf(d)===0});
+  var near=[];
+  if(!ex.length)near=list.filter(function(r){var t=tail(r).slice(-d.length);return t.length===d.length&&lev(t,d)<=1});
+  var pool=(ex.length?ex:near).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)}).slice(0,6);
+  function row(r){var st=r.status==='odebrane'?' <small>odebrane</small>':'';return'<div class="g-pick" data-k="'+E(r.__k)+'" onclick="gPickCard(this.dataset.k)"><b>'+E(r.cardNo)+'</b>'+st+'<br><small>'+E([cap(typeof cliName==='function'?cliName(r.phone):''),r.desc,r.svc].filter(Boolean).join(' · '))+'</small></div>'}
+  if(!pool.length)return{ok:false,html:'Usłyszałem cyfry: <b>'+E(d)+'</b><br><span class="g-bad">Nie ma karty z takim numerem.</span>'};
+  if(ex.length===1)return{ok:true,html:'Znaleziono kartę:'+row(pool[0]),apply:function(){gPickCard(pool[0].__k)}};
+  return{ok:false,html:'Usłyszałem cyfry: <b>'+E(d)+'</b><br>'+(ex.length?'Pasuje kilka kart — dotknij właściwej:':'Nie ma dokładnie takiej. Najbliższe — dotknij właściwej:')+pool.map(row).join('')};
+}};
 MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
   var t=String(text||'').replace(/[.,;!?]+/g,' ').replace(/\s+/g,' ').trim();if(!t)return null;
   var nm=t.split(' ').map(cap).join(' ');

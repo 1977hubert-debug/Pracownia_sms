@@ -1,5 +1,6 @@
 function chkClient(){
   cnFromPhone();
+  var bc=document.getElementById('bCall');if(bc)bc.style.opacity=document.getElementById('phone').value.replace(/\D/g,'').length>=5?'':'.45';
   var el=document.getElementById('cliInfo'),ph=document.getElementById('phone').value.replace(/\D/g,'');
   if(ph.length<9){el.style.display='none';return}
   var tail=ph.slice(-9);

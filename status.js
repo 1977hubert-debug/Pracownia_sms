@@ -46,17 +46,60 @@ function setSmsFlag(k,which,on){
   var old=mutRec(k,function(r){if(which==='in'){r.smsInSent=on;if(on)r.smsInfo='✉️ SMS Przyjęto'}else{r.smsOutSent=on;if(on)r.smsInfo='✉️ SMS Gotowe'}});
   if(!old)return;rndAll();refreshStatusUI(k);
 }
-function issueNow(k){setStatus(k,'odebrane')}
+// „Wydaj klientowi” = zapłacone w całości + odebrane + zamknięcie formularza (bez SMS-a, z „Cofnij”)
+function issueNow(k){
+  var i=getDB()[k];if(!i)return;
+  var p=numVal(i.price),m=depMap();
+  var old=mutRec(k,function(r){if(p>0){m[k]=r.deposit||'';r.deposit=String(p)}r.status='odebrane';if(!r.smsInfo)r.smsInfo='📵 Bez SMS'});
+  saveDepMap(m);
+  updCnt();refUrg();rndAll();
+  if(ldKey===k)clrForm();
+  toast('Wydano klientowi — zlecenie '+(i.cardNo&&i.cardNo!=='Brak nr'?i.cardNo:''),function(){
+    if(!getDB()[k])return;
+    mutRec(k,function(r){r.status=old.status;r.deposit=old.deposit;r.smsInfo=old.smsInfo});
+    updCnt();refUrg();rndAll();
+  });
+}
+// przycisk statusu „Gotowe” w polu statusu: po zmianie pyta, czy wysłać SMS (przy „Odebrane” nigdy nic nie wysyłamy)
+function pillStatus(k,s){
+  var i=getDB()[k],was=i&&i.status;
+  setStatus(k,s);
+  if(s==='gotowe'&&was!=='gotowe'&&i&&i.phone&&!i.smsOutSent){
+    askYN('Zlecenie'+(i.cardNo&&i.cardNo!=='Brak nr'?' '+i.cardNo:'')+' oznaczone jako gotowe.\n\nWysłać klientowi SMS?',function(){qRdy(k,true)},'Wyślij SMS');
+  }
+}
+// panel szybkich akcji na górze po wczytaniu istniejącej karty
+function renderQa(k,i){
+  var el=document.getElementById('qaBox');if(!el)return;
+  if(!k||!i||i.status==='odebrane'){el.style.display='none';el.innerHTML='';return}
+  var ek=esc(k),nm=(typeof cliName==='function')?cliName(i.phone):'';
+  var line=[(i.cardNo&&i.cardNo!=='Brak nr')?'<b>'+esc(i.cardNo)+'</b>':'',nm?esc(nm):'',i.desc?esc(i.desc):'',i.svc?esc(i.svc):'',i.dateOut?'termin '+esc(ensYr(i.dateOut)):''].filter(Boolean).join(' · ');
+  var b='';
+  if(i.status!=='gotowe'||!i.smsOutSent){
+    if(i.phone)b+='<button type="button" class="qa-btn qa-rdy" data-k="'+ek+'" onclick="qRdy(this.dataset.k)">'+(i.status==='gotowe'?'✉️ Wyślij SMS „gotowe”':'✅ Gotowe i wyślij SMS')+'</button>';
+    else if(i.status!=='gotowe')b+='<button type="button" class="qa-btn qa-rdy" data-k="'+ek+'" onclick="mkRdy0(this.dataset.k)">✅ Gotowe</button>';
+  }
+  if(i.phone)b+='<a class="qa-btn qa-call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'">📞 Zadzwoń do klienta</a>';
+  b+='<button type="button" class="qa-btn qa-issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 Wydaj klientowi</button>';
+  el.innerHTML='<div class="qa-t">'+line+'</div>'+b;
+  el.style.display='block';
+}
+
 
 function renderStBox(k,i){
+  if(typeof renderQa==='function')renderQa(k,i);
   var el=document.getElementById('stBox');if(!el)return;
   if(!k||!i){el.style.display='none';el.innerHTML='';return}
   var due=calcDue(i.price,i.deposit),paid=numVal(i.price)>0&&due===0,ek=esc(k);
-  var pills=['przyjeto','gotowe','odebrane'].map(function(s){
-    return'<button type="button" class="st-pill'+(i.status===s?' on':'')+'" data-k="'+ek+'" data-s="'+s+'" onclick="setStatus(this.dataset.k,this.dataset.s)">'+stLabel(s)+'</button>'}).join('');
+  var ord=['przyjeto','gotowe','odebrane'],cur=Math.max(0,ord.indexOf(i.status));
+  var pills=ord.map(function(s,ix){
+    var reached=ix<=cur,tick=reached?'✓ ':'',sm=(s==='gotowe'&&i.smsOutSent)?' ✉️':'';
+    return'<button type="button" class="st-pill'+(reached?' on':'')+(ix===cur?' cur':'')+'" data-k="'+ek+'" data-s="'+s+'" onclick="pillStatus(this.dataset.k,this.dataset.s)">'+tick+stLabel(s)+sm+'</button>'}).join('');
   var issue=i.status!=='odebrane'?'<button type="button" class="act issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 WYDAJ KLIENTOWI'+(due>0?'<small>do zapłaty: '+due+' zł</small>':(paid?'<small>opłacone</small>':''))+'</button>':'';
   el.innerHTML='<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+issue+
     '<div class="st-pills">'+pills+'</div>'+
+    (i.phone?'<a class="act call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'" style="display:block;text-align:center;text-decoration:none;margin:2px 0 6px">📞 ZADZWOŃ DO KLIENTA</a>':'')+
+    (!i.smsInSent&&!i.smsOutSent?'<div class="st-nosms"><span class="nosms-ck">✔</span> 📵 Zapisano bez SMS <small>— klient jeszcze nie dostał powiadomienia</small></div>':'')+
     '<label class="chk"><input type="checkbox" '+(paid?'checked':'')+' data-k="'+ek+'" onchange="setPaid(this.dataset.k,this.checked)"> ✔ Opłacone w całości</label>'+
     '<label class="chk"><input type="checkbox" '+(i.smsInSent?'checked':'')+' data-k="'+ek+'" onchange="setSmsFlag(this.dataset.k,\'in\',this.checked)"> SMS „przyjęto” został wysłany</label>'+
     '<label class="chk"><input type="checkbox" '+(i.smsOutSent?'checked':'')+' data-k="'+ek+'" onchange="setSmsFlag(this.dataset.k,\'out\',this.checked)"> SMS „gotowe” został wysłany</label>';
