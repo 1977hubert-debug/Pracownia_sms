@@ -1,5 +1,10 @@
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
+function p2(n){return String(n).padStart(2,'0')}
+function fmtHM(ts){var d=new Date(ts);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function nowHM(){var d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())}
+function stampOut(r){var due=calcDue(r.price,r.deposit)||0;r.outAt=Date.now();r.payOut=due>0?String(due):''}
+function unstampOut(r){r.outAt=0;r.payOut=''}
 function depMap(){try{return JSON.parse(localStorage.getItem('pracownia_depprev')||'{}')}catch(e){return{}}}
 function saveDepMap(m){localStorage.setItem('pracownia_depprev',JSON.stringify(m))}
 
@@ -14,14 +19,14 @@ function mutRec(k,fn){
 function stLabel(s){return s==='odebrane'?'Odebrane':s==='gotowe'?'Gotowe':'Przyjęte'}
 function setStatus(k,st,quiet){
   var db=getDB();if(!db[k])return;
-  var old=mutRec(k,function(r){r.status=st;if(st==='gotowe'&&!r.smsInfo)r.smsInfo='📵 Bez SMS'});
+  var old=mutRec(k,function(r){if(st==='odebrane'&&r.status!=='odebrane')stampOut(r);else if(st!=='odebrane'&&r.status==='odebrane')unstampOut(r);r.status=st;if(st==='gotowe'&&!r.smsInfo)r.smsInfo='📵 Bez SMS'});
   updCnt();refUrg();rndAll();
   if(ldKey===k){
     if(st==='odebrane'){clrForm()}else refreshStatusUI(k);
   }
   if(!quiet)toast('Zlecenie '+(db[k].cardNo||'')+': '+stLabel(st),function(){
     var cur=getDB()[k];if(!cur)return;
-    mutRec(k,function(r){r.status=old.status;r.smsInfo=old.smsInfo;r.smsInSent=old.smsInSent;r.smsOutSent=old.smsOutSent});
+    mutRec(k,function(r){r.status=old.status;r.smsInfo=old.smsInfo;r.smsInSent=old.smsInSent;r.smsOutSent=old.smsOutSent;r.outAt=old.outAt||0;r.payOut=old.payOut||''});
     updCnt();refUrg();rndAll();if(ldKey===k)refreshStatusUI(k);
   });
 }
@@ -49,14 +54,12 @@ function setSmsFlag(k,which,on){
 // „Wydaj klientowi” = zapłacone w całości + odebrane + zamknięcie formularza (bez SMS-a, z „Cofnij”)
 function issueNow(k){
   var i=getDB()[k];if(!i)return;
-  var p=numVal(i.price),m=depMap();
-  var old=mutRec(k,function(r){if(p>0){m[k]=r.deposit||'';r.deposit=String(p)}r.status='odebrane';if(!r.smsInfo)r.smsInfo='📵 Bez SMS'});
-  saveDepMap(m);
+  var old=mutRec(k,function(r){if(r.status!=='odebrane')stampOut(r);r.status='odebrane';if(!r.smsInfo)r.smsInfo='📵 Bez SMS'});
   updCnt();refUrg();rndAll();
   if(ldKey===k)clrForm();
   toast('Wydano klientowi — zlecenie '+(i.cardNo&&i.cardNo!=='Brak nr'?i.cardNo:''),function(){
     if(!getDB()[k])return;
-    mutRec(k,function(r){r.status=old.status;r.deposit=old.deposit;r.smsInfo=old.smsInfo});
+    mutRec(k,function(r){r.status=old.status;r.deposit=old.deposit;r.smsInfo=old.smsInfo;r.outAt=old.outAt||0;r.payOut=old.payOut||''});
     updCnt();refUrg();rndAll();
   });
 }
@@ -87,17 +90,35 @@ function renderQa(k,i){
 }
 
 
+// zielony pasek dla zlecenia odebranego + rozbicie płatności
+function payBreak(i){
+  var p=numVal(i.price),d=numVal(i.deposit),po=numVal(i.payOut);
+  if(!(p>0))return'';
+  var rows='<div><span>Cena całkowita</span><b>'+p+' zł</b></div>';
+  if(d>0)rows+='<div><span>Zadatek (przy przyjęciu)</span><b>'+d+' zł</b></div>';
+  if(po>0)rows+='<div><span>Dopłacono przy odbiorze</span><b>'+po+' zł</b></div>';
+  return'<div class="pay-br">'+rows+'</div>';
+}
+function inOutLine(i){
+  var a=ensYr(i.dateIn)+(i.timeIn?', '+i.timeIn:'');
+  return'przyjęto '+esc(a)+(i.status==='odebrane'?' → odebrano '+(i.outAt?esc(fmtHM(i.outAt)):esc(fmtHM(i.updatedAt||Date.now()))+' (przybliżone)'):'');
+}
+function outBox(i){
+  if(i.status!=='odebrane')return i.timeIn?'<div class="out-in">🕐 Przyjęto '+esc(ensYr(i.dateIn))+', '+esc(i.timeIn)+'</div>':'';
+  return'<div class="out-ok">🤝 <b>Odebrane '+(i.outAt?esc(fmtHM(i.outAt)):esc(fmtHM(i.updatedAt||Date.now()))+' (przybliżone)')+'</b><br>✓ Opłacone w całości</div>'+payBreak(i)+(i.timeIn?'<div class="out-in">przyjęto '+esc(ensYr(i.dateIn))+', '+esc(i.timeIn)+'</div>':'');
+}
 function renderStBox(k,i){
   if(typeof renderQa==='function')renderQa(k,i);
   var el=document.getElementById('stBox');if(!el)return;
   if(!k||!i){el.style.display='none';el.innerHTML='';return}
   var due=calcDue(i.price,i.deposit),paid=numVal(i.price)>0&&due===0,ek=esc(k);
+  if(i.status==='odebrane'){paid=true;due=0}
   var ord=['przyjeto','gotowe','odebrane'],cur=Math.max(0,ord.indexOf(i.status));
   var pills=ord.map(function(s,ix){
     var reached=ix<=cur,tick=reached?'✓ ':'',sm=(s==='gotowe'&&i.smsOutSent)?' ✉️':'';
     return'<button type="button" class="st-pill'+(reached?' on':'')+(ix===cur?' cur':'')+'" data-k="'+ek+'" data-s="'+s+'" onclick="pillStatus(this.dataset.k,this.dataset.s)">'+tick+stLabel(s)+sm+'</button>'}).join('');
   var issue=i.status!=='odebrane'?'<button type="button" class="act issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 WYDAJ KLIENTOWI'+(due>0?'<small>do zapłaty: '+due+' zł</small>':(paid?'<small>opłacone</small>':''))+'</button>':'';
-  el.innerHTML='<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+issue+
+  el.innerHTML=outBox(i)+'<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+issue+
     '<div class="st-pills">'+pills+'</div>'+
     (i.phone?'<a class="act call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'" style="display:block;text-align:center;text-decoration:none;margin:2px 0 6px">📞 ZADZWOŃ DO KLIENTA</a>':'')+
     (!i.smsInSent&&!i.smsOutSent?'<div class="st-nosms"><span class="nosms-ck">✔</span> 📵 Zapisano bez SMS <small>— klient jeszcze nie dostał powiadomienia</small></div>':'')+

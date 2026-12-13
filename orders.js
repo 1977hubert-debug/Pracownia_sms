@@ -18,13 +18,15 @@ function chkCard(v){
   var k=v.trim().toLowerCase(),b=document.getElementById('sBadge');reuseKey=null;
   if(!k){if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}
   var db=getDB(),r=db[k];
-  var qb=document.getElementById('qaBox');if(qb&&qb.getAttribute('data-blk')){qb.removeAttribute('data-blk');qb.className='qa-box';qb.style.display='none';qb.innerHTML=''}
+  var qb=document.getElementById('qaBox');
+  if(qb&&r&&r.status==='odebrane'&&ldKey!==k&&qb.getAttribute('data-blk')===k)return;   // ten sam panel już pokazany - nie przerysowuj (zgubiłby kliknięcie)
+  if(qb&&qb.getAttribute('data-blk')){qb.removeAttribute('data-blk');qb.className='qa-box';qb.style.display='none';qb.innerHTML=''}
   if(r&&r.status==='odebrane'&&ldKey!==k){
     if(ldKey!==null)rstFlds();
     reuseKey=k;b.innerText='Odebrane';b.classList.remove('active');updSmsB(null);
     document.getElementById('cInfo').innerText='⛔ Karta już wydana';
-    qb.setAttribute('data-blk','1');qb.className='qa-box qa-block';qb.style.display='block';
-    qb.innerHTML='<div class="qa-t">⛔ Ta karta została już wydana klientowi ('+esc(ensYr(r.dateIn))+(cliName(r.phone)?', '+esc(cliName(r.phone)):'')+(r.desc?', '+esc(r.desc):'')+').<br>Nie można założyć na niej nowego zlecenia.</div><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkShow(this.dataset.k)">📄 Pokaż zlecenie</button><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkReopen(this.dataset.k)">↩️ Otwórz ponownie</button><button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
+    qb.setAttribute('data-blk',k);qb.className='qa-box qa-block';qb.style.display='block';
+    qb.innerHTML='<div class="qa-t">⛔ Ta karta została już wydana klientowi'+(r.outAt?': <b>'+esc(fmtHM(r.outAt))+'</b>':'')+' ('+esc('przyjęto '+ensYr(r.dateIn)+(r.timeIn?', '+r.timeIn:''))+(cliName(r.phone)?', '+esc(cliName(r.phone)):'')+(r.desc?', '+esc(r.desc):'')+').<br>Nie można założyć na niej nowego zlecenia.</div><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkShow(this.dataset.k)">📄 Pokaż zlecenie</button><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkReopen(this.dataset.k)">↩️ Otwórz ponownie</button><button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
     return}
   if(r)loadRec(k,r);
   else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
@@ -49,7 +51,7 @@ function procOrd(act,force){
     askYN('Wysłać klientowi SMS, że zlecenie'+(cn?' '+cn:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){procOrd(act,true)},'Wyślij SMS');return}
   var isNew=!pv.cardNo&&!pv.phone;
   var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=act==='sms_in'?'✉️ SMS Przyjęto':act==='sms_out'?'✉️ SMS Gotowe':(pv.smsInfo||'📵 Bez SMS');
-  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),updatedAt:Date.now()};
+  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),timeIn:pv.timeIn||((pv.cardNo||pv.phone)?'':nowHM()),outAt:pv.outAt||0,payOut:pv.payOut||'',updatedAt:Date.now()};
   var archOld=arch?db[arch]:null;
   db[k]=rec;saveDB(db);
   if(rec.phone&&cnm)saveClientName(rec.phone,cnm);
@@ -79,8 +81,8 @@ function cardHtml(i){
     var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
     var payHtml='';
     if(i.price){
-      var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');
-      var right=due===0?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do zapłaty: '+due+' zł</span>';
+      var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');if(pck&&numVal(i.payOut)>0)left+=' • Dopłata: <b>'+numVal(i.payOut)+' zł</b>';
+      var right=(due===0||pck)?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do zapłaty: '+due+' zł</span>';
       payHtml='<div class="oc-pay"><span>'+left+'</span>'+right+'</div>';
     }
     var k=esc(i.key);
@@ -92,7 +94,7 @@ function cardHtml(i){
       '<button class="oc-b oc-edit" data-k="'+k+'" onclick="edOrd(this.dataset.k)">✏️</button>'+
       '<button class="oc-b oc-del" data-k="'+k+'" onclick="delOrd(this.dataset.k)">🗑️</button></div>';
     return'<div class="o-card '+cc+'">'+
-      '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+
+      '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
       (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
       '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+esc(i.phone):'')+'</span></div>'+
       (i.svc?'<div class="oc-svc">🧵 '+esc(i.svc)+'</div>':'')+

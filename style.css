@@ -215,3 +215,9 @@ a.act.call{box-sizing:border-box;border-radius:12px;padding:15px 8px;font-weight
 .qa-rdy{background:#15803d}.qa-call{background:#0d9488}.qa-issue{background:#6366f1}
 .qa-box.qa-block{border-color:#dc2626;background:#fef2f2}
 .qa-box.qa-block .qa-t{color:#991b1b;font-weight:700}
+.out-ok{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:10px 12px;color:#14532d;font-size:17px;line-height:1.4;margin-bottom:8px}
+.out-ok b{font-size:18px}
+.pay-br{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:16px;line-height:1.6}
+.pay-br div{display:flex;justify-content:space-between}
+.out-in{font-size:13px;color:#64748b;margin:-4px 0 8px 4px}
+.oc-hm{font-size:13px;color:#64748b;margin:2px 0 4px}

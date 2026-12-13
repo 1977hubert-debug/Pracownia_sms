@@ -47,7 +47,7 @@ function kliOpen(p){
    '<div class="m-btns" style="margin:6px 0"><button type="button" class="act green" onclick="kliNew()">➕ Nowe zlecenie</button><button type="button" class="act blue" onclick="kliXls()">📊 Excel</button><button type="button" class="act" onclick="openKlienci()">← Lista</button></div>'+
    '<div class="svc-list">'+(ord.map(function(o){
       var st=o.status==='odebrane'?'🤝 odebrane':o.status==='gotowe'?'✅ gotowe':'📥 przyjęte',cc=o.status==='odebrane'?'picked':o.status==='gotowe'?'ready':'new';
-      return'<div class="kl-ord '+cc+'"><b>'+esc(ensYr(o.dateIn)||'—')+'</b> · '+esc(o.cardNo||'Brak nr')+' · '+st+'<br>'+esc(o.desc||'Zlecenie')+(o.svc?' — '+esc(o.svc):'')+(o.notes?'<br><small>📝 '+esc(o.notes)+'</small>':'')+(o.price?'<br><b>'+esc(o.price)+' zł</b>':'')+'</div>';
+      return'<div class="kl-ord '+cc+'"><b>'+esc(ensYr(o.dateIn)||'—')+'</b> · '+esc(o.cardNo||'Brak nr')+' · '+st+'<br>'+esc(o.desc||'Zlecenie')+(o.svc?' — '+esc(o.svc):'')+(o.notes?'<br><small>📝 '+esc(o.notes)+'</small>':'')+'<br><small>'+inOutLine(o)+'</small>'+(o.price?'<br><b>'+esc(o.price)+' zł</b>'+(o.status==='odebrane'&&numVal(o.deposit)>0?' <small>(zadatek '+numVal(o.deposit)+(numVal(o.payOut)>0?' + dopłata '+numVal(o.payOut):'')+')</small>':''):'')+'</div>';
    }).join('')||'<div style="text-align:center;color:#64748b;padding:14px">Brak zleceń.</div>')+'</div>';
 }
 function kliRename(){
