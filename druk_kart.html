@@ -835,10 +835,13 @@ async function printCards() {
     const key = 'pracownia_print_req_' + prefix + count;
     const requestId = localStorage.getItem(key) || Date.now() + '-' + Math.random().toString(36).slice(2);
     localStorage.setItem(key, requestId);
-    const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'reserve', prefix: prefix, typeName: names[type], count: count, requestId: requestId }) });
-    const data = await res.json();
-    if (!data.ok || !data.start) throw new Error(data.error || 'Arkusz nie zwrócił numerów. Zaktualizuj wdrożenie skryptu.');
+    const qs = '?reserve=1&prefix=' + encodeURIComponent(prefix) + '&typeName=' + encodeURIComponent(names[type]) +
+      '&count=' + count + '&requestId=' + encodeURIComponent(requestId);
+    const res = await fetch(url + (url.indexOf('?') > -1 ? '&' + qs.slice(1) : qs), { redirect: 'follow' });
+    const raw = await res.text();
+    let data = null;
+    try { data = JSON.parse(raw); } catch (pe) { throw new Error('Odpowiedź arkusza nie jest poprawna: ' + raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 160)); }
+    if (!data.ok || !data.start) throw new Error(data.error || ('Arkusz nie zwrócił numerów. Odpowiedź: ' + raw.slice(0, 160) + ' — zaktualizuj wdrożenie skryptu (Nowa wersja).'));
     localStorage.removeItem(key);
     const hist = getHistory();
     hist.unshift({ date: new Date().toLocaleDateString('pl-PL'), type: type, typeName: names[type], prefix: prefix, startNum: data.start, endNum: data.end });
