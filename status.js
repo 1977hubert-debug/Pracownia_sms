@@ -55,7 +55,8 @@ function setSmsFlag(k,which,on){
   if(!old)return;rndAll();refreshStatusUI(k);
 }
 // „Wydaj klientowi” = zapłacone w całości + odebrane + zamknięcie formularza (bez SMS-a, z „Cofnij”)
-function issueNow(k){
+function issueNow(k){pickAsk(k,function(){issueDo(k)})}
+function issueDo(k){
   var i=getDB()[k];if(!i)return;
   var old=mutRec(k,function(r){if(r.status!=='odebrane')stampOut(r);r.status='odebrane';if(!r.smsInfo)r.smsInfo='📵 Bez SMS'});
   updCnt();refUrg();rndAll();
@@ -67,7 +68,12 @@ function issueNow(k){
   });
 }
 // przycisk statusu „Gotowe” w polu statusu: po zmianie pyta, czy wysłać SMS (przy „Odebrane” nigdy nic nie wysyłamy)
-function pickAsk(k,fn){var i=getDB()[k],due=i?(calcDue(i.price,i.deposit)||0):0;if(due>0)askYN('Do '+(numVal(i.deposit)>0?'dopłaty':'zapłaty')+' jeszcze '+due+' zł.\n\nKlient dopłacił i odbiera zlecenie?',fn,'Tak, odebrane');else fn()}
+function pickAsk(k,fn){
+  var i=getDB()[k];if(!i)return;
+  var due=calcDue(i.price,i.deposit)||0,nr=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
+  if(due>0)askYN('Klient dopłaca '+due+' zł i odbiera zlecenie'+nr+'?',fn,'Tak, przyjęto '+due+' zł');
+  else askYN('Wydać klientowi zlecenie'+nr+'?'+(numVal(i.price)>0?'\n\n✓ Opłacone w całości':''),fn,'Tak, wydaj');
+}
 function pillStatus(k,s){
   var i=getDB()[k],was=i&&i.status;
   if(s==='odebrane'&&was!=='odebrane'){pickAsk(k,function(){setStatus(k,s)});return}

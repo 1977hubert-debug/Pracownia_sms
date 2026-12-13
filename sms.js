@@ -17,9 +17,9 @@ function buildSms(kind,r,upd){
     m+=' '+sh+'.';
   }else{
     m='Dzień dobry, zlecenie'+nr+(what?' ('+what+')':'')+' jest gotowe do odbioru.';
-    if(due===0)m+=' Opłacono w całości. Dziękujemy i pozdrawiamy!';
-    else if(due!==null)m+=(dep>0?' Do dopłaty: ':' Do zapłaty: ')+due+' zł. Zapraszamy i pozdrawiamy!';
-    else m+=' Zapraszamy i pozdrawiamy!';
+    if(due===0)m+=' Opłacono w całości. Zapraszamy.';
+    else if(due!==null)m+=(dep>0?' Do dopłaty: ':' Do zapłaty: ')+due+' zł. Zapraszamy.';
+    else m+=' Zapraszamy.';
     m+=' '+sh+'.';
   }
   m=m.replace(/\.\.+/g,'.');
