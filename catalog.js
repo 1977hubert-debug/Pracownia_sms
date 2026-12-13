@@ -1,3 +1,6 @@
+// zabezpieczenie: działa nawet gdy utils.js na telefonie jest starszą wersją
+if(typeof esc!=='function'){window.esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}}
+if(typeof plain!=='function'){window.plain=function(s){var m={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z'};return String(s==null?'':s).replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g,function(x){return m[x]})}}
 var selSvc=[],priceTouched=false,catOpen=false,catTab='rzeczy',catDraft=null;
 var DEF_RZECZY=['Spodnie','Jeansy','Spódnica','Sukienka','Bluzka','Koszula','Sweter','Marynarka','Żakiet','Garnitur','Kamizelka','Kurtka','Płaszcz','Zasłona','Firana'];
 var DEF_USLUGI=['Skrócenie','Zwężenie','Poszerzenie','Wymiana zamka','Wymiana podszewki','Cerowanie','Łatanie','Przyszycie guzika','Wymiana gumki','Zaszewki','Podszycie','Podłożenie','Podłożenie podszywarką','Szycie na miarę'];
@@ -18,7 +21,7 @@ function findSvc(n){var k=String(n).toLowerCase();return getCat().uslugi.filter(
 function parseSvc(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
 
 // --- rzecz (pole z podpowiedziami) ---
-function rndListIt(){document.getElementById('aList').innerHTML=sortedCat('rzeczy').map(function(i){return'<option value="'+esc(i.n)+'">'}).join('');rndItemQuick()}
+function rndListIt(){document.getElementById('aList').innerHTML=sortedCat('rzeczy').map(function(i){return'<option value="'+esc(i.n)+'">'}).join('');try{rndItemQuick()}catch(e){}}
 function rndItemQuick(){
   var el=document.getElementById('itemQuick');if(!el)return;
   var v=document.getElementById('desc').value,q=plain(v).toLowerCase().trim();

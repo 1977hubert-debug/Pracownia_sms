@@ -1,10 +1,10 @@
 var curFlt='all',ldKey=null,vStrm=null,scTmr=null,isSync=false,recDel={};
-var DEF_IT=['Bluzka','Garnitur','Koszula','Kurtka','Marynarka','Płaszcz','Spodnie','Spódnica','Sukienka','Żakiet'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function plain(s){var m={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z','–':'-','—':'-','−':'-'};return String(s||'').replace(/[^\x00-\x7F]/g,function(c){return m[c]||''})}
 function fmtPL(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
 function prsPL(s){if(!s)return null;s=String(s).trim();if(/^[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(s)){var pe=new Date(s);if(!isNaN(pe.getTime()))return new Date(pe.getFullYear(),pe.getMonth(),pe.getDate())}var p=s.replace(/[-/]/g,'.').split('.');if(p.length<2)return null;var d=parseInt(p[0],10),m=parseInt(p[1],10)-1,y=p[2]?parseInt(p[2],10):new Date().getFullYear();if(y<100)y+=2000;var dt=new Date(y,m,d);return isNaN(dt.getTime())?null:dt}
 function ensYr(s){var p=prsPL(s);return p?fmtPL(p):(s||'')}
 function addDays(n){var b=prsPL(document.getElementById('dateIn').value)||new Date();document.getElementById('dateOut').value=fmtPL(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n))}
-function addTag(t){var e=document.getElementById('notes'),c=e.value.trim();if(!c)e.value=t;else if(c.toLowerCase().indexOf(t.toLowerCase())===-1)e.value=c+', '+t}
 function numVal(v){var n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?0:n}
 function calcDue(p,d){var pv=parseFloat(String(p||'').replace(',','.'));if(isNaN(pv))return null;var dv=numVal(d);return Math.max(0,pv-dv)}
 function updDue(){
