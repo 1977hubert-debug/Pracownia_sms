@@ -8,92 +8,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
-<style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{margin:0;background:#f1f5f9;color:#0f172a;padding:10px}
-.box{max-width:460px;margin:0 auto;background:#fff;border-radius:16px;padding:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.ro-bar{display:none;background:#eff6ff;border:1.5px solid #3b82f6;color:#1e40af;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12.5px;font-weight:700;justify-content:space-between;align-items:center}
-.ro-bar button{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
-.ub{display:none;background:#fff7ed;border:1.5px solid #f97316;color:#9a3412;border-radius:12px;padding:10px 12px;margin-bottom:12px;cursor:pointer}
-.ub.overdue{background:#fef2f2;border-color:#ef4444;color:#991b1b}
-.ub-t{font-weight:800;font-size:13px;display:flex;justify-content:space-between;align-items:center}
-.ub-l{font-size:12px;margin-top:4px;line-height:1.4}
-.tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px;margin-bottom:14px}
-.tab-btn{flex:1;border:0;background:0 0;padding:10px 8px;border-radius:9px;font-size:14px;font-weight:700;color:#475569;cursor:pointer}
-.tab-btn.active{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-h2{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
-.c-info{font-size:12px;color:#475569;font-weight:600;margin-bottom:10px;min-height:16px}
-.badge{font-size:11px;padding:4px 10px;border-radius:20px;background:#e2e8f0;color:#334155;font-weight:700}
-.badge.active{background:#dcfce7;color:#15803d}
-label{display:block;font-size:11px;font-weight:700;color:#64748b;margin:10px 0 4px;text-transform:uppercase}
-input{width:100%;min-width:0;padding:11px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;background:#f8fafc;color:#0f172a}
-input:focus{outline:0;border-color:#2563eb;background:#fff}
-.scan-w{display:flex;gap:6px}
-input#cardNo{font-weight:700;font-size:15px;padding:11px 8px}
-.btn-scan{background:#0f172a;color:#fff;border:0;border-radius:10px;padding:0 11px;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
-.s-box{display:none;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;position:relative;border:2px solid #0f172a}
-.s-box video{width:100%;max-height:240px;object-fit:cover;display:block}
-.s-ov{position:absolute;inset:0;border:2px solid rgba(34,197,94,.7);margin:28px 55px;border-radius:10px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.38)}
-.s-cl{width:100%;background:#dc2626;color:#fff;border:0;padding:10px;font-size:13px;font-weight:700;cursor:pointer}
-.row{display:flex;gap:8px}
-.col-h{flex:1;min-width:0}
-.col-d{flex:1.35;min-width:0}
-.col-dt{flex:1;min-width:115px}
-.col-dt input{font-size:14.5px;padding:11px 6px;text-align:center}
-.ph-w{display:flex;gap:6px}
-.call-m{display:flex;align-items:center;justify-content:center;background:#0d9488;color:#fff;text-decoration:none;border-radius:10px;padding:0 13px;font-size:18px;font-weight:700;flex-shrink:0}
-.do-w{display:flex;gap:6px;position:relative}
-.cal-b{background:#334155;color:#fff;border:0;border-radius:10px;padding:0 13px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.hid-p{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
-.q-days,.q-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.d-chip{flex:1;background:#e2e8f0;color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;padding:7px 2px;font-size:12px;font-weight:700;cursor:pointer}
-.t-chip{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:14px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer}
-.money-box{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f0fdfa;border:1.5px solid #5eead4;color:#0f766e;font-size:13px;font-weight:700;display:none;justify-content:space-between;align-items:center}
-.money-box.paid{background:#dcfce7;border-color:#86efac;color:#166534}
-.btns{display:flex;gap:8px;margin-top:14px}
-button.act{flex:1;border:0;border-radius:12px;padding:15px 8px;font-size:13.5px;font-weight:700;color:#fff;cursor:pointer;line-height:1.25}
-.blue{background:#1d4ed8}.green{background:#15803d}
-button.act.sent{opacity:.72}
-.slate{background:#475569;padding:12px 8px!important;font-size:13px!important;width:100%;margin-top:8px}
-.st-strip{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;font-size:11px;font-weight:700;color:#64748b;background:#f8fafc;padding:6px 10px;border-radius:8px;border:1px solid #e2e8f0}
-.st-strip .ok{color:#15803d}
-.sync-m{background:#e2e8f0;border:0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;color:#0f172a;cursor:pointer}
-.f-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#64748b;border-top:1px solid #f1f5f9;padding-top:12px}
-.f-links span{cursor:pointer;text-decoration:underline}
-.m-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:200;align-items:center;justify-content:center;padding:14px}
-.m-card{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:18px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
-.m-card h3{margin:0 0 8px;font-size:17px}
-.m-card p{font-size:12.5px;color:#475569;line-height:1.45;margin:0 0 10px}
-.m-btns{display:flex;gap:8px;margin-top:14px}
-.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.s-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px}
-.s-lbl{font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase}
-.s-val{font-size:18px;font-weight:800;color:#0f172a;margin-top:3px}
-.f-bar{display:flex;gap:4px;margin:10px 0;overflow-x:auto}
-.f-pill{flex:1;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;padding:7px 4px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-.f-pill.active{background:#0f172a;color:#fff;border-color:#0f172a}
-.f-pill.u-pill.active{background:#ea580c;border-color:#ea580c}
-.o-list{display:flex;flex-direction:column;gap:12px;max-height:70vh;overflow-y:auto;padding-right:2px}
-.o-card{border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.04)}
-.o-card.urgent{border-color:#fb923c;background:#fffaf5}
-.o-card.ready{border-color:#86efac;background:#f4fbf7}
-.o-card.picked{border-color:#cbd5e1;background:#f8fafc;opacity:.8}
-.oc-t{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
-.oc-n{font-weight:800;font-size:14.5px;color:#0f172a}
-.oc-s{font-size:11px;font-weight:800;padding:4px 9px;border-radius:12px;background:#dbeafe;color:#1e40af;white-space:nowrap}
-.o-card.urgent .oc-s{background:#ffedd5;color:#9a3412}
-.o-card.ready .oc-s{background:#dcfce7;color:#166534}
-.o-card.picked .oc-s{background:#e2e8f0;color:#475569}
-.oc-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#1e293b;margin-bottom:6px}
-.oc-no{font-size:12.5px;color:#0f172a;background:#f1f5f9;border-left:3px solid #3b82f6;padding:6px 9px;border-radius:6px;margin-bottom:8px}
-.oc-pay{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 9px;font-size:12.5px;margin-bottom:8px}
-.oc-due{font-weight:800;color:#0f766e;font-size:13.5px}
-.oc-due.zero{color:#15803d}
-.oc-dt{font-size:11.5px;color:#64748b;margin-bottom:9px;display:flex;justify-content:space-between}
-.oc-a{display:flex;gap:6px}
-.oc-b{flex:1;min-width:44px;border:0;border-radius:9px;padding:9px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff}
-.oc-call{background:#0d9488}.oc-ready{background:#15803d}.oc-rdy0{background:#0284c7}.oc-pick{background:#6366f1}.oc-edit{background:#475569;flex:.5}.oc-del{background:#dc2626;flex:.4}
-</style>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <div class="box">
@@ -102,6 +17,7 @@ button.act.sent{opacity:.72}
   <div class="tabs">
     <button class="tab-btn active" id="tForm" onclick="swTab('form')">📝 Formularz</button>
     <button class="tab-btn" id="tList" onclick="swTab('list')">📋 Zlecenia (<span id="oCnt">0</span>)</button>
+    <a class="tab-btn" href="./druk_kart.html" style="text-align:center;text-decoration:none">🖨️ Drukuj</a>
   </div>
   <div id="vForm">
     <h2><span>✂️ Alpaka Pracownia</span><span class="badge" id="sBadge">Nowa karta</span></h2>
@@ -177,168 +93,11 @@ button.act.sent{opacity:.72}
 <div class="m-bg" id="stMod">
   <div class="m-card"><h3>💰 Podsumowanie kwot</h3><div class="s-grid" id="stGrid"></div><div class="m-btns"><button class="act blue" onclick="closeStats()">Zamknij</button></div></div>
 </div>
-<script>
-function updOff(){var b=document.getElementById('offBar');if(!('serviceWorker'in navigator)){b.innerText='⚠️ Brak offline';return}if(navigator.serviceWorker.controller){b.innerText='🟢 Offline OK';b.classList.add('ok')}else b.innerText='🔄 Odśwież raz'}
-if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(updOff).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',updOff)}
-
-var curFlt='all',ldKey=null,vStrm=null,scTmr=null,isSync=false,recDel={};
-var DEF_IT=['Bluzka','Garnitur','Koszula','Kurtka','Marynarka','Płaszcz','Spodnie','Spódnica','Sukienka','Żakiet'];
-
-function isRO(){return localStorage.getItem('pracownia_readonly')==='1'}
-function appRO(){var r=isRO();document.getElementById('roBar').style.display=r?'flex':'none';document.getElementById('tForm').style.display=r?'none':'block';if(r&&document.getElementById('vForm').style.display!=='none')swTab('list');else if(document.getElementById('vList').style.display!=='none')rndList()}
-function toggleRO(){var n=!isRO();localStorage.setItem('pracownia_readonly',n?'1':'0');appRO();if(!n)swTab('form')}
-
-function fmtPL(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
-function prsPL(s){if(!s)return null;s=String(s).trim();if(/^[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(s)){var pe=new Date(s);if(!isNaN(pe.getTime()))return new Date(pe.getFullYear(),pe.getMonth(),pe.getDate())}var p=s.replace(/[-/]/g,'.').split('.');if(p.length<2)return null;var d=parseInt(p[0],10),m=parseInt(p[1],10)-1,y=p[2]?parseInt(p[2],10):new Date().getFullYear();if(y<100)y+=2000;var dt=new Date(y,m,d);return isNaN(dt.getTime())?null:dt}
-function ensYr(s){var p=prsPL(s);return p?fmtPL(p):(s||'')}
-function addDays(n){var b=prsPL(document.getElementById('dateIn').value)||new Date();document.getElementById('dateOut').value=fmtPL(new Date(b.getFullYear(),b.getMonth(),b.getDate()+n))}
-function addTag(t){var e=document.getElementById('notes'),c=e.value.trim();if(!c)e.value=t;else if(c.toLowerCase().indexOf(t.toLowerCase())===-1)e.value=c+', '+t}
-
-function numVal(v){var n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?0:n}
-function calcDue(p,d){var pv=parseFloat(String(p||'').replace(',','.'));if(isNaN(pv))return null;var dv=numVal(d);return Math.max(0,pv-dv)}
-
-function updDue(){
-  var pRaw=document.getElementById('price').value.trim(),dRaw=document.getElementById('deposit').value.trim();
-  var box=document.getElementById('dueP');
-  if(!pRaw){box.style.display='none';return}
-  var p=numVal(pRaw),d=numVal(dRaw),rem=Math.max(0,p-d);
-  box.style.display='flex';
-  box.classList.toggle('paid',rem===0&&p>0);
-  document.getElementById('dueTxt').innerText=d>0?'Cena '+p+' zł − Zadatek '+d+' zł':'Bez zadatku';
-  document.getElementById('dueVal').innerText=rem===0&&p>0?'OPŁACONE':('Do dopłaty: '+rem+' zł');
-}
-
-function openCal(){var pk=document.getElementById('nPick'),c=prsPL(document.getElementById('dateOut').value)||new Date();pk.value=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');if(pk.showPicker)pk.showPicker();else pk.click()}
-function onCalPick(v){if(!v)return;var p=v.split('-');document.getElementById('dateOut').value=p[2]+'.'+p[1]+'.'+p[0]}
-function diffDays(s){var t=prsPL(s);if(!t)return null;var n=new Date();return Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000)}
-function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
-function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+x.cardNo+'</b>'+(x.desc?' ('+x.desc+')':'')+' — '+w}).join('<br>');b.style.display='block'}
-function openUrgent(){swTab('list');setFlt('urgent')}
-
-function getUrl(){return(localStorage.getItem('pracownia_cloud_url')||'').trim()}
-function getQ(){return JSON.parse(localStorage.getItem('pracownia_pending_sync')||'[]')}
-function saveQ(q){localStorage.setItem('pracownia_pending_sync',JSON.stringify(q))}
-function qChg(act,obj){if(!getUrl())return;if(act==='delete'&&obj.key)recDel[String(obj.key).toLowerCase()]=Date.now();if(act==='upsert'&&obj.item&&obj.item.key)delete recDel[String(obj.item.key).toLowerCase()];var q=getQ();q.push(Object.assign({action:act,ts:Date.now()},obj));saveQ(q);syncCloud(false)}
-
-async function syncCloud(al){
-  var u=getUrl(),st=document.getElementById('cldSt'),sb=document.getElementById('syncBtn');
-  if(!u){st.innerText='📱 Tylko ten telefon';st.classList.remove('ok');sb.style.display='none';return}
-  if(isSync)return;isSync=true;sb.style.display='inline-block';st.innerText='☁️ Synchronizacja...';
-  try{
-    var q=getQ(),hp=q.length>0;
-    while(q.length>0){var r=await fetch(u,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if(!r.ok)throw 0;q.shift();saveQ(q)}
-    if(hp)await new Promise(function(r){setTimeout(r,1500)});
-    if(getQ().length>0){isSync=false;syncCloud(al);return}
-    var gr=await fetch(u,{redirect:'follow'}),dt=await gr.json();
-    if(dt&&dt.ok&&Array.isArray(dt.items)&&getQ().length===0){
-      var now=Date.now(),mdb={};
-      dt.items.forEach(function(it){if(it.key){var k=String(it.key).toLowerCase();if(recDel[k]&&(now-recDel[k])<25000)return;it.dateIn=ensYr(it.dateIn);it.dateOut=ensYr(it.dateOut);mdb[it.key]=it}});
-      localStorage.setItem('pracownia_simple_db',JSON.stringify(mdb));
-      updCnt();refUrg();
-      if(document.getElementById('vList').style.display!=='none')rndList();
-      var cur=document.getElementById('cardNo').value.trim();
-      if(cur&&mdb[cur.toLowerCase()])chkCard(cur);
-    }
-    st.innerText='☁️ Wspólna baza OK';st.classList.add('ok');if(al)alert('Zsynchronizowano!');
-  }catch(e){var pc=getQ().length;st.innerText=pc>0?'📴 Czeka: '+pc:'📴 Brak sieci';st.classList.remove('ok');if(al)alert('Brak sieci — zapisano w telefonie.')}
-  finally{isSync=false}
-}
-
-function openCld(){document.getElementById('cldUrl').value=getUrl();document.getElementById('cldMod').style.display='flex'}
-function closeCld(){document.getElementById('cldMod').style.display='none'}
-function saveCld(){var v=document.getElementById('cldUrl').value.trim();if(!v||v.indexOf('http')!==0){alert('Wklej poprawny URL.');return}localStorage.setItem('pracownia_cloud_url',v);var li=Object.entries(getDB());if(li.length>0){var q=getQ();li.forEach(function(e){e[1].dateIn=ensYr(e[1].dateIn);e[1].dateOut=ensYr(e[1].dateOut);q.push({action:'upsert',item:Object.assign({key:e[0]},e[1])})});saveQ(q)}closeCld();syncCloud(true)}
-function discCld(){if(!confirm('Odłączyć wspólną bazę?'))return;localStorage.removeItem('pracownia_cloud_url');localStorage.removeItem('pracownia_pending_sync');closeCld();syncCloud(false)}
-
-function openStats(){var its=Object.values(getDB()),td=fmtPL(new Date()),ms=td.slice(2),ts=0,mS=0,rS=0,rc=0;its.forEach(function(i){var p=numVal(i.price),rm=calcDue(i.price,i.deposit)||0,di=ensYr(i.dateIn);if(di===td)ts+=p;if(di.slice(-ms.length)===ms)mS+=p;if(i.status!=='odebrane')rS+=rm;if(i.status==='gotowe')rc++});document.getElementById('stGrid').innerHTML='<div class="s-item"><div class="s-lbl">Dzisiaj</div><div class="s-val">'+ts.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Ten miesiąc</div><div class="s-val">'+mS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Do dopłaty</div><div class="s-val">'+rS.toFixed(0)+' zł</div></div><div class="s-item"><div class="s-lbl">Gotowe</div><div class="s-val">'+rc+' szt.</div></div>';document.getElementById('stMod').style.display='flex'}
-function closeStats(){document.getElementById('stMod').style.display='none'}
-
-async function togScan(){var b=document.getElementById('sBox');if(b.style.display==='block'){stpScan();return}if(!('BarcodeDetector'in window)){alert('Brak skanera w tej przeglądarce.');return}try{vStrm=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});var v=document.getElementById('qrV');v.srcObject=vStrm;await v.play();b.style.display='block';var det=new BarcodeDetector({formats:['qr_code']});scTmr=setInterval(async function(){if(v.readyState!==v.HAVE_ENOUGH_DATA)return;try{var c=await det.detect(v);if(c.length>0){onScan(c[0].rawValue);stpScan()}}catch(e){}},250)}catch(e){alert('Brak dostępu do kamery.')}}
-function stpScan(){if(scTmr){clearInterval(scTmr);scTmr=null}if(vStrm){vStrm.getTracks().forEach(function(t){t.stop()});vStrm=null}document.getElementById('sBox').style.display='none'}
-function onScan(raw){var c=raw.trim();if(c.indexOf('karta=')!==-1){try{c=new URL(c).searchParams.get('karta')||c}catch(e){c=c.split('karta=')[1].split('&')[0]}}var cc=decodeURIComponent(c);rstFlds();document.getElementById('cardNo').value=cc;chkCard(cc);if(navigator.vibrate)navigator.vibrate(100)}
-
-function getIts(){var s=JSON.parse(localStorage.getItem('pracownia_asortyment_v1')||'null'),l=(s&&Array.isArray(s))?s:DEF_IT;return l.sort(function(a,b){return a.localeCompare(b,'pl',{sensitivity:'base'})})}
-function addIt(t){var c=t.trim();if(!c)return;var f=c.charAt(0).toUpperCase()+c.slice(1),l=getIts();if(!l.some(function(i){return i.toLowerCase()===f.toLowerCase()})){l.push(f);localStorage.setItem('pracownia_asortyment_v1',JSON.stringify(l));rndListIt()}}
-function rndListIt(){document.getElementById('aList').innerHTML=getIts().map(function(i){return'<option value="'+i+'">'}).join('')}
-function getDB(){return JSON.parse(localStorage.getItem('pracownia_simple_db')||'{}')}
-function saveDB(db){localStorage.setItem('pracownia_simple_db',JSON.stringify(db));updCnt();refUrg()}
-function updCnt(){document.getElementById('oCnt').innerText=Object.values(getDB()).filter(function(i){return i.status!=='odebrane'}).length}
-function detType(c){var u=c.trim().toUpperCase();if(u.indexOf('PK-')===0)return'✂️ Karta Przeróbek — Damska';if(u.indexOf('PM-')===0)return'✂️ Karta Przeróbek — Męska';if(u.indexOf('DK-')===0)return'👗 Karta Miarowa — Damska';if(u.indexOf('DM-')===0)return'👔 Karta Miarowa — Męska';return u?'Zlecenie krawieckie':'Zeskanuj QR lub wpisz numer karty'}
-
-function swTab(t){stpScan();if(isRO()&&t==='form')t='list';var f=t==='form';document.getElementById('vForm').style.display=f?'block':'none';document.getElementById('vList').style.display=f?'none':'block';document.getElementById('tForm').classList.toggle('active',f);document.getElementById('tList').classList.toggle('active',!f);if(!f){rndList();syncCloud(false)}}
-function rstFlds(){['phone','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('dateIn').value=fmtPL(new Date());updDue();ldKey=null;updSmsB(null)}
-function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='📥 SMS PRZYJĘTO<br><small style="font-size:10px">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='📥 SMS PRZYJĘTO';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='✅ SMS GOTOWE<br><small style="font-size:10px">(wysłano)</small>';bo.classList.add('sent')}else{bo.innerHTML='✅ SMS GOTOWE';bo.classList.remove('sent')}}
-function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';updDue();var b=document.getElementById('sBadge');b.innerText=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte';b.classList.add('active');updSmsB(i)}
-function chkCard(v){document.getElementById('cInfo').innerText=detType(v);var k=v.trim().toLowerCase(),b=document.getElementById('sBadge');if(!k){if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}var db=getDB();if(db[k])loadRec(k,db[k]);else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}}
-function callForm(e){e.preventDefault();var p=document.getElementById('phone').value.trim().replace(/\s+/g,'');if(!p){alert('Wpisz telefon!');return}window.location.href='tel:'+p}
-
-function procOrd(act){
-  stpScan();
-  var cn=document.getElementById('cardNo').value.trim(),ph=document.getElementById('phone').value.trim().replace(/\s+/g,''),di=ensYr(document.getElementById('dateIn').value.trim()),doU=ensYr(document.getElementById('dateOut').value.trim()),pr=document.getElementById('price').value.trim(),dp=document.getElementById('deposit').value.trim(),ds=document.getElementById('desc').value.trim(),nt=document.getElementById('notes').value.trim(),sh=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka';
-  if(!ph&&!cn){alert('Wpisz nr karty lub telefon!');return}
-  if((act==='sms_in'||act==='sms_out')&&!ph){alert('Wpisz telefon klienta!');return}
-  var k=(cn||ldKey||ph||String(Date.now())).toLowerCase(),db=getDB(),pv=db[k]||{};
-  if(act==='sms_in'&&(pv.smsInSent||pv.smsInfo==='✉️ SMS Przyjęto')&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;
-  if(act==='sms_out'&&(pv.smsOutSent||(pv.status==='gotowe'&&pv.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;
-  addIt(ds);
-  var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=act==='sms_in'?'✉️ SMS Przyjęto':act==='sms_out'?'✉️ SMS Gotowe':(pv.smsInfo||'📵 Bez SMS');
-  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,notes:nt,status:nst,smsInfo:slg,smsInSent:act==='sms_in'?true:Boolean(pv.smsInSent),smsOutSent:act==='sms_out'?true:Boolean(pv.smsOutSent),updatedAt:Date.now()};
-  db[k]=rec;saveDB(db);qChg('upsert',{item:Object.assign({key:k},rec)});loadRec(k,rec);
-  if(act==='no_sms'){alert('Zapisano w bazie.');return}
-  var nr=cn?'nr '+cn:'',due=calcDue(rec.price,rec.deposit),depNum=numVal(rec.deposit),msg='';
-  if(act==='sms_in'){msg=('Dzien dobry, przyjeto zlecenie '+nr).trim();if(di)msg+=' ('+di+')';if(ds)msg+=', '+ds;if(rec.price){msg+=', cena: '+rec.price+' zl';if(depNum>0)msg+=' (zadatek: '+depNum+' zl, do doplaty: '+due+' zl)'}msg+='. '+sh+'.'}
-  else{msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=due===0?' Oplacono w calosci.':(' Do zaplaty: '+due+' zl.');msg+=' '+sh+'.'}
-  window.location.href='sms:'+ph+'?body='+encodeURIComponent(msg);
-}
-
-function setFlt(f){curFlt=f;['fAll','fUrg','fAct','fRdy','fPck'].forEach(function(id,i){document.getElementById(id).classList.toggle('active',['all','urgent','active','ready','picked'][i]===f)});rndList()}
-function rndList(){
-  var q=document.getElementById('sBoxIn').value.trim().toLowerCase(),ro=isRO();
-  var its=Object.entries(getDB()).map(function(e){return Object.assign({key:e[0]},e[1])}).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});
-  var flt=its.filter(function(i){if(curFlt==='all'&&i.status==='odebrane')return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane')return false;if(!q)return true;return(i.cardNo||'').toLowerCase().indexOf(q)!==-1||(i.phone||'').toLowerCase().indexOf(q)!==-1||(i.desc||'').toLowerCase().indexOf(q)!==-1||(i.notes||'').toLowerCase().indexOf(q)!==-1});
-  var c=document.getElementById('oListC');
-  if(!flt.length){c.innerHTML='<div style="text-align:center;color:#64748b;padding:24px">Brak zleceń.</div>';return}
-  c.innerHTML=flt.map(function(i){
-    var rdy=i.status==='gotowe',pck=i.status==='odebrane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
-    var st=pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
-    if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
-    var cc=pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');
-    var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
-    var payHtml='';
-    if(i.price){
-      var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');
-      var right=due===0?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do zapłaty: '+due+' zł</span>';
-      payHtml='<div class="oc-pay"><span>'+left+'</span>'+right+'</div>';
-    }
-    var k=i.key.replace(/'/g,"\\'");
-    var act=ro?'':'<div class="oc-a">'+
-      (i.phone?'<a href="tel:'+i.phone+'" onclick="mkCall(\''+k+'\')" class="oc-b oc-call">📞</a>':'')+
-      (!pck&&i.phone?'<button class="oc-b oc-ready" onclick="qRdy(\''+k+'\')">✅ SMS</button>':'')+
-      (!rdy&&!pck&&!i.phone?'<button class="oc-b oc-rdy0" onclick="mkRdy0(\''+k+'\')">✅ Gotowe</button>':'')+
-      (rdy?'<button class="oc-b oc-pick" onclick="mkPck(\''+k+'\')">🤝 Odebrane</button>':'')+
-      '<button class="oc-b oc-edit" onclick="edOrd(\''+k+'\')">✏️</button>'+
-      '<button class="oc-b oc-del" onclick="delOrd(\''+k+'\')">🗑️</button></div>';
-    return'<div class="o-card '+cc+'">'+
-      '<div class="oc-t"><span class="oc-n">'+(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+
-      '<div class="oc-row"><b>'+(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+i.phone:'')+'</span></div>'+
-      (i.notes?'<div class="oc-no">✂️ '+i.notes+'</div>':'')+
-      payHtml+
-      '<div class="oc-dt"><span>'+(i.dateIn?'Przyj.: '+ensYr(i.dateIn):'')+'</span><span>'+(co?'Odb.: <b>'+co+'</b>':'')+' • '+sm+'</span></div>'+
-      act+'</div>';
-  }).join('');
-}
-function mkCall(k){var db=getDB();if(db[k]){db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},db[k])})}}
-function mkRdy0(k){var db=getDB(),i=db[k];if(!i)return;i.status='gotowe';i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});rndList()}
-function mkPck(k){var db=getDB(),i=db[k];if(!i)return;i.status='odebrane';i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});if(ldKey===k)clrForm();rndList()}
-function qRdy(k){var db=getDB(),i=db[k];if(!i||!i.phone)return;if((i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))&&!confirm('SMS już wysłano. Wysłać ponownie?'))return;var sh=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka';i.status='gotowe';i.smsInfo='✉️ SMS Gotowe';i.smsOutSent=true;i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({key:k},i)});rndList();var nr=(i.cardNo&&i.cardNo!=='Brak nr')?'nr '+i.cardNo:'',due=calcDue(i.price,i.deposit),msg=('Dzien dobry, zapraszamy po odbior zlecenia '+nr).trim()+'.';if(due!==null)msg+=due===0?' Oplacono w calosci.':(' Do zaplaty: '+due+' zl.');msg+=' '+sh+'.';window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(msg)}
-function edOrd(k){var i=getDB()[k];if(!i)return;loadRec(k,i);swTab('form')}
-function delOrd(k){if(!confirm('Usunąć zlecenie?'))return;var db=getDB();delete db[k];saveDB(db);qChg('delete',{key:k});if(ldKey===k)clrForm();rndList()}
-function clrForm(){stpScan();document.getElementById('cardNo').value='';rstFlds();document.getElementById('cInfo').innerText='Zeskanuj QR lub wpisz numer karty';document.getElementById('sBadge').innerText='Nowa karta';document.getElementById('sBadge').classList.remove('active');if(window.history.replaceState)window.history.replaceState({},'',window.location.pathname)}
-function setShop(){var c=localStorage.getItem('pracownia_shop')||'Alpaka Pracownia Krawiecka',n=prompt('Podpis pracowni w SMS:',c);if(n!==null&&n.trim())localStorage.setItem('pracownia_shop',n.trim())}
-function expCSV(){var its=Object.values(getDB()).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Uwagi;Przyjecie;Odbior;Cena;Zadatek;Do doplaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjete',pn=numVal(i.price),dp=numVal(i.deposit),due=calcDue(i.price,i.deposit);tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price?pn:'',i.deposit?dp:'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
-
-function init(){rndListIt();updCnt();refUrg();updOff();document.getElementById('dateIn').value=fmtPL(new Date());var q=new URLSearchParams(window.location.search).get('karta');if(q){rstFlds();document.getElementById('cardNo').value=q;chkCard(q)}appRO();syncCloud(false);setInterval(function(){if(!document.hidden&&getUrl())syncCloud(false)},25000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&getUrl())syncCloud(false)})}
-window.addEventListener('online',function(){syncCloud(false)});
-init();
-</script>
+<script src="./utils.js"></script>
+<script src="./storage.js"></script>
+<script src="./scanner.js"></script>
+<script src="./orders.js"></script>
+<script src="./reports.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>

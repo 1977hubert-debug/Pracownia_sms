@@ -1,14 +1,22 @@
-const CACHE_NAME = 'alpaka-offline-v1';
+const CACHE_NAME = 'alpaka-offline-v7';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon.png',
+  './druk_kart.html',
+  './style.css',
+  './utils.js',
+  './storage.js',
+  './scanner.js',
+  './orders.js',
+  './reports.js',
+  './app.js'
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });
