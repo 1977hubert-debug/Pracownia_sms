@@ -220,6 +220,24 @@
     .panel .btn { flex: 1 1 100%; }
   }
 
+
+  /* --- Karty przeróbek: A4 poziomo, dwie karty obok siebie, bez obracania --- */
+  .page.rep { width: 297mm; height: 209.5mm; flex-direction: row; }
+  .page.rep .slot-portrait { width: 148.5mm; height: 209.5mm; flex: 0 0 148.5mm; border-bottom: 0; }
+  .page.rep .slot-portrait:first-child { border-right: 0.8pt dashed #666; width: 148.5mm; }
+  .page.rep .card-inner { position: static; transform: none; width: 148.5mm; height: 209.5mm; }
+  /* większy kod QR i wyraźny numer pod nim */
+  .card-inner .qr-box svg, .card-inner .qr-box img { width: 28mm; height: 28mm; }
+  .card-inner .qr-caption { font-family: Arial, "Segoe UI", sans-serif; font-weight: 800; font-size: 10pt; letter-spacing: 0.5px; margin-top: 1.2mm; }
+  /* krótsze, wykropkowane linie na dane klienta (do połowy karty) */
+  .card-inner .client-line { flex: 0 0 55mm; }
+  /* sylwetka bez ramki */
+  .card-inner .figure-zone { border: none; padding: 0; }
+  .card-inner .figure-zone { justify-content: flex-start; }
+  .card-inner .figure-zone svg { height: 114mm; margin-top: -14mm; }
+  /* dolny pasek: wyższe pola, podpisy na dole pola, nad nimi miejsce na pisanie */
+  .card-inner table.fine-pay td { height: 10.5mm; padding: 1mm 2mm; font-size: 7.5pt; vertical-align: bottom; }
+
   @media print {
     @page { size: A4 portrait; margin: 0; }
     body { background: #fff; }
@@ -805,12 +823,15 @@ function renderPreview(startNum) {
 
   const area = document.getElementById('printArea');
   area.innerHTML = '';
+  let pgSt = document.getElementById('pgStyle');
+  if (!pgSt) { pgSt = document.createElement('style'); pgSt.id = 'pgStyle'; document.head.appendChild(pgSt); }
+  pgSt.textContent = '@media print { @page { size: A4 ' + (isRepair ? 'landscape' : 'portrait') + '; margin: 0; } }';
 
   let currentPage = null;
   for (let i = 0; i < count; i++) {
     if (i % perPage === 0) {
       currentPage = document.createElement('div');
-      currentPage.className = 'page';
+      currentPage.className = 'page' + (isRepair ? ' rep' : '');
       area.appendChild(currentPage);
     }
     // bez rezerwacji podgląd pokazuje XX zamiast numeru
