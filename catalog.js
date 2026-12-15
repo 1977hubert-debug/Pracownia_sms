@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['catalog.js']=27;
 // zabezpieczenie: działa nawet gdy utils.js na telefonie jest starszą wersją
 if(typeof esc!=='function'){window.esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}}
 if(typeof plain!=='function'){window.plain=function(s){var m={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z'};return String(s==null?'':s).replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g,function(x){return m[x]})}}

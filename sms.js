@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['sms.js']=27;
 function smsWhat(r){var p=[];if(r.desc)p.push(r.desc);if(r.svc)p.push(r.svc);return p.join(', ')}
 function smsPl(){return localStorage.getItem('pracownia_sms_pl')!=='0'}
 function togSmsPl(){localStorage.setItem('pracownia_sms_pl',smsPl()?'0':'1');updSmsPlT();toast(smsPl()?'SMS będą z polskimi znakami':'SMS będą bez polskich znaków')}
@@ -15,8 +16,18 @@ function buildSms(kind,r,upd){
     if(r.price){m+=' Cena: '+numVal(r.price)+' zł';if(dep>0)m+=', zadatek: '+dep+' zł, do dopłaty: '+due+' zł';m+='.'}
     if(r.dateOut)m+=' Wstępny termin odbioru: '+r.dateOut+'.';
     m+=' '+sh+'.';
+  }else if(kind==='pick'){
+    var ho=r.outAt?fmtHM(r.outAt).split(', '):[];
+    m='Dzień dobry, potwierdzamy odbiór zlecenia'+nr+(r.desc?' ('+r.desc+')':'')+(ho.length?' w dniu '+ho[0]+', godz. '+ho[1]:'')+'.';
+    if(numVal(r.price)>0)m+=' Zlecenie opłacone w całości.';
+    m+=' Dziękujemy. '+sh+'.';
+  }else if(kind==='canc'){
+    var kp=r.extra&&r.extra.cancelKeep;
+    m='Dzień dobry, zlecenie'+nr+(r.desc?' ('+r.desc+')':'')+' zostało anulowane.';
+    if(dep>0)m+=kp?' Zadatek '+dep+' zł zostaje w pracowni.':' Zadatek '+dep+' zł został zwrócony.';
+    m+=' '+sh+'.';
   }else{
-    m='Dzień dobry, zlecenie'+nr+(what?' ('+what+')':'')+' jest gotowe do odbioru.';
+    m='Dzień dobry, zlecenie'+nr+(what?' ('+what+')':'')+(r.extra&&r.extra.fix?' po poprawce':'')+' jest gotowe do odbioru.';
     if(due===0)m+=' Opłacono w całości. Zapraszamy.';
     else if(due!==null)m+=(dep>0?' Do dopłaty: ':' Do zapłaty: ')+due+' zł. Zapraszamy.';
     else m+=' Zapraszamy.';

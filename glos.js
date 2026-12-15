@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['glos.js']=27;
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -254,7 +255,7 @@ window.gAttachAll=function(){
   attach('cname','name');attach('desc','item');attach('notes','notes');attach('phone','phone');
   var sb=$('svcBox');if(sb&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='mic-b';mb.innerText='🎤';mb.title='Mów';mb.onclick=function(){gStart('svc')};sb.appendChild(mb)}
   var cm=$('cardMic');if(cm)cm.style.display='';
-  attach('szIn','search','szIn');attach('svcCustom','svc');attach('itemSearch','search','itemSearch');
+  attach('fixWhat','fix');attach('szIn','search','szIn');attach('svcCustom','svc');attach('itemSearch','search','itemSearch');
 };
 MODES.card={title:'Powiedz numer karty',parse:function(text){
   var d=digitsOf(text);if(!d)return{ok:false,html:'<span class="g-bad">Nie usłyszałem cyfr. Powiedz np. „P K trzy jeden dwa pięć”.</span>'};
@@ -280,5 +281,6 @@ MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
   return{ok:true,html:'Nowa osoba: <b style="font-size:22px">'+E(nm)+'</b><br><small>Nie ma jej jeszcze w bazie.</small>',apply:function(){var n=$('cname');n.value=nm;cnInput()}};
 }};
 MODES.search={title:'Szukaj'};
+MODES.fix={title:'Co poprawiamy?',parse:function(t){var v=cap(t);return v?{ok:true,html:'Poprawka: <b>'+E(v)+'</b>',apply:function(){var el=$('fixWhat');el.value=(el.value?el.value+' ':'')+v}}:null}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.gAttachAll);else window.gAttachAll();
 })();

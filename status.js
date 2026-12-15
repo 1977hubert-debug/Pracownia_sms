@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['status.js']=27;
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}
@@ -19,7 +20,7 @@ function mutRec(k,fn){
   db[k]=rec;saveDB(db);qChg('upsert',{item:Object.assign({},rec,{key:k}),base:base});
   return old;
 }
-function stLabel(s){return s==='odebrane'?'Odebrane':s==='gotowe'?'Gotowe':'Przyjęte'}
+function stLabel(s){return s==='anulowane'?'Anulowane':s==='odebrane'?'Odebrane':s==='gotowe'?'Gotowe':'Przyjęte'}
 function setStatus(k,st,quiet){
   var db=getDB();if(!db[k])return;
   var old=mutRec(k,function(r){if(st==='odebrane'&&r.status!=='odebrane')stampOut(r);else if(st!=='odebrane'&&r.status==='odebrane')unstampOut(r);if(st==='gotowe'&&r.status!=='gotowe')r.readyAt=Date.now();else if(st==='przyjeto')r.readyAt=0;r.status=st;if(st==='gotowe'&&!r.smsInfo)r.smsInfo='📵 Bez SMS'});
@@ -27,11 +28,12 @@ function setStatus(k,st,quiet){
   if(ldKey===k){
     if(st==='odebrane'){clrForm()}else refreshStatusUI(k);
   }
+  var xs=(st==='odebrane'&&db[k].phone)?['✉️ Wyślij potwierdzenie odbioru',function(){pickSms(k)}]:[];
   if(!quiet)toast('Zlecenie '+(db[k].cardNo||'')+': '+stLabel(st),function(){
     var cur=getDB()[k];if(!cur)return;
     mutRec(k,function(r){r.status=old.status;r.smsInfo=old.smsInfo;r.smsInSent=old.smsInSent;r.smsOutSent=old.smsOutSent;r.outAt=old.outAt||0;r.payOut=old.payOut||'';r.readyAt=old.readyAt||0});
     updCnt();refUrg();rndAll();if(ldKey===k)refreshStatusUI(k);
-  });
+  },xs.length?12000:undefined,xs[0],xs[1]);
 }
 function refreshStatusUI(k){
   var i=getDB()[k];if(!i)return;
@@ -65,7 +67,7 @@ function issueDo(k){
     if(!getDB()[k])return;
     mutRec(k,function(r){r.status=old.status;r.deposit=old.deposit;r.smsInfo=old.smsInfo;r.outAt=old.outAt||0;r.payOut=old.payOut||''});
     updCnt();refUrg();rndAll();
-  });
+  },12000,i.phone?'✉️ Wyślij potwierdzenie odbioru':undefined,i.phone?function(){pickSms(k)}:undefined);
 }
 // przycisk statusu „Gotowe” w polu statusu: po zmianie pyta, czy wysłać SMS (przy „Odebrane” nigdy nic nie wysyłamy)
 function pickAsk(k,fn){
@@ -86,7 +88,7 @@ function pillStatus(k,s){
 function renderQa(k,i){
   var el=document.getElementById('qaBox');if(!el)return;
   el.className='qa-box';el.removeAttribute('data-blk');
-  if(!k||!i||i.status==='odebrane'){el.style.display='none';el.innerHTML='';return}
+  if(!k||!i||i.status==='odebrane'||i.status==='anulowane'){el.style.display='none';el.innerHTML='';return}
   var ek=esc(k),nm=(typeof cliName==='function')?cliName(i.phone):'';
   var line=[(i.cardNo&&i.cardNo!=='Brak nr')?'<b>'+esc(i.cardNo)+'</b>':'',nm?esc(nm):'',i.desc?esc(i.desc):'',i.svc?esc(i.svc):'',i.dateOut?'termin '+esc(ensYr(i.dateOut)):''].filter(Boolean).join(' · ');
   var b='';
@@ -117,22 +119,23 @@ function inOutLine(i){
   var a=ensYr(i.dateIn)+(i.timeIn?', '+i.timeIn:'');
   return'przyjęto '+esc(a)+(i.status==='odebrane'?' → odebrano '+(i.outAt?esc(fmtHM(i.outAt)):esc(fmtHM(i.updatedAt||Date.now()))+' (przybliżone)'):'');
 }
-function outBox(i){
+function outBox(i,k){
   if(i.status!=='odebrane')return i.timeIn?'<div class="out-in">🕐 Przyjęto '+esc(ensYr(i.dateIn))+', '+esc(i.timeIn)+'</div>':'';
-  return'<div class="out-ok">🤝 <b>Odebrane '+(i.outAt?esc(fmtHM(i.outAt)):esc(fmtHM(i.updatedAt||Date.now()))+' (przybliżone)')+'</b><br>✓ Opłacone w całości</div>'+payBreak(i)+(i.timeIn?'<div class="out-in">przyjęto '+esc(ensYr(i.dateIn))+', '+esc(i.timeIn)+'</div>':'');
+  return'<div class="out-ok">🤝 <b>Odebrane '+(i.outAt?esc(fmtHM(i.outAt)):esc(fmtHM(i.updatedAt||Date.now()))+' (przybliżone)')+'</b><br>✓ Opłacone w całości</div>'+payBreak(i)+(i.timeIn?'<div class="out-in">przyjęto '+esc(ensYr(i.dateIn))+', '+esc(i.timeIn)+'</div>':'')+(i.phone&&k?'<button type="button" class="act" style="background:#0d9488;margin-top:6px" data-k="'+esc(k)+'" onclick="pickSms(this.dataset.k)">✉️ '+(i.extra&&i.extra.smsPickAt?'Potwierdzenie odbioru wysłano — wyślij ponownie':'Wyślij potwierdzenie odbioru')+'</button>':'');
 }
 function renderStBox(k,i){
   if(typeof renderQa==='function')renderQa(k,i);
   var el=document.getElementById('stBox');if(!el)return;
   if(!k||!i){el.style.display='none';el.innerHTML='';return}
   var due=calcDue(i.price,i.deposit),paid=numVal(i.price)>0&&due===0,ek=esc(k);
+  if(i.status==='anulowane'){el.innerHTML='<div class="out-ok canc">❌ <b>Zlecenie anulowane'+(i.extra&&i.extra.cancelAt?' '+esc(fmtHM(i.extra.cancelAt)):'')+'</b>'+(numVal(i.deposit)>0?'<br>Zadatek '+numVal(i.deposit)+' zł: '+(i.extra&&i.extra.cancelKeep?'zostaje u mnie':'zwrócony klientowi'):'')+'</div><button type="button" class="act" style="background:#7c3aed;margin-top:6px" data-k="'+ek+'" onclick="blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';el.style.display='block';return}
   if(i.status==='odebrane'){paid=true;due=0}
   var ord=['przyjeto','gotowe','odebrane'],cur=Math.max(0,ord.indexOf(i.status));
   var pills=ord.map(function(s,ix){
     var reached=ix<=cur,tick=reached?'✓ ':'',sm=(s==='gotowe'&&i.smsOutSent)?' ✉️':'';
     return'<button type="button" class="st-pill'+(reached?' on':'')+(ix===cur?' cur':'')+'" data-k="'+ek+'" data-s="'+s+'" onclick="pillStatus(this.dataset.k,this.dataset.s)">'+tick+stLabel(s)+sm+'</button>'}).join('');
   var issue=i.status!=='odebrane'?'<button type="button" class="act issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 WYDAJ KLIENTOWI'+(due>0?'<small>do zapłaty: '+due+' zł</small>':(paid?'<small>opłacone</small>':''))+'</button>':'';
-  el.innerHTML=outBox(i)+'<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+
+  el.innerHTML=outBox(i,k)+'<div class="st-t">Zlecenie zapisane — status i opłaty</div>'+
     '<div class="st-pills">'+pills+'</div>'+
     '<label class="chk"><input type="checkbox" '+(paid?'checked':'')+' data-k="'+ek+'" onchange="setPaid(this.dataset.k,this.checked)"> ✔ Opłacone w całości</label>'+
     '<label class="chk"><input type="checkbox" '+(i.smsInSent?'checked':'')+' data-k="'+ek+'" onchange="setSmsFlag(this.dataset.k,\'in\',this.checked)"> SMS „przyjęto” został wysłany</label>'+

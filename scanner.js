@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['scanner.js']=27;
 // Wyciąga sam numer karty z tekstu kodu (adres z ?karta=... albo zwykły numer)
 function cleanCard(raw){
   var c=String(raw||'').trim();
@@ -43,4 +44,17 @@ function scanJs(v){
   return r&&r.data?r.data:null;
 }
 function stpScan(){if(scTmr){clearInterval(scTmr);scTmr=null}if(vStrm){vStrm.getTracks().forEach(function(t){t.stop()});vStrm=null}document.getElementById('sBox').style.display='none'}
-function onScan(raw){var cc=cleanCard(raw);rstFlds();document.getElementById('cardNo').value=cc;chkCard(cc);if(navigator.vibrate)navigator.vibrate(100)}
+function focusCard(sel){try{if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){var e=document.getElementById('cardNo');e.focus();if(sel&&e.select)e.select()}}catch(e){}}
+// skan z dowolnej zakładki: przełącza na Formularz i otwiera zlecenie
+function onScan(raw){var cc=cleanCard(raw);if(!cc)return;var vf=document.getElementById('vForm');if(vf&&vf.style.display==='none')swTab('form');try{closeDet()}catch(e){}rstFlds();document.getElementById('cardNo').value=cc;chkCard(cc);if(navigator.vibrate)navigator.vibrate(100)}
+
+// czytnik USB (udaje klawiaturę): szybki ciąg znaków + Enter poza polem tekstowym = skan karty, z dowolnej zakładki
+var kbBuf='',kbT=0;
+document.addEventListener('keydown',function(ev){
+  var t=ev.target,tag=t&&t.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+  var dlg=document.getElementById('uiDlg');if(dlg&&dlg.style.display==='flex')return;
+  var now=Date.now();
+  if(ev.key==='Enter'){if(kbBuf.length>=4&&now-kbT<400){var v=kbBuf;kbBuf='';ev.preventDefault();onScan(v);return}kbBuf='';return}
+  if(ev.key&&ev.key.length===1){if(now-kbT>120)kbBuf='';kbBuf+=ev.key;kbT=now}
+});

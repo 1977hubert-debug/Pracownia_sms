@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['szukaj.js']=27;
 // Zakładka „Szukaj”: tekst + zakres dat + status
 var szSt='all';
 function szPlain(s){return String(s==null?'':s).toLowerCase().replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/[źż]/g,'z')}
@@ -21,9 +22,9 @@ function szFiltered(){
   var f=isoNum(document.getElementById('szFrom').value),t=isoNum(document.getElementById('szTo').value);
   var its=Object.entries(getDB()).map(function(e){return Object.assign({},e[1],{key:e[0]})});
   its=its.filter(function(i){
-    if(szSt==='active'&&(i.status==='gotowe'||i.status==='odebrane'))return false;
+    if(szSt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;
     if(szSt==='ready'&&i.status!=='gotowe')return false;
-    if(szSt==='picked'&&i.status!=='odebrane')return false;
+    if(szSt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;
     if(f||t){var d=dNum(ensYr(i.dateIn));if(!d)return false;if(f&&d<f)return false;if(t&&d>t)return false}
     if(toks.length){
       var hay=szPlain([i.cardNo,i.phone,cliName(i.phone),i.desc,i.svc,i.notes].join(' '));

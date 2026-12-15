@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['klienci.js']=27;
 function plZl(n){var a=n%10,b=n%100;return n===1?'zlecenie':(a>=2&&a<=4&&!(b>=12&&b<=14))?'zlecenia':'zleceń'}
 // Kartoteka klientów: lista osób, historia ich zleceń, zmiana imienia, Excel
 var kliCur=null;
@@ -18,7 +19,8 @@ function openKlienci(){
   if(typeof gAttachAll==='function'){var i=document.getElementById('kliIn');i.removeAttribute('data-mic');gAttachAll()}
   kliList();
 }
-function kliSum(c){var s=0;c.orders.forEach(function(o){s+=numVal(o.price)});return s}
+function kliSum(c){var s=0;c.orders.forEach(function(o){if(o.status!=='anulowane')s+=numVal(o.price)});return s}
+function kliN(c){return c.orders.filter(function(o){return String(o.key).indexOf('~')<0}).length}
 function kliList(){
   var q=szPlain(document.getElementById('kliIn').value).trim(),toks=q?q.split(/\s+/):[];
   var all=cliAll().filter(function(c){
@@ -33,7 +35,7 @@ function kliList(){
   document.getElementById('kliInfo').innerText='Osób: '+all.length+(all.length>80?' (pokazuję 80 — wpisz fragment nazwiska)':'');
   document.getElementById('kliLst').innerHTML=shown.length?shown.map(function(c){
     var s=kliSum(c);
-    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>📞 '+cliFmt(c.phone)+'</small></div><div style="text-align:right"><b>'+c.orders.length+'</b> '+plZl(c.orders.length)+'<br><small>'+(s?s+' zł':'')+'</small></div></div>';
+    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>📞 '+cliFmt(c.phone)+'</small></div><div style="text-align:right"><b>'+kliN(c)+'</b> '+plZl(kliN(c))+'<br><small>'+(s?s+' zł':'')+'</small></div></div>';
   }).join(''):'<div style="text-align:center;color:#64748b;padding:18px">Brak klientów. Imię zapisuje się razem ze zleceniem (potrzebny numer telefonu).</div>';
 }
 function kliOpen(p){
@@ -41,14 +43,15 @@ function kliOpen(p){
   kliCur=p;
   document.getElementById('kliH').innerText='👤 '+(c.name||cliFmt(p));
   var ord=c.orders.sort(function(a,b){return(dNum(ensYr(b.dateIn))||0)-(dNum(ensYr(a.dateIn))||0)||(b.updatedAt||0)-(a.updatedAt||0)});
-  var s=kliSum(c);
+  var s=kliSum(c),dts=ord.map(function(o){return dNum(ensYr(o.dateIn))}).filter(Boolean),fst=dts.length?Math.min.apply(null,dts):0,lst=dts.length?Math.max.apply(null,dts):0;
+  var dfmt=function(n){var t=String(n);return t.slice(6,8)+'.'+t.slice(4,6)+'.'+t.slice(0,4)};
   document.getElementById('kliBody').innerHTML=
    '<div class="kl-ed"><input type="text" id="kliNm" value="'+esc(c.name)+'" placeholder="Imię i nazwisko"><button type="button" class="k-btn" onclick="kliRename()">💾 Zapisz</button></div>'+
-   '<div class="sz-info">📞 '+cliFmt(p)+' · zleceń: '+ord.length+(s?' · razem '+s+' zł':'')+'</div>'+
+   '<div class="sz-info">📞 '+cliFmt(p)+'</div><div class="kl-sum"><div><span>Zleceń</span><b>'+kliN(c)+'</b></div><div><span>Łącznie</span><b>'+s+' zł</b></div><div><span>Pierwsza wizyta</span><b>'+(fst?dfmt(fst):'—')+'</b></div><div><span>Ostatnia</span><b>'+(lst?dfmt(lst):'—')+'</b></div></div>'+
    '<div class="m-btns" style="margin:6px 0"><button type="button" class="act green" onclick="kliNew()">➕ Nowe zlecenie</button><button type="button" class="act blue" onclick="kliXls()">📊 Excel</button><button type="button" class="act" onclick="openKlienci()">← Lista</button></div>'+
    '<div class="svc-list">'+(ord.map(function(o){
-      var st=o.status==='odebrane'?'🤝 odebrane':o.status==='gotowe'?'✅ gotowe':'📥 przyjęte',cc=o.status==='odebrane'?'picked':o.status==='gotowe'?'ready':'new';
-      return'<div class="kl-ord '+cc+'"><b>'+esc(ensYr(o.dateIn)||'—')+'</b> · '+esc(o.cardNo||'Brak nr')+' · '+st+'<br>'+esc(o.desc||'Zlecenie')+(o.svc?' — '+esc(o.svc):'')+(o.notes?'<br><small>📝 '+esc(o.notes)+'</small>':'')+'<br><small>'+inOutLine(o)+'</small>'+(o.price?'<br><b>'+esc(o.price)+' zł</b>'+(o.status==='odebrane'&&numVal(o.deposit)>0?' <small>(zadatek '+numVal(o.deposit)+(numVal(o.payOut)>0?' + dopłata '+numVal(o.payOut):'')+')</small>':''):'')+'</div>';
+      var st=o.status==='anulowane'?'❌ anulowane':o.status==='odebrane'?'🤝 odebrane':o.status==='gotowe'?'✅ gotowe':'📥 przyjęte',cc=o.status==='anulowane'?'picked':o.status==='odebrane'?'picked':o.status==='gotowe'?'ready':'new';
+      return'<div class="kl-ord '+cc+'"><b>'+esc(ensYr(o.dateIn)||'—')+'</b> · '+esc(o.cardNo||'Brak nr')+' · '+st+(o.extra&&o.extra.fix?' · <b>🔁 poprawka '+o.extra.fix+'</b>':'')+(String(o.key).indexOf('~')>-1?' · <small>(wcześniejsza runda)</small>':'')+'<br>'+esc(o.desc||'Zlecenie')+(o.svc?' — '+esc(o.svc):'')+(o.notes?'<br><small>📝 '+esc(o.notes)+'</small>':'')+'<br><small>'+inOutLine(o)+'</small>'+(o.price?'<br><b>'+esc(o.price)+' zł</b>'+(o.status==='odebrane'&&numVal(o.deposit)>0?' <small>(zadatek '+numVal(o.deposit)+(numVal(o.payOut)>0?' + dopłata '+numVal(o.payOut):'')+')</small>':''):'')+'</div>';
    }).join('')||'<div style="text-align:center;color:#64748b;padding:14px">Brak zleceń.</div>')+'</div>';
 }
 function kliRename(){

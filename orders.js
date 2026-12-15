@@ -1,7 +1,8 @@
-function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
+(window.__v=window.__v||{})['orders.js']=27;
+function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
-function updCnt(){document.getElementById('oCnt').innerText=Object.values(getDB()).filter(function(i){return i.status!=='odebrane'}).length}
+function updCnt(){document.getElementById('oCnt').innerText=Object.values(getDB()).filter(function(i){return i.status!=='odebrane'&&i.status!=='anulowane'}).length}
 function swTab(t){
   stpScan();
   var V={form:'vForm',list:'vList',szuk:'vSzuk'},T={form:'tForm',list:'tList',szuk:'tSzuk'};
@@ -11,7 +12,7 @@ function swTab(t){
 }
 function rstFlds(){['phone','cname','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});cnAuto='';document.getElementById('dateIn').value=fmtPL(new Date());selSvc=[];priceTouched=false;renderSvc();rndItemQuick();updDue();ldKey=null;reuseKey=null;updSmsB(null);chkClient();renderStBox(null)}
 function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='📥 SMS PRZYJĘTO<br><small style="font-size:10px">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='📥 SMS PRZYJĘTO';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='✅ SMS GOTOWE<br><small style="font-size:10px">(wysłano)</small>';bo.classList.add('sent')}else if(!r){bo.innerHTML='✅ SMS GOTOWE<br><small style="font-size:10px">(najpierw zapisz zlecenie)</small>';bo.classList.remove('sent');bo.style.opacity='.45'}else{bo.innerHTML='✅ SMS GOTOWE';bo.classList.remove('sent')}if(r)bo.style.opacity=''}
-function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';cnAuto='';document.getElementById('cname').value=cliName(i.phone);cnAuto=document.getElementById('cname').value;document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte';b.classList.add('active');updSmsB(i);renderStBox(k,i)}
+function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';cnAuto='';document.getElementById('cname').value=cliName(i.phone);cnAuto=document.getElementById('cname').value;document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=stLabel(i.status);b.classList.add('active');updSmsB(i);renderStBox(k,i)}
 var reuseKey=null;
 function chkCard(v){
   document.getElementById('cInfo').innerText=detType(v);
@@ -19,27 +20,98 @@ function chkCard(v){
   if(!k){if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}
   var db=getDB(),r=db[k];
   var qb=document.getElementById('qaBox');
-  if(qb&&r&&r.status==='odebrane'&&ldKey!==k&&qb.getAttribute('data-blk')===k)return;   // ten sam panel już pokazany - nie przerysowuj (zgubiłby kliknięcie)
+  var blk=!!(r&&(r.status==='odebrane'||r.status==='anulowane'));
+  if(qb&&blk&&ldKey!==k&&qb.getAttribute('data-blk')===k)return;   // ten sam panel już pokazany - nie przerysowuj (zgubiłby kliknięcie)
   if(qb&&qb.getAttribute('data-blk')){qb.removeAttribute('data-blk');qb.className='qa-box';qb.style.display='none';qb.innerHTML=''}
-  if(r&&r.status==='odebrane'&&ldKey!==k){
+  if(blk&&ldKey!==k){
+    var can=r.status==='anulowane',ek=esc(k);
     if(ldKey!==null)rstFlds();
-    reuseKey=k;b.innerText='Odebrane';b.classList.remove('active');updSmsB(null);
-    document.getElementById('cInfo').innerText='⛔ Karta już wydana';
+    reuseKey=k;b.innerText=can?'Anulowane':'Odebrane';b.classList.remove('active');updSmsB(null);
+    document.getElementById('cInfo').innerText=can?'⛔ Karta anulowana':'⛔ Karta już wydana';
     qb.setAttribute('data-blk',k);qb.className='qa-box qa-block';qb.style.display='block';
-    qb.innerHTML='<div class="qa-t">⛔ Ta karta została już wydana klientowi'+(r.outAt?': <b>'+esc(fmtHM(r.outAt))+'</b>':'')+' ('+esc('przyjęto '+ensYr(r.dateIn)+(r.timeIn?', '+r.timeIn:''))+(cliName(r.phone)?', '+esc(cliName(r.phone)):'')+(r.desc?', '+esc(r.desc):'')+').<br>Nie można założyć na niej nowego zlecenia.</div><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkShow(this.dataset.k)">📄 Pokaż zlecenie</button><button type="button" class="qa-btn" data-k="'+esc(k)+'" onclick="blkReopen(this.dataset.k)">↩️ Otwórz ponownie</button><button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
+    var who=(cliName(r.phone)?', '+esc(cliName(r.phone)):'')+(r.desc?', '+esc(r.desc):'');
+    qb.innerHTML=(can
+      ?'<div class="qa-t">⛔ Ta karta została ANULOWANA'+(r.extra&&r.extra.cancelAt?' <b>'+esc(fmtHM(r.extra.cancelAt))+'</b>':'')+who+'.<br>Wyrzuć ją i nie używaj. Nie można założyć na niej nowego zlecenia.</div>'
+      :'<div class="qa-t">⛔ Ta karta została już wydana klientowi'+(r.outAt?': <b>'+esc(fmtHM(r.outAt))+'</b>':'')+' ('+esc('przyjęto '+ensYr(r.dateIn)+(r.timeIn?', '+r.timeIn:''))+who+').<br>Nie można założyć na niej nowego zlecenia.</div>')+
+      '<button type="button" class="qa-btn" data-k="'+ek+'" onclick="blkShow(this.dataset.k)">📄 Pokaż zlecenie</button>'+
+      (can?'<button type="button" class="qa-btn" data-k="'+ek+'" onclick="blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>':'<button type="button" class="qa-btn" data-k="'+ek+'" onclick="blkReopen(this.dataset.k)">🔁 Poprawka (otwórz ponownie)</button>')+
+      '<button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
     return}
   if(r)loadRec(k,r);
   else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
 }
 function blkShow(k){var r=getDB()[k];if(r)loadRec(k,r)}
-function blkReopen(k){askYN('Otworzyć to zlecenie ponownie?\n(status wróci na „Przyjęte”)',function(){setStatus(k,'przyjeto');var r=getDB()[k];if(r)loadRec(k,r)})}
+// ---- poprawka po wydaniu: stare zlecenie zostaje zamrożone w historii, na tym samym numerze karty powstaje nowe ----
+var fixKey=null;
+function blkReopen(k){
+  var r=getDB()[k];if(!r||r.status!=='odebrane')return;
+  fixKey=k;document.getElementById('fixNr').innerText=(r.cardNo&&r.cardNo!=='Brak nr')?r.cardNo:'';
+  document.getElementById('fixWhat').value='';document.getElementById('fixAdd').value='';
+  document.getElementById('fixMod').style.display='flex';
+}
+function closeFix(){document.getElementById('fixMod').style.display='none';fixKey=null}
+function fixGo(){
+  var k=fixKey,db=getDB(),old=db[k];if(!old||old.status!=='odebrane'){closeFix();return}
+  var what=document.getElementById('fixWhat').value.trim().replace(/\s+/g,' '),add=numVal(document.getElementById('fixAdd').value);
+  if(!what){alert('Wpisz, co poprawiamy (np. „nogawki za krótkie”).');return}
+  closeFix();
+  var arch=k+'~'+(old.outAt||old.updatedAt||Date.now());while(db[arch])arch+='x';
+  var frozen=cloneRec(old),now=Date.now(),n=((old.extra&&old.extra.fix)||0)+1;
+  var nrec={cardNo:old.cardNo,phone:old.phone,dateIn:fmtPL(new Date()),dateOut:'',price:add>0?String(add):'',deposit:'',desc:old.desc||'',svc:old.svc||'',
+    notes:'🔁 Poprawka: '+what+(old.notes?' · '+old.notes:''),status:'przyjeto',smsInfo:'📵 Bez SMS',smsInSent:false,smsOutSent:false,smsInAt:0,smsOutAt:0,readyAt:0,
+    timeIn:nowHM(),outAt:0,payOut:'',extra:{fix:n,fixWhat:what,fixFromIn:ensYr(old.dateIn),fixFromOut:old.outAt||0},updatedAt:now};
+  db[arch]=frozen;db[k]=nrec;saveDB(db);
+  qChg('upsert',{item:Object.assign({},frozen,{key:arch}),base:0});
+  qChg('upsert',{item:Object.assign({},nrec,{key:k}),base:old.updatedAt||0});
+  if(typeof clrForm==='function'&&ldKey&&ldKey!==k)clrForm();
+  swTab('form');loadRec(k,nrec);updCnt();refUrg();rndAll();
+  toast('Otwarto poprawkę nr '+n+' — zlecenie '+(old.cardNo||''),function(){
+    var d=getDB();delete d[arch];d[k]=Object.assign(cloneRec(old),{updatedAt:Date.now()});saveDB(d);
+    qChg('delete',{key:arch});qChg('upsert',{item:Object.assign({},d[k],{key:k}),base:nrec.updatedAt});
+    updCnt();refUrg();rndAll();if(ldKey===k)clrForm();
+  },12000);
+}
+function roundsOf(k){
+  var b=String(k).split('~')[0],db=getDB(),l=[];
+  Object.keys(db).forEach(function(x){if(x.split('~')[0]===b)l.push(Object.assign({},db[x],{key:x}))});
+  l.sort(function(a,c){var pa=a.key.indexOf('~')>-1?0:1,pc=c.key.indexOf('~')>-1?0:1;if(pa!==pc)return pa-pc;return(a.outAt||a.updatedAt||0)-(c.outAt||c.updatedAt||0)});
+  return l;
+}
+// ---- anulowanie zlecenia (klient zabiera rzecz bez usługi); numer karty zostaje „spalony” ----
+function cancelOrd(k){
+  var i=getDB()[k];if(!i)return;
+  var nr=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
+  if(i.status==='odebrane'){alert('To zlecenie zostało już wydane klientowi, więc nie da się go anulować.\nJeśli klient przyniósł rzecz do poprawki, użyj „Poprawka (otwórz ponownie)”.');return}
+  if(i.status==='anulowane'){alert('To zlecenie jest już anulowane.');return}
+  var dep=numVal(i.deposit);
+  if(dep>0)uiShow('Anulować zlecenie'+nr+'?\nKlient zabiera rzecz bez wykonania usługi.\n\nCo z zadatkiem '+dep+' zł?',[{label:'Wróć',cls:'ui-no'},{label:'Zadatek zwrócony klientowi',cls:'ui-yes',fn:function(){cancelDo(k,false)}},{label:'Zadatek zostaje u mnie',cls:'ui-yes',fn:function(){cancelDo(k,true)}}]);
+  else askYN('Anulować zlecenie'+nr+'?\nKlient zabiera rzecz bez wykonania usługi.\nNumer karty zostaje „spalony” — nie da się go użyć drugi raz.',function(){cancelDo(k,false)},'Tak, anuluj');
+}
+function cancelDo(k,keep){
+  var i0=getDB()[k];if(!i0)return;
+  var old=mutRec(k,function(r){r.status='anulowane';r.extra=Object.assign({},r.extra||{},{cancelAt:Date.now(),cancelKeep:!!keep})});
+  updCnt();refUrg();rndAll();if(ldKey===k)clrForm();
+  toast('Zlecenie '+(i0.cardNo||'')+' anulowane',function(){
+    mutRec(k,function(r){r.status=old.status;r.extra=old.extra||{}});updCnt();refUrg();rndAll();
+  },12000);
+  if(i0.phone)askYN('Zlecenie anulowane.\n\nWysłać klientowi SMS o anulowaniu?',function(){cancSms(k)},'Wyślij SMS');
+}
+function blkUncancel(k){
+  askYN('Cofnąć anulowanie? Zlecenie wróci jako „Przyjęte”.',function(){
+    mutRec(k,function(r){r.status='przyjeto';var e=Object.assign({},r.extra||{});delete e.cancelAt;delete e.cancelKeep;r.extra=e});
+    updCnt();refUrg();rndAll();var r=getDB()[k];if(r)loadRec(k,r);
+  },'Tak, cofnij');
+}
+function sendKindSms(k,kind){var i=getDB()[k];if(!i||!i.phone){alert('Brak telefonu klienta.');return}smsAsk(k,kind);window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms(kind,i))}
+function pickSms(k){sendKindSms(k,'pick')}
+function cancSms(k){sendKindSms(k,'canc')}
 function procOrd(act,force){
   stpScan();
   var cn=document.getElementById('cardNo').value.trim(),ph=document.getElementById('phone').value.trim().replace(/\s+/g,''),di=ensYr(document.getElementById('dateIn').value.trim()),doU=ensYr(document.getElementById('dateOut').value.trim()),pr=document.getElementById('price').value.trim(),dp=document.getElementById('deposit').value.trim(),ds=document.getElementById('desc').value.trim(),nt=document.getElementById('notes').value.trim(),sv=selSvc.join(', '),cnm=document.getElementById('cname').value.trim();
   if(!ph&&!cn){alert('Wpisz nr karty lub telefon!');return}
   if((act==='sms_in'||act==='sms_out')&&!ph){alert('Wpisz telefon klienta!');return}
   var db=getDB(),k=(ldKey||cn||(ph+'-'+Date.now())).toLowerCase(),pv=db[k]||{},arch=null;
-  if(!ldKey&&pv.status==='odebrane'){alert('Ta karta została już wydana klientowi.\nNie można założyć na niej nowego zlecenia.\nUżyj „Pokaż zlecenie” albo „Otwórz ponownie”.');return}
+  if(!ldKey&&(pv.status==='odebrane'||pv.status==='anulowane')){alert(pv.status==='anulowane'?'Ta karta została anulowana.\nWyrzuć ją i nie używaj.':'Ta karta została już wydana klientowi.\nNie można założyć na niej nowego zlecenia.\nUżyj „Pokaż zlecenie” albo „Poprawka”.');return}
   var base=pv.updatedAt||0,undoSnap=pv.cardNo||pv.phone?JSON.parse(JSON.stringify(pv)):null;
   // ta sama karta użyta ponownie po odebraniu: stare zlecenie zostaje w historii
   if(!ldKey&&pv.status==='odebrane'){arch=k+'~'+(pv.updatedAt||Date.now());db[arch]=pv;pv={}}
@@ -51,14 +123,14 @@ function procOrd(act,force){
     askYN('Wysłać klientowi SMS, że zlecenie'+(cn?' '+cn:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){procOrd(act,true)},'Wyślij SMS');return}
   var isNew=!pv.cardNo&&!pv.phone,upd=!!(act==='sms_in'&&(pv.smsInSent||pv.smsInfo==='✉️ SMS Przyjęto'));
   var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=pv.smsInfo||'📵 Bez SMS';
-  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:Boolean(pv.smsInSent),smsOutSent:Boolean(pv.smsOutSent),smsInAt:pv.smsInAt||0,smsOutAt:pv.smsOutAt||0,readyAt:nst==='gotowe'?((pv.status==='gotowe'&&pv.readyAt)||Date.now()):0,timeIn:pv.timeIn||((pv.cardNo||pv.phone)?'':nowHM()),outAt:pv.outAt||0,payOut:pv.payOut||'',updatedAt:Date.now()};
+  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:Boolean(pv.smsInSent),smsOutSent:Boolean(pv.smsOutSent),smsInAt:pv.smsInAt||0,smsOutAt:pv.smsOutAt||0,readyAt:nst==='gotowe'?((pv.status==='gotowe'&&pv.readyAt)||Date.now()):0,timeIn:pv.timeIn||((pv.cardNo||pv.phone)?'':nowHM()),outAt:pv.outAt||0,payOut:pv.payOut||'',extra:pv.extra||{},updatedAt:Date.now()};
   var archOld=arch?db[arch]:null;
   db[k]=rec;saveDB(db);
   if(rec.phone&&cnm)saveClientName(rec.phone,cnm);
   if(arch)qChg('upsert',{item:Object.assign({},archOld,{key:arch}),base:0});
   qChg('upsert',{item:Object.assign({},rec,{key:k}),base:arch?(archOld.updatedAt||0):base});
   if(isNew)useCat(ds,selSvc.slice());
-  loadRec(k,rec);updCnt();refUrg();
+  loadRec(k,rec);updCnt();refUrg();if(typeof focusCard==='function')focusCard(true);
   if(act==='no_sms'){toastSaved(k,undoSnap,arch);return}
   smsAsk(k,act==='sms_in'?'in':'out');
   window.location.href='sms:'+ph+'?body='+encodeURIComponent(buildSms(act==='sms_in'?'in':'out',rec,upd));
@@ -67,7 +139,7 @@ function setFlt(f){curFlt=f;['fAll','fUrg','fAct','fRdy','fPck','fNos'].forEach(
 function rndList(){
   var ro=false;
   var its=Object.entries(getDB()).map(function(e){return Object.assign({},e[1],{key:e[0]})}).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});
-  var flt=its.filter(function(i){if(curFlt==='all'&&i.status==='odebrane')return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane')return false;if(curFlt==='nosms'&&(i.status==='odebrane'||!i.phone||i.smsInSent||i.smsOutSent))return false;return true});
+  var flt=its.filter(function(i){if(curFlt==='all'&&(i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;if(curFlt==='nosms'&&(i.status==='odebrane'||i.status==='anulowane'||!i.phone||i.smsInSent||i.smsOutSent))return false;return true});
   var c=document.getElementById('oListC');
   if(!flt.length){c.innerHTML='<div style="text-align:center;color:#64748b;padding:24px">Brak zleceń.</div>';return}
   c.innerHTML=flt.map(cardHtml).join('');
@@ -75,13 +147,14 @@ function rndList(){
 // jedna karta zlecenia (lista i wyszukiwarka)
 function cardHtml(i){
   var ro=false;
-    var rdy=i.status==='gotowe',pck=i.status==='odebrane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
-    var st=pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
+    var rdy=i.status==='gotowe',pck=i.status==='odebrane',can=i.status==='anulowane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
+    var st=can?'❌ ANULOWANE':pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
     if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
-    var cc=pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
+    var cc=can?'canceled':pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
     var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
     var payHtml='';
-    if(i.price){
+    if(can){if(numVal(i.deposit)>0)payHtml='<div class="oc-pay"><span>Zadatek: <b>'+numVal(i.deposit)+' zł</b></span><span class="oc-due zero">'+(i.extra&&i.extra.cancelKeep?'zostaje u mnie':'zwrócony')+'</span></div>'}
+    else if(i.price){
       var left=d>0?('Cena: <b>'+p+' zł</b> • Zadatek: <b>'+d+' zł</b>'):('Cena: <b>'+p+' zł</b>');if(pck&&numVal(i.payOut)>0)left+=' • Dopłata: <b>'+numVal(i.payOut)+' zł</b>';
       var right=(due===0||pck)?'<span class="oc-due zero">OPŁACONE</span>':'<span class="oc-due">Do '+(d>0?'dopłaty':'zapłaty')+': '+due+' zł</span>';
       payHtml='<div class="oc-pay"><span>'+left+'</span>'+right+'</div>';
@@ -89,13 +162,13 @@ function cardHtml(i){
     var k=esc(i.key);
     var act=ro?'':'<div class="oc-a">'+
       (i.phone?'<a href="tel:'+esc(i.phone)+'" data-k="'+k+'" onclick="mkCall(this.dataset.k)" class="oc-b oc-call">📞</a>':'')+
-      (!pck&&i.phone?'<button class="oc-b oc-ready" data-k="'+k+'" onclick="qRdy(this.dataset.k)">✅ SMS</button>':'')+
-      (!rdy&&!pck&&!i.phone?'<button class="oc-b oc-rdy0" data-k="'+k+'" onclick="mkRdy0(this.dataset.k)">✅ Gotowe</button>':'')+
+      (!pck&&!can&&i.phone?'<button class="oc-b oc-ready" data-k="'+k+'" onclick="qRdy(this.dataset.k)">✅ SMS</button>':'')+
+      (!rdy&&!pck&&!can&&!i.phone?'<button class="oc-b oc-rdy0" data-k="'+k+'" onclick="mkRdy0(this.dataset.k)">✅ Gotowe</button>':'')+
       (rdy?'<button class="oc-b oc-pick" data-k="'+k+'" onclick="mkPck(this.dataset.k)">🤝 Odebrane</button>':'')+
       '<button class="oc-b oc-edit" data-k="'+k+'" onclick="edOrd(this.dataset.k)">✏️</button>'+
-      '<button class="oc-b oc-del" data-k="'+k+'" onclick="delOrd(this.dataset.k)">🗑️</button></div>';
+      ((pck||can)?'':'<button class="oc-b oc-del" data-k="'+k+'" onclick="cancelOrd(this.dataset.k)">🚫</button>')+'</div>';
     return'<div class="o-card '+cc+'">'+'<div class="oc-body" data-k="'+k+'" onclick="openDet(this.dataset.k)">'+
-      '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
+      '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+(i.extra&&i.extra.fix?' <small class="fix-tag">🔁 Poprawka '+i.extra.fix+'</small>':'')+(String(i.key).indexOf('~')>-1?' <small class="fix-tag old">📁 wcześniejsza runda</small>':'')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
       (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
       '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+esc(i.phone):'')+'</span></div>'+
       (i.svc?'<div class="oc-svc">🧵 '+esc(i.svc)+'</div>':'')+
@@ -113,14 +186,15 @@ function edOrd(k){var i=getDB()[k];if(!i)return;loadRec(k,i);swTab('form')}
 function delOrd(k){askYN('Zlecenie trafi do kosza (na 30 dni) i będzie można je przywrócić. Usunąć?',function(){delNow(k,true)},'Usuń')}
 function delNow(k,withUndo){var db=getDB(),snap=db[k];if(!snap)return;delete db[k];saveDB(db);qChg('delete',{key:k});if(ldKey===k)clrForm();updCnt();refUrg();rndAll();if(withUndo)toast('Zlecenie '+(snap.cardNo||'')+' usunięte',function(){undoDel(k,snap)})}
 function undoDel(k,snap){var db=getDB();snap=JSON.parse(JSON.stringify(snap));snap.updatedAt=Date.now();db[k]=snap;saveDB(db);qChg('restore',{key:k,updatedAt:snap.updatedAt});updCnt();refUrg();rndAll()}
-function clrForm(){stpScan();document.getElementById('cardNo').value='';rstFlds();document.getElementById('cInfo').innerText='Zeskanuj QR lub wpisz numer karty';document.getElementById('sBadge').innerText='Nowa karta';document.getElementById('sBadge').classList.remove('active');if(window.history.replaceState)window.history.replaceState({},'',window.location.pathname)}
+function clrForm(){stpScan();document.getElementById('cardNo').value='';rstFlds();document.getElementById('cInfo').innerText='Zeskanuj QR lub wpisz numer karty';document.getElementById('sBadge').innerText='Nowa karta';document.getElementById('sBadge').classList.remove('active');if(window.history.replaceState)window.history.replaceState({},'',window.location.pathname);if(typeof focusCard==='function')focusCard(false)}
 
 // ---- potwierdzenie wysłania SMS (aplikacja nie wie, czy wiadomość faktycznie poszła) ----
 function smsAsk(k,kind){try{localStorage.setItem('pracownia_sms_pending',JSON.stringify({k:k,kind:kind,t:Date.now()}))}catch(e){}}
 function smsDone(k,kind){
   mutRec(k,function(r){
     if(kind==='in'){r.smsInSent=true;r.smsInAt=Date.now();if(!r.smsOutSent)r.smsInfo='✉️ SMS Przyjęto'}
-    else{r.smsOutSent=true;r.smsOutAt=Date.now();r.smsInfo='✉️ SMS Gotowe'}
+    else if(kind==='out'){r.smsOutSent=true;r.smsOutAt=Date.now();r.smsInfo='✉️ SMS Gotowe'}
+    else{r.extra=Object.assign({},r.extra||{});if(kind==='pick')r.extra.smsPickAt=Date.now();else r.extra.smsCancAt=Date.now()}
   });
   updCnt();refUrg();rndAll();if(ldKey===k)refreshStatusUI(k);
 }
@@ -132,7 +206,7 @@ function smsPendingCheck(){
   if(Date.now()-s.t>43200000)return;
   var i=getDB()[s.k];if(!i)return;
   var nm=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
-  askYN('Czy SMS „'+(s.kind==='in'?'przyjęto':'gotowe')+'” do klienta (zlecenie'+nm+') został wysłany?\n\nTak = oznaczę jako wysłany.\nNie = zlecenie zostaje bez SMS (zobaczysz je w filtrze „Bez SMS”).',function(){smsDone(s.k,s.kind)},'Tak, wysłany');
+  askYN('Czy SMS „'+(s.kind==='in'?'przyjęto':s.kind==='out'?'gotowe':s.kind==='pick'?'potwierdzenie odbioru':'anulowanie')+'” do klienta (zlecenie'+nm+') został wysłany?\n\nTak = oznaczę jako wysłany.\n'+(s.kind==='in'||s.kind==='out'?'Nie = zlecenie zostaje bez SMS (zobaczysz je w filtrze „Bez SMS”).':'Nie = nic nie zapisuję.'),function(){smsDone(s.k,s.kind)},'Tak, wysłany');
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(smsPendingCheck,500)});
 window.addEventListener('focus',function(){setTimeout(smsPendingCheck,500)});
@@ -146,26 +220,52 @@ function detT(label,ts,fallback){return'<div class="det-ev'+(ts||fallback?'':' o
 function openDet(k){
   var i=getDB()[k];if(!i)return;
   var m=document.getElementById('detMod');if(!m)return;
-  var nm=cliName(i.phone),p=numVal(i.price),d=numVal(i.deposit),po=numVal(i.payOut),out=i.status==='odebrane',due=calcDue(i.price,i.deposit);
-  var stl=out?'🤝 ODEBRANE':i.status==='gotowe'?'✅ GOTOWE':'📥 PRZYJĘTE',ek=esc(k);
-  var h='<div class="det-h"><div><div class="det-n">'+esc((i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'Brak numeru')+'</div>'+(nm?'<div class="det-nm">👤 '+esc(nm)+'</div>':'')+(i.phone?'<div class="det-ph">📞 '+esc(i.phone)+'</div>':'')+'</div><span class="det-st '+(out?'picked':i.status==='gotowe'?'ready':'new')+'">'+stl+'</span></div>';
+  var nm=cliName(i.phone),p=numVal(i.price),d=numVal(i.deposit),po=numVal(i.payOut),out=i.status==='odebrane',can=i.status==='anulowane',due=calcDue(i.price,i.deposit),x=i.extra||{},arch=String(k).indexOf('~')>-1;
+  var stl=can?'❌ ANULOWANE':out?'🤝 ODEBRANE':i.status==='gotowe'?'✅ GOTOWE':'📥 PRZYJĘTE',ek=esc(k);
+  var h='<div class="det-h"><div><div class="det-n">'+esc((i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'Brak numeru')+(x.fix?' <small class="fix-tag">🔁 Poprawka '+x.fix+'</small>':'')+'</div>'+(nm?'<div class="det-nm">👤 '+esc(nm)+'</div>':'')+(i.phone?'<div class="det-ph">📞 '+esc(i.phone)+'</div>':'')+'</div><span class="det-st '+(can?'canceled':out?'picked':i.status==='gotowe'?'ready':'new')+'">'+stl+'</span></div>';
+  if(arch)h+='<div class="det-sec det-note"><div class="det-v">📁 To zamknięta, wcześniejsza runda tego zlecenia (nie zmienia się).</div></div>';
+  if(x.fix)h+='<div class="det-sec det-fix"><div class="det-l">🔁 Poprawka '+x.fix+' — co poprawiamy</div><div class="det-v">'+esc(x.fixWhat||'—')+'</div><div class="det-l" style="margin-top:4px">dotyczy zlecenia z '+esc(x.fixFromIn||'—')+'</div></div>';
   h+='<div class="det-sec"><div class="det-l">Rzecz</div><div class="det-v">'+esc(i.desc||'—')+'</div></div>';
   if(i.notes)h+='<div class="det-sec det-note"><div class="det-l">📝 Opis rzeczy (tylko dla mnie)</div><div class="det-v">'+esc(i.notes)+'</div></div>';
   h+='<div class="det-sec det-svc"><div class="det-l">Usługi — co ma być zrobione</div><div class="det-v">'+(i.svc?esc(i.svc):'—')+'</div></div>';
-  if(p>0){
+  if(can){
+    if(d>0)h+='<div class="det-sec"><div class="det-l">Rozliczenie</div><div class="pay-br"><div><span>Zadatek</span><b>'+d+' zł</b></div><div><span>Co z zadatkiem</span><b>'+(x.cancelKeep?'zostaje u mnie':'zwrócony klientowi')+'</b></div></div></div>';
+  }else if(p>0){
     h+='<div class="det-sec"><div class="det-l">Rozliczenie</div><div class="pay-br"><div><span>Cena całkowita</span><b>'+p+' zł</b></div>'+(d>0?'<div><span>Zadatek</span><b>'+d+' zł</b></div>':'')+(out&&po>0?'<div><span>Dopłata przy odbiorze</span><b>'+po+' zł</b></div>':'')+(out||due===0?'<div><span>Status</span><b style="color:#15803d">✓ Opłacone</b></div>':'<div><span>Do '+(d>0?'dopłaty':'zapłaty')+'</span><b style="color:#b45309">'+due+' zł</b></div>')+'</div></div>';
   }
   h+='<div class="det-sec"><div class="det-l">Historia zlecenia</div>';
+  var rd=roundsOf(k);
+  if(rd.length>1){
+    var tot=0,parts=[];
+    rd.forEach(function(o,n){
+      var nx=rd[n+1],pr=(o.status==='anulowane')?0:numVal(o.price);if(pr>0){tot+=pr;parts.push(pr)}
+      h+='<div class="det-rd'+(o.key===k?' cur':'')+'"><b>Runda '+(n+1)+(o.key===k?' (to zlecenie)':'')+'</b>'+(n>0&&o.extra&&o.extra.fixWhat?' — poprawka: '+esc(o.extra.fixWhat):'')+'<br><small>'+inOutLine(o)+(pr>0?' · '+pr+' zł':'')+'</small></div>';
+    });
+    h+='<div class="det-ev"><span>Razem za to zlecenie</span><b>'+tot+' zł'+(parts.length>1?' ('+parts.join(' + ')+')':'')+'</b></div><div style="height:6px"></div>';
+  }
   var inAt=ensYr(i.dateIn)+(i.timeIn?', '+i.timeIn:'');
   h+='<div class="det-ev"><span>🕐 Przyjęto</span><b>'+esc(inAt||'—')+'</b></div>';
   h+=detT('✉️ SMS „przyjęto”',i.smsInAt,i.smsInSent?'wysłano':'📵 nie wysłano');
-  if(i.status==='gotowe'||out||i.readyAt)h+=detT('✅ Gotowe',i.readyAt,'—');
-  if(i.status==='gotowe'||out||i.smsOutSent)h+=detT('✉️ SMS „gotowe”',i.smsOutAt,i.smsOutSent?'wysłano':'📵 nie wysłano');
-  if(out)h+=detT('🤝 Odebrano',i.outAt,'—');
-  if(i.dateOut)h+='<div class="det-ev"><span>📅 Umówiony odbiór</span><b>'+esc(ensYr(i.dateOut))+'</b></div>';
+  if(!can){
+    if(i.status==='gotowe'||out||i.readyAt)h+=detT('✅ Gotowe',i.readyAt,'—');
+    if(i.status==='gotowe'||out||i.smsOutSent)h+=detT('✉️ SMS „gotowe”',i.smsOutAt,i.smsOutSent?'wysłano':'📵 nie wysłano');
+    if(out)h+=detT('🤝 Odebrano',i.outAt,'—');
+    if(out&&x.smsPickAt)h+=detT('✉️ SMS „odbiór”',x.smsPickAt);
+  }else{
+    h+=detT('❌ Anulowano',x.cancelAt,'—');
+    if(x.smsCancAt)h+=detT('✉️ SMS „anulowanie”',x.smsCancAt);
+  }
+  if(i.dateOut&&!can)h+='<div class="det-ev"><span>📅 Umówiony odbiór</span><b>'+esc(ensYr(i.dateOut))+'</b></div>';
   h+='</div>';
   h+='<div class="m-btns det-btns"><button class="act blue" data-k="'+ek+'" onclick="closeDet();edOrd(this.dataset.k)">✏️ Edytuj</button>'+(i.phone?'<a class="act call" style="text-align:center;text-decoration:none;padding-top:14px" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'">📞 Zadzwoń</a>':'')+'</div>';
-  h+='<div class="m-btns">'+(out?'<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkReopen(this.dataset.k)">↩️ Otwórz ponownie</button>':'')+'<button class="act" style="background:#b91c1c" data-k="'+ek+'" onclick="closeDet();delOrd(this.dataset.k)">🗑️ Usuń</button><button class="act" style="background:#64748b" onclick="closeDet()">Zamknij</button></div>';
+  var b2='';
+  if(out&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();pickSms(this.dataset.k)">✉️ '+(x.smsPickAt?'Wyślij potwierdzenie odbioru ponownie':'Wyślij potwierdzenie odbioru')+'</button>';
+  if(can&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();cancSms(this.dataset.k)">✉️ '+(x.smsCancAt?'Wyślij info o anulowaniu ponownie':'Wyślij informację o anulowaniu')+'</button>';
+  if(out&&!arch)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkReopen(this.dataset.k)">🔁 Poprawka (otwórz ponownie)</button>';
+  if(can)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';
+  if(!out&&!can)b2+='<button class="act" style="background:#b45309" data-k="'+ek+'" onclick="closeDet();cancelOrd(this.dataset.k)">🚫 Anuluj zlecenie</button>';
+  if(b2)h+='<div class="m-btns det-col">'+b2+'</div>';
+  h+='<div class="m-btns"><button class="act" style="background:#b91c1c;flex:.6" data-k="'+ek+'" onclick="closeDet();delOrd(this.dataset.k)">🗑️ Usuń (pomyłka)</button><button class="act" style="background:#64748b" onclick="closeDet()">Zamknij</button></div>';
   document.getElementById('detBody').innerHTML=h;m.style.display='flex';
 }
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}

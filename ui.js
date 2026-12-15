@@ -1,3 +1,4 @@
+(window.__v=window.__v||{})['ui.js']=27;
 // Własne, duże okna (zamiast małych okienek przeglądarki), pasek „Cofnij” i rozmiar tekstu
 function uiBox(){
   var b=document.getElementById('uiDlg');
@@ -10,7 +11,7 @@ function uiBox(){
 }
 function uiShow(txt,buttons){
   var b=uiBox();document.getElementById('uiTxt').innerText=txt;
-  var h=document.getElementById('uiBtns');h.innerHTML='';
+  var h=document.getElementById('uiBtns');h.innerHTML='';h.className='ui-btns'+(buttons.length>2?' col':'');
   buttons.forEach(function(x){
     var e=document.createElement('button');e.type='button';e.className='ui-b '+(x.cls||'');e.innerText=x.label;
     e.onclick=function(){b.style.display='none';if(x.fn)x.fn()};h.appendChild(e);
@@ -24,7 +25,7 @@ function askYN(txt,yesFn,yesLabel){
 window.alert=function(m){uiMsg(m)};
 
 var toastTmr=null;
-function toast(txt,undoFn,ms){
+function toast(txt,undoFn,ms,xLabel,xFn){
   var t=document.getElementById('uiToast');
   if(!t){t=document.createElement('div');t.id='uiToast';t.className='ui-toast';document.body.appendChild(t)}
   t.innerHTML='';
@@ -33,16 +34,33 @@ function toast(txt,undoFn,ms){
     var u=document.createElement('button');u.type='button';u.innerText='↩ Cofnij';
     u.onclick=function(){t.style.display='none';clearTimeout(toastTmr);undoFn()};t.appendChild(u);
   }
+  if(xLabel&&xFn){
+    var x=document.createElement('button');x.type='button';x.innerText=xLabel;
+    x.onclick=function(){t.style.display='none';clearTimeout(toastTmr);xFn()};t.appendChild(x);
+  }
   t.style.display='flex';clearTimeout(toastTmr);
   toastTmr=setTimeout(function(){t.style.display='none'},ms||9000);
 }
 
-// rozmiar tekstu: normalny / duży / bardzo duży (osobno dla każdego telefonu)
-var ZOOMS=[{z:1,n:'Normalny'},{z:1.15,n:'Duży'},{z:1.3,n:'Bardzo duży'}];
-function zoomIdx(){var v=parseInt(localStorage.getItem('pracownia_zoom')||'0',10);return(v>=0&&v<ZOOMS.length)?v:0}
+// rozmiar liter: suwak 90%–130% (osobno dla każdego telefonu)
+function zoomPct(){var v=parseInt(localStorage.getItem('pracownia_zoom2')||'100',10);return(v>=80&&v<=140)?v:100}
 function applyZoom(){
-  var i=zoomIdx();document.body.style.zoom=ZOOMS[i].z===1?'':ZOOMS[i].z;
-  var l=document.getElementById('zoomLnk');if(l)l.innerText='🔠 Rozmiar liter: '+ZOOMS[i].n;
+  var v=zoomPct();document.body.style.zoom=v===100?'':(v/100);
+  var l=document.getElementById('zoomVal');if(l)l.innerText=v+'%';
+  var r=document.getElementById('zoomRng');if(r&&String(r.value)!==String(v))r.value=v;
 }
-function cycleZoom(){localStorage.setItem('pracownia_zoom',String((zoomIdx()+1)%ZOOMS.length));applyZoom()}
+function setZoom(v){localStorage.setItem('pracownia_zoom2',String(parseInt(v,10)||100));applyZoom()}
 applyZoom();
+
+// okno „Ustawienia”
+function openSet(){applyZoom();updSmsPlT();var m=document.getElementById('setMod');if(m)m.style.display='flex'}
+function closeSet(){var m=document.getElementById('setMod');if(m)m.style.display='none'}
+// „Napraw aplikację”: czyści pamięć podręczną programu (zlecenia i ustawienia zostają)
+function repairApp(){
+  askYN('Wyczyścić pamięć podręczną programu i wczytać go na nowo?\n\nZlecenia, klienci i ustawienia zostaną nietknięte.',function(){
+    var jobs=[];
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+    try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+    Promise.all(jobs).catch(function(){}).then(function(){window.location.href=window.location.pathname+'?naprawa='+Date.now()});
+  },'Tak, napraw');
+}
