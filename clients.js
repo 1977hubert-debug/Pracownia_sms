@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['clients.js']='1215-B';
+(window.__v=window.__v||{})['clients.js']='1215-C';
 var cliMore=false;
 // znacznik zamknięcia zlecenia (odebrane = godzina wydania, anulowane = godzina anulowania; starsze bez daty: ostatnia zmiana)
 function cliTs(o){return o.status==='anulowane'?((o.extra&&o.extra.cancelAt)||o.updatedAt||0):(o.outAt||o.updatedAt||0)}
@@ -33,7 +33,7 @@ function cliListRender(){
   var others=Object.entries(getDB()).filter(function(e){return e[0]!==ldKey&&nums.indexOf(ph9(e[1].phone))>-1}).map(function(e){return Object.assign({},e[1],{key:e[0]})});
   if(!others.length){el.style.display='none';return}
   var real=others.filter(function(o){return o.status!=='anulowane'&&String(o.key).indexOf('~')<0}).length;
-  var g=cliSort(others),h='<div class="cl-h"><span>🙂 <b>Klient wraca</b> — to jego '+(real+1)+'. zlecenie'+(nums.length>1?'<br><small>📞 jego numery: '+nums.map(cliFmt).join(', ')+'</small>':'')+'</span><button type="button" class="k-btn" onclick="openClient()">Kartoteka</button></div>';
+  var g=cliSort(others),h='<div class="cl-h"><span>🙂 <b>Klient wraca</b> — to jego '+(real+1)+'. zlecenie'+(nums.length>1?'<br><small>'+ico('phone','s')+' jego numery: '+nums.map(cliFmt).join(', ')+'</small>':'')+'</span><button type="button" class="k-btn" onclick="openClient()">Kartoteka</button></div>';
   h+=g.act.length?'<div class="cl-t">W toku ('+g.act.length+')</div>'+g.act.map(cliRowHtml).join(''):'<div class="cl-t">Nic nie jest teraz w toku</div>';
   if(g.cl.length)h+='<div class="cl-more" onclick="cliToggle()">Wcześniejsze ('+g.cl.length+') '+(cliMore?'▴':'▾')+'</div>'+(cliMore?g.cl.map(cliRowHtml).join(''):'');
   el.innerHTML=h;el.style.display='block';
@@ -121,7 +121,7 @@ function cnInput(){
   var l=cliFind(v,false).slice(0,6);
   // dokładnie ta sama osoba już wybrana — nie pokazuj podpowiedzi
   if(!l.length||(l.length===1&&l[0].name.toLowerCase()===v.trim().toLowerCase()&&ph9(document.getElementById('phone').value)===l[0].phone)){box.style.display='none';box.innerHTML='';return}
-  box.innerHTML=l.map(function(c){return'<div class="cn-it" data-p="'+c.phone+'" onclick="cnPick(this.dataset.p)"><b>'+esc(c.name)+'</b><span>📞 '+cliFmt(c.phone)+'</span></div>'}).join('');
+  box.innerHTML=l.map(function(c){return'<div class="cn-it" data-p="'+c.phone+'" onclick="cnPick(this.dataset.p)"><b>'+esc(c.name)+'</b><span>'+ico('phone','s')+' '+cliFmt(c.phone)+'</span></div>'}).join('');
   box.style.display='block';
 }
 function cnPick(p){

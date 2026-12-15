@@ -33,15 +33,15 @@
     <div class="cn-w"><input type="text" id="cname" placeholder="np. Małgorzata Bożyk" autocomplete="off" oninput="cnInput()" onblur="cnHide()"><div class="cn-sug" id="cnSug" style="display:none"></div></div>
     <div class="sec sec-rz">
     <div class="row">
-      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')">✏️</span></label><input type="text" id="desc" list="aList" placeholder="rzecz…" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
-      <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"></div>
+      <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> zmień listę</span></label><input type="text" id="desc" list="aList" placeholder="rzecz…" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
+      <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"><div class="dt-cmp" id="dtCmp" style="display:none"><span id="dtCmpT"></span><button type="button" onclick="dtChg()">Zmień</button></div></div>
     </div>
     <div class="svc-chips" id="itemQuick" style="margin-top:4px"></div>
     </div>
     <div class="sec-note"><div class="nt-t">📝 Opis rzeczy <small>— tylko dla mnie, klient go nie dostaje</small></div>
     <input type="text" id="notes" placeholder="np. zielone, w kratę, skrócić o 3 cm"></div>
     <div class="sec sec-us">
-    <label>Usługi <span class="lnk" onclick="openCat('uslugi')">✏️</span></label>
+    <label>Usługi <span class="lnk" onclick="openCat('uslugi')"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> zmień listę</span></label>
     <div class="svc-box mic-w" id="svcBox"><div class="svc-chips" id="svcChips"></div></div>
     <div class="q-tags" id="svcQuick"></div>
     </div>
@@ -58,13 +58,14 @@
       <div class="col-h"><label>Cena całkowita (zł)</label><input type="number" id="price" placeholder="0" oninput="onPrice()"></div>
       <div class="col-h"><label>Zadatek (zł)</label><input type="number" id="deposit" placeholder="0" oninput="updDue()"></div>
     </div>
+    <div class="zad-chips"><span>Zadatek:</span><button type="button" onclick="zadSet(10)">10</button><button type="button" onclick="zadSet(20)">20</button><button type="button" onclick="zadSet(50)">50</button><button type="button" onclick="zadSet('half')">Połowa</button></div>
     <div class="money-box" id="dueP"><span id="dueTxt"></span><span id="dueVal" style="font-size:15px"></span></div>
     <div class="st-box" id="stBox" style="display:none"></div>
-    <div class="btns">
+    <div class="save-bar">
       <button class="act blue ib" id="bIn" onclick="procOrd('sms_in')"><i><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i>SMS przyjęto</button>
       <button class="act green ib" id="bOut" onclick="procOrd('sms_out')"><i><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i>SMS gotowe</button>
+      <button class="act slate ib" onclick="procOrd('no_sms')"><i><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></i>Zapisz bez SMS</button>
     </div>
-    <button class="act slate ib" onclick="procOrd('no_sms')"><i><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></i>Zapisz bez SMS</button>
     <div class="st-strip"><span id="offBar">⏳ Offline...</span><span id="cldSt">📱 Tylko ten telefon</span><button type="button" class="sync-m" id="syncBtn" style="display:none" onclick="syncCloud(true)">🔄 Odśwież</button></div>
     <div class="f-icons">
       <div onclick="openStats()"><svg class="ic ic-pln" viewBox="0 0 40 24"><rect x="1.5" y="3" width="37" height="18" rx="3"/><text x="20" y="16.3" font-size="10.5" text-anchor="middle">PLN</text></svg>Utarg</div>
@@ -92,9 +93,11 @@
   <div id="vSzuk" style="display:none">
     <input type="text" id="szIn" placeholder="🔍 Szukaj: nazwisko, telefon, nr karty, rzecz..." oninput="rndSzuk()">
     <div class="sec sec-dt">
-      <div class="dt-t">📅 Zakres dat przyjęcia</div>
+      <button type="button" class="dt-tg" onclick="szDtTog()"><svg class="ic ic-s" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Zakres dat przyjęcia <span id="szDtArr">▾</span></button>
+      <div id="szDtBody" style="display:none">
       <div class="dt-row"><div><div class="dt-l">OD</div><input type="date" id="szFrom" onchange="rndSzuk()"></div><div><div class="dt-l">DO</div><input type="date" id="szTo" onchange="rndSzuk()"></div></div>
       <div class="dt-chips"><button type="button" onclick="szRange('week')">Ten tydzień</button><button type="button" onclick="szRange('7')">Ostatnie 7 dni</button><button type="button" onclick="szRange('month')">Ten miesiąc</button><button type="button" class="dt-x" onclick="szRange('clear')">✖ Wyczyść</button></div>
+      </div>
     </div>
     <div class="f-bar">
       <button class="f-pill active" id="szAll" onclick="szStatus('all')">Wszystkie</button>
@@ -148,7 +151,7 @@
     <button type="button" class="set-b" onclick="closeSet();expCSV()">📥 Pobierz kopię wszystkich zleceń (Excel)</button>
     <button type="button" class="set-b" onclick="closeSet();repairApp()">🔧 Napraw aplikację<small>czyści pamięć podręczną; zleceń nie rusza</small></button>
     <div class="m-btns"><button class="act blue" onclick="closeSet()">Zamknij</button></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1215-B</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1215-C</div>
   </div>
 </div>
 <div class="m-bg" id="numMod">
@@ -198,7 +201,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1215-B</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1215-C</div>
 <script>
 // pasek błędów: pokazuje WSZYSTKIE błędy ze startu (także plik, który się nie wczytał albo ma błąd składni)
 window.__errs=[];

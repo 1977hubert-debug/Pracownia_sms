@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['kosz.js']='1215-B';
+(window.__v=window.__v||{})['kosz.js']='1215-C';
 // Kosz: usunięte zlecenia leżą 30 dni w arkuszu i można je przywrócić
 function koszBox(){
   var b=document.getElementById('koszMod');
@@ -22,7 +22,7 @@ async function openKosz(){
     inf.innerText=window._kosz.length?'Dotknij „Przywróć”, żeby oddać zlecenie. Leżą tu '+(d.dni||30)+' dni.':'Kosz jest pusty.';
     l.innerHTML=window._kosz.map(function(i,n){
       var dt=new Date(i.deletedAt),ds=dt.toLocaleDateString('pl-PL')+' '+dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
-      return'<div class="k-row"><div><b>'+esc(i.cardNo||'Brak nr')+'</b> '+esc(i.desc||'')+'<br><small>'+(i.phone?'📞 '+esc(i.phone)+' · ':'')+'usunięto '+esc(ds)+'</small></div><button type="button" class="k-btn" data-n="'+n+'" onclick="restoreKosz(this.dataset.n)">↩ Przywróć</button></div>'}).join('');
+      return'<div class="k-row"><div><b>'+esc(i.cardNo||'Brak nr')+'</b> '+esc(i.desc||'')+'<br><small>'+(i.phone?''+ico('phone','s')+' '+esc(i.phone)+' · ':'')+'usunięto '+esc(ds)+'</small></div><button type="button" class="k-btn" data-n="'+n+'" onclick="restoreKosz(this.dataset.n)">↩ Przywróć</button></div>'}).join('');
   }catch(e){inf.innerText='Nie udało się wczytać kosza (brak internetu?).'}
 }
 async function restoreKosz(n){

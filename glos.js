@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']='1215-B';
+(window.__v=window.__v||{})['glos.js']='1215-C';
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -277,7 +277,7 @@ MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
   var t=String(text||'').replace(/[.,;!?]+/g,' ').replace(/\s+/g,' ').trim();if(!t)return null;
   var nm=t.split(' ').map(cap).join(' ');
   var l=cliFind(t,true);
-  if(l.length===1){var c=l[0];return{ok:true,html:'Znaleziono: <b style="font-size:22px">'+E(c.name)+'</b><br>📞 '+E(cliFmt(c.phone)),apply:function(){cnPick(c.phone)}}}
+  if(l.length===1){var c=l[0];return{ok:true,html:'Znaleziono: <b style="font-size:22px">'+E(c.name)+'</b><br>'+ico('phone','s')+' '+E(cliFmt(c.phone)),apply:function(){cnPick(c.phone)}}}
   if(l.length>1)return{ok:true,html:'Pasuje kilka osób — wybierzesz palcem:<br>'+l.slice(0,6).map(function(c){return'• <b>'+E(c.name)+'</b> <small>'+E(cliFmt(c.phone))+'</small>'}).join('<br>'),apply:function(){var n=$('cname');n.value=nm;n.focus();cnInput()}};
   return{ok:true,html:'Nowa osoba: <b style="font-size:22px">'+E(nm)+'</b><br><small>Nie ma jej jeszcze w bazie.</small>',apply:function(){var n=$('cname');n.value=nm;cnInput()}};
 }};

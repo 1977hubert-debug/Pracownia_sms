@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['orders.js']='1215-B';
+(window.__v=window.__v||{})['orders.js']='1215-C';
 function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
@@ -11,7 +11,7 @@ function swTab(t){
   if(t!=='form')syncCloud(false);
 }
 function rstFlds(){['phone','cname','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});cnAuto='';document.getElementById('dateIn').value=fmtPL(new Date());selSvc=[];priceTouched=false;renderSvc();rndItemQuick();updDue();ldKey=null;reuseKey=null;updSmsB(null);chkClient();renderStBox(null)}
-function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto<small style="font-size:11px;display:block">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe<small style="font-size:11px;display:block">(wysłano)</small>';bo.classList.add('sent')}else if(!r){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe<small style="font-size:11px;display:block">(najpierw zapisz)</small>';bo.classList.remove('sent');bo.style.opacity='.45'}else{bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe';bo.classList.remove('sent')}if(r)bo.style.opacity='';if(typeof phBtns==='function')phBtns()}
+function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto<small style="font-size:11px;display:block">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe<small style="font-size:11px;display:block">(wysłano)</small>';bo.classList.add('sent')}else if(!r){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe';bo.classList.remove('sent');bo.style.opacity='.45'}else{bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe';bo.classList.remove('sent')}if(r)bo.style.opacity='';if(typeof phBtns==='function')phBtns()}
 function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';cnAuto='';document.getElementById('cname').value=cliName(i.phone);cnAuto=document.getElementById('cname').value;document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=stLabel(i.status);b.classList.add('active');updSmsB(i);renderStBox(k,i)}
 var reuseKey=null;
 function chkCard(v){
@@ -188,7 +188,7 @@ function cardHtml(i){
     return'<div class="o-card '+cc+'">'+'<div class="oc-body" data-k="'+k+'" onclick="openDet(this.dataset.k)">'+
       '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+(i.extra&&i.extra.fix?' <small class="fix-tag">🔁 Poprawka '+i.extra.fix+'</small>':'')+(String(i.key).indexOf('~')>-1?' <small class="fix-tag old">📁 wcześniejsza runda</small>':'')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
       (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
-      '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?'📞 '+esc(i.phone):'')+'</span></div>'+
+      '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?''+ico('phone','s')+' '+esc(i.phone):'')+'</span></div>'+
       (i.svc?'<div class="oc-svc">🧵 '+esc(i.svc)+'</div>':'')+
       (i.notes?'<div class="oc-no">📝 '+esc(i.notes)+'</div>':'')+
       payHtml+
@@ -277,7 +277,7 @@ function openDet(k){
   var m=document.getElementById('detMod');if(!m)return;
   var nm=cliName(i.phone),p=numVal(i.price),d=numVal(i.deposit),po=numVal(i.payOut),out=i.status==='odebrane',can=i.status==='anulowane',due=calcDue(i.price,i.deposit),x=i.extra||{},arch=String(k).indexOf('~')>-1;
   var stl=can?'❌ ANULOWANE':out?'🤝 ODEBRANE':i.status==='gotowe'?'✅ GOTOWE':'📥 PRZYJĘTE',ek=esc(k);
-  var h='<div class="det-h"><div><div class="det-n">'+esc((i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'Brak numeru')+(x.fix?' <small class="fix-tag">🔁 Poprawka '+x.fix+'</small>':'')+'</div>'+(nm?'<div class="det-nm">👤 '+esc(nm)+'</div>':'')+(i.phone?'<div class="det-ph">📞 '+esc(i.phone)+'</div>':'')+'</div><span class="det-st '+(can?'canceled':out?'picked':i.status==='gotowe'?'ready':'new')+'">'+stl+'</span></div>';
+  var h='<div class="det-h"><div><div class="det-n">'+esc((i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'Brak numeru')+(x.fix?' <small class="fix-tag">🔁 Poprawka '+x.fix+'</small>':'')+'</div>'+(nm?'<div class="det-nm">👤 '+esc(nm)+'</div>':'')+(i.phone?'<div class="det-ph">'+ico('phone','s')+' '+esc(i.phone)+'</div>':'')+'</div><span class="det-st '+(can?'canceled':out?'picked':i.status==='gotowe'?'ready':'new')+'">'+stl+'</span></div>';
   if(arch)h+='<div class="det-sec det-note"><div class="det-v">📁 To zamknięta, wcześniejsza runda tego zlecenia (nie zmienia się).</div></div>';
   if(x.fix)h+='<div class="det-sec det-fix"><div class="det-l">🔁 Poprawka '+x.fix+' — co poprawiamy</div><div class="det-v">'+esc(x.fixWhat||'—')+'</div><div class="det-l" style="margin-top:4px">dotyczy zlecenia z '+esc(x.fixFromIn||'—')+'</div></div>';
   h+='<div class="det-sec"><div class="det-l">Rzecz</div><div class="det-v">'+esc(i.desc||'—')+'</div></div>';
@@ -327,3 +327,12 @@ function openDet(k){
 }
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}
 try{updSmsB(null)}catch(e){}
+
+// ---- 1215-C: data „Dziś”, przyciski zadatku
+var dtForce=false;
+function dtCmp(){try{var i=document.getElementById('dateIn'),c=document.getElementById('dtCmp');if(!i||!c)return;var today=fmtPL(new Date()),v=ensYr((i.value||'').trim());var comp=(!dtForce&&document.activeElement!==i&&v===today);c.style.display=comp?'flex':'none';i.style.display=comp?'none':'';if(comp)document.getElementById('dtCmpT').textContent='Dziś, '+today}catch(e){}}
+function dtChg(){dtForce=true;var i=document.getElementById('dateIn');i.style.display='';document.getElementById('dtCmp').style.display='none';i.focus()}
+document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='dateIn')setTimeout(function(){dtForce=false;dtCmp()},200)});
+setInterval(dtCmp,500);
+function zadSet(v){var p=parseFloat(String(document.getElementById('price').value).replace(',','.'))||0;if(v==='half'){if(!p){toast('Najpierw wpisz cenę');return}v=Math.round(p/2)}if(p&&v>p)v=p;document.getElementById('deposit').value=v;updDue()}
+function szDtTog(){var b=document.getElementById('szDtBody'),a=document.getElementById('szDtArr'),o=b.style.display==='none';b.style.display=o?'':'none';a.textContent=o?'▴':'▾'}

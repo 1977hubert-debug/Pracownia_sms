@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['status.js']='1215-B';
+(window.__v=window.__v||{})['status.js']='1215-C';
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}
@@ -96,7 +96,7 @@ function renderQa(k,i){
     if(i.phone)b+='<button type="button" class="qa-btn qa-rdy" data-k="'+ek+'" onclick="qRdy(this.dataset.k)">'+(i.status==='gotowe'?'✉️ Wyślij SMS „gotowe”':'✅ Gotowe i wyślij SMS')+'</button>';
     else if(i.status!=='gotowe')b+='<button type="button" class="qa-btn qa-rdy" data-k="'+ek+'" onclick="mkRdy0(this.dataset.k)">✅ Gotowe</button>';
   }
-  if(i.phone)b+='<a class="qa-btn qa-call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'">📞 Zadzwoń do klienta</a>';
+  if(i.phone)b+='<a class="qa-btn qa-call" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'">'+ico('phone','s')+' Zadzwoń do klienta</a>';
   b+='<button type="button" class="qa-btn qa-issue" data-k="'+ek+'" onclick="issueNow(this.dataset.k)">🤝 Wydaj klientowi</button>';
   var dueQ=calcDue(i.price,i.deposit),big='';
   if(numVal(i.price)>0){big=dueQ>0?'<div class="due-big">💰 KLIENT DOPŁACA<b>'+dueQ+' zł</b><small>cena '+numVal(i.price)+' zł'+(numVal(i.deposit)>0?' − zadatek '+numVal(i.deposit)+' zł':'')+'</small></div>':'<div class="due-big paid">✓ OPŁACONE W CAŁOŚCI<small>nic nie trzeba dopłacać</small></div>'}

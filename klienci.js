@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['klienci.js']='1215-B';
+(window.__v=window.__v||{})['klienci.js']='1215-C';
 function plZl(n){var a=n%10,b=n%100;return n===1?'zlecenie':(a>=2&&a<=4&&!(b>=12&&b<=14))?'zlecenia':'zleceń'}
 // Kartoteka klientów: lista osób, historia ich zleceń, zmiana imienia, Excel
 var kliCur=null;
@@ -35,7 +35,7 @@ function kliList(){
   document.getElementById('kliInfo').innerText='Osób: '+all.length+(all.length>80?' (pokazuję 80 — wpisz fragment nazwiska)':'');
   document.getElementById('kliLst').innerHTML=shown.length?shown.map(function(c){
     var s=kliSum(c);
-    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>📞 '+cliFmt(c.phone)+((c.nums&&c.nums.length>1)?' <b>+'+(c.nums.length-1)+' '+(c.nums.length===2?'numer':'numery')+'</b>':'')+'</small></div><div style="text-align:right"><b>'+kliN(c)+'</b> '+plZl(kliN(c))+'<br><small>'+(s?s+' zł':'')+'</small></div></div>';
+    return'<div class="kl-row" data-p="'+c.phone+'" onclick="kliOpen(this.dataset.p)"><div><span class="kl-n">'+(c.name?esc(c.name):'<i>bez imienia</i>')+'</span><br><small>'+ico('phone','s')+' '+cliFmt(c.phone)+((c.nums&&c.nums.length>1)?' <b>+'+(c.nums.length-1)+' '+(c.nums.length===2?'numer':'numery')+'</b>':'')+'</small></div><div style="text-align:right"><b>'+kliN(c)+'</b> '+plZl(kliN(c))+'<br><small>'+(s?s+' zł':'')+'</small></div></div>';
   }).join(''):'<div style="text-align:center;color:#64748b;padding:18px">Brak klientów. Imię zapisuje się razem ze zleceniem (potrzebny numer telefonu).</div>';
 }
 function kliOpen(p){
@@ -56,9 +56,9 @@ function kliOpen(p){
     })():'<div style="text-align:center;color:#64748b;padding:14px">Brak zleceń.</div>')+'</div>';
 }
 function cliNumsHtml(main){
-  var h='<div class="kl-num"><span>📞 <b>'+cliFmt(main)+'</b> <small>(główny)</small></span></div>';
+  var h='<div class="kl-num"><span>'+ico('phone','s')+' <b>'+cliFmt(main)+'</b> <small>(główny)</small></span></div>';
   parseAlts(cliAltsMap()[main]).forEach(function(a){
-    h+='<div class="kl-num'+(a.un?' un':'')+'"><span>📞 <b>'+cliFmt(a.p)+'</b>'+(a.un?' <small>(nieużywany)</small>':'')+'</span><span class="kl-nb"><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliToggleUn(this.dataset.n)">'+(a.un?'Używany':'Nieużywany')+'</button><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliMakeMain(this.dataset.n)">★ Główny</button><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliDelNum(this.dataset.n)">✖</button></span></div>';
+    h+='<div class="kl-num'+(a.un?' un':'')+'"><span>'+ico('phone','s')+' <b>'+cliFmt(a.p)+'</b>'+(a.un?' <small>(nieużywany)</small>':'')+'</span><span class="kl-nb"><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliToggleUn(this.dataset.n)">'+(a.un?'Używany':'Nieużywany')+'</button><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliMakeMain(this.dataset.n)">★ Główny</button><button type="button" class="k-btn" data-n="'+a.p+'" onclick="cliDelNum(this.dataset.n)">✖</button></span></div>';
   });
   return h;
 }
