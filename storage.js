@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['storage.js']=29;
+(window.__v=window.__v||{})['storage.js']='1215-A';
 function getUrl(){return(localStorage.getItem('pracownia_cloud_url')||'').trim()}
 function getQ(){return JSON.parse(localStorage.getItem('pracownia_pending_sync')||'[]')}
 function saveQ(q){localStorage.setItem('pracownia_pending_sync',JSON.stringify(q))}

@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['klienci.js']=29;
+(window.__v=window.__v||{})['klienci.js']='1215-A';
 function plZl(n){var a=n%10,b=n%100;return n===1?'zlecenie':(a>=2&&a<=4&&!(b>=12&&b<=14))?'zlecenia':'zleceń'}
 // Kartoteka klientów: lista osób, historia ich zleceń, zmiana imienia, Excel
 var kliCur=null;

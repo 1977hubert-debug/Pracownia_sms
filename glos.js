@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']=29;
+(window.__v=window.__v||{})['glos.js']='1215-A';
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -58,11 +58,12 @@ function countOf(text){ // pierwsza liczba: "5", "pięć", "dwadzieścia pięć"
 
 // ---------- okno nagrywania ----------
 var ov=null,rec=null,state=null;
+var MICH='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Mów';
 function css(){
   if(document.getElementById('gCss'))return;
   var s=document.createElement('style');s.id='gCss';
-  s.textContent='.mic-w{position:relative;display:block;flex:1;min-width:0}.mic-w>input{width:100%;padding-right:58px!important;box-sizing:border-box}'+
-  '.mic-b{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:46px;height:calc(100% - 10px);min-height:40px;border:none;border-radius:10px;background:#1d4ed8;color:#fff;font-size:21px;cursor:pointer;padding:0}'+
+  s.textContent='.mic-w{position:relative;display:block;flex:1;min-width:0}.mic-w>input{width:100%;padding-right:84px!important;box-sizing:border-box}'+
+  '.mic-b{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:calc(100% - 10px);min-height:38px;border:2px solid #1d4ed8;border-radius:20px;background:#fff;color:#1d4ed8;font-size:13px;font-weight:800;cursor:pointer;padding:0 9px;display:flex;align-items:center;gap:3px;font-family:inherit}.mic-b svg,.mic-d svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mic-d{background:#fff!important;color:#1d4ed8!important;border:2px solid #1d4ed8!important;border-radius:20px!important;padding:0 11px!important}'+
   '.g-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99970;display:none;align-items:flex-end;justify-content:center}'+
   '.g-card{background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 22px;width:100%;max-width:520px;box-shadow:0 -8px 30px rgba(0,0,0,.3);font-family:inherit}'+
   '.g-t{font-size:13px;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:6px}'+
@@ -247,13 +248,13 @@ function attach(id,mode,target){
   inp.setAttribute('data-mic','1');
   var w=document.createElement('span');w.className='mic-w';
   inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
-  var b=document.createElement('button');b.type='button';b.className='mic-b';b.innerText='🎤';b.title='Mów';
+  var b=document.createElement('button');b.type='button';b.className='mic-b';b.innerHTML=MICH;b.title='Mów';
   b.onclick=function(){gStart(mode,target||id)};w.appendChild(b);
 }
 window.gAttachAll=function(){
   if(!SR)return;css();
   attach('cname','name');attach('desc','item');attach('notes','notes');attach('phone','phone');
-  var sb=$('svcBox');if(sb&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='mic-b';mb.innerText='🎤';mb.title='Mów';mb.onclick=function(){gStart('svc')};sb.appendChild(mb)}
+  var sb=$('svcBox');if(sb&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='mic-b';mb.innerHTML=MICH;mb.title='Mów';mb.onclick=function(){gStart('svc')};sb.appendChild(mb)}
   var cm=$('cardMic');if(cm)cm.style.display='';
   attach('fixWhat','fix');attach('szIn','search','szIn');attach('svcCustom','svc');attach('itemSearch','search','itemSearch');
 };

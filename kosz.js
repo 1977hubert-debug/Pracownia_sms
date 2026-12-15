@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['kosz.js']=29;
+(window.__v=window.__v||{})['kosz.js']='1215-A';
 // Kosz: usunięte zlecenia leżą 30 dni w arkuszu i można je przywrócić
 function koszBox(){
   var b=document.getElementById('koszMod');

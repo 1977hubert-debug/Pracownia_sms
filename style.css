@@ -306,3 +306,16 @@ button.act:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
 .kl-num{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:16px;flex-wrap:wrap}
 .kl-num.un{opacity:.6}
 .kl-nb{display:flex;gap:4px}
+
+/* 1215-A: przyciski = ikona nad napisem */
+.ib{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;text-align:center;font-family:inherit}
+.ib>i{font-style:normal;font-size:23px;line-height:1}
+.ib small{font-weight:600}
+.oc-b{flex:1!important;min-width:0;padding:7px 2px 6px;font-size:12px;border-radius:10px}
+.oc-b>i{font-size:22px}
+.oc-del{background:#fff;color:#dc2626;border:3px solid #dc2626;padding:4px 2px 3px}
+.x-btn{background:#fff!important;color:#dc2626!important;border:3px solid #dc2626!important}
+.tab-btn>i{display:block;font-style:normal;font-size:20px;line-height:1.25}
+.btn-scan.ib{padding:4px 11px}
+.btn-scan.mic-d{display:flex;align-items:center;gap:4px;padding:0 11px;font-size:13.5px}
+.sms-mark{display:block;width:100%;margin:-2px 0 6px;padding:10px;border:2px solid #15803d;background:#fff;color:#15803d;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer}
