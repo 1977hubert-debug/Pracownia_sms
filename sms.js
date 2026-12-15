@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['sms.js']='1215-A';
+(window.__v=window.__v||{})['sms.js']='1215-B';
 function smsWhat(r){var p=[];if(r.desc)p.push(r.desc);if(r.svc)p.push(r.svc);return p.join(', ')}
 function smsPl(){return localStorage.getItem('pracownia_sms_pl')!=='0'}
 function togSmsPl(){localStorage.setItem('pracownia_sms_pl',smsPl()?'0':'1');updSmsPlT();toast(smsPl()?'SMS będą z polskimi znakami':'SMS będą bez polskich znaków')}

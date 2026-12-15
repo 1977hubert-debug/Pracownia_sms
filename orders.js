@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['orders.js']='1215-A';
+(window.__v=window.__v||{})['orders.js']='1215-B';
 function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
@@ -11,7 +11,7 @@ function swTab(t){
   if(t!=='form')syncCloud(false);
 }
 function rstFlds(){['phone','cname','desc','notes','dateOut','price','deposit'].forEach(function(id){document.getElementById(id).value=''});cnAuto='';document.getElementById('dateIn').value=fmtPL(new Date());selSvc=[];priceTouched=false;renderSvc();rndItemQuick();updDue();ldKey=null;reuseKey=null;updSmsB(null);chkClient();renderStBox(null)}
-function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='<i>✉️</i>SMS przyjęto<small style="font-size:11px;display:block">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='<i>✉️</i>SMS przyjęto';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='<i>✉️</i>SMS gotowe<small style="font-size:11px;display:block">(wysłano)</small>';bo.classList.add('sent')}else if(!r){bo.innerHTML='<i>✉️</i>SMS gotowe<small style="font-size:11px;display:block">(najpierw zapisz)</small>';bo.classList.remove('sent');bo.style.opacity='.45'}else{bo.innerHTML='<i>✉️</i>SMS gotowe';bo.classList.remove('sent')}if(r)bo.style.opacity='';if(typeof phBtns==='function')phBtns()}
+function updSmsB(r){var bi=document.getElementById('bIn'),bo=document.getElementById('bOut');if(r&&(r.smsInSent||r.smsInfo==='✉️ SMS Przyjęto')){bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto<small style="font-size:11px;display:block">(wysłano)</small>';bi.classList.add('sent')}else{bi.innerHTML='<i>'+ico('mail')+'</i>SMS przyjęto';bi.classList.remove('sent')}if(r&&(r.smsOutSent||(r.status==='gotowe'&&r.smsInfo==='✉️ SMS Gotowe'))){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe<small style="font-size:11px;display:block">(wysłano)</small>';bo.classList.add('sent')}else if(!r){bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe<small style="font-size:11px;display:block">(najpierw zapisz)</small>';bo.classList.remove('sent');bo.style.opacity='.45'}else{bo.innerHTML='<i>'+ico('mail')+'</i>SMS gotowe';bo.classList.remove('sent')}if(r)bo.style.opacity='';if(typeof phBtns==='function')phBtns()}
 function loadRec(k,i){ldKey=k;document.getElementById('cardNo').value=(i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'';document.getElementById('cInfo').innerText=detType(document.getElementById('cardNo').value);document.getElementById('phone').value=i.phone||'';cnAuto='';document.getElementById('cname').value=cliName(i.phone);cnAuto=document.getElementById('cname').value;document.getElementById('dateIn').value=ensYr(i.dateIn)||fmtPL(new Date());document.getElementById('dateOut').value=ensYr(i.dateOut);document.getElementById('price').value=i.price||'';document.getElementById('deposit').value=i.deposit||'';document.getElementById('desc').value=i.desc||'';document.getElementById('notes').value=i.notes||'';selSvc=parseSvc(i.svc);priceTouched=true;renderSvc();rndItemQuick();updDue();chkClient();var b=document.getElementById('sBadge');b.innerText=stLabel(i.status);b.classList.add('active');updSmsB(i);renderStBox(k,i)}
 var reuseKey=null;
 function chkCard(v){
@@ -179,12 +179,12 @@ function cardHtml(i){
     }
     var k=esc(i.key);
     var act=ro?'':'<div class="oc-a">'+
-      (i.phone?'<a href="tel:'+esc(i.phone)+'" data-k="'+k+'" onclick="mkCall(this.dataset.k)" class="oc-b oc-call ib"><i>📞</i>Zadzwoń</a>':'')+
-      (!pck&&!can&&i.phone?'<button class="oc-b oc-ready ib" data-k="'+k+'" onclick="qRdy(this.dataset.k)"><i>✉️</i>SMS gotowe</button>':'')+
-      (!rdy&&!pck&&!can&&!i.phone?'<button class="oc-b oc-rdy0 ib" data-k="'+k+'" onclick="mkRdy0(this.dataset.k)"><i>✅</i>Gotowe</button>':'')+
-      (rdy?'<button class="oc-b oc-pick ib" data-k="'+k+'" onclick="mkPck(this.dataset.k)"><i>🤝</i>Odebrane</button>':'')+
-      '<button class="oc-b oc-edit ib" data-k="'+k+'" onclick="edOrd(this.dataset.k)"><i>✏️</i>Edytuj</button>'+
-      ((pck||can)?'':'<button class="oc-b oc-del ib" data-k="'+k+'" onclick="cancelOrd(this.dataset.k)"><i>✖</i>Anuluj</button>')+'</div>';
+      (i.phone?'<a href="tel:'+esc(i.phone)+'" data-k="'+k+'" onclick="mkCall(this.dataset.k)" class="oc-b oc-call ib"><i>'+ico('phone')+'</i>Zadzwoń</a>':'')+
+      (!pck&&!can&&i.phone?'<button class="oc-b oc-ready ib" data-k="'+k+'" onclick="qRdy(this.dataset.k)"><i>'+ico('mail')+'</i>SMS gotowe</button>':'')+
+      (!rdy&&!pck&&!can&&!i.phone?'<button class="oc-b oc-rdy0 ib" data-k="'+k+'" onclick="mkRdy0(this.dataset.k)"><i>'+ico('check')+'</i>Gotowe</button>':'')+
+      (rdy?'<button class="oc-b oc-pick ib" data-k="'+k+'" onclick="mkPck(this.dataset.k)"><i>'+ico('pkg')+'</i>Odebrane</button>':'')+
+      '<button class="oc-b oc-edit ib" data-k="'+k+'" onclick="edOrd(this.dataset.k)"><i>'+ico('pencil')+'</i>Edytuj</button>'+
+      ((pck||can)?'':'<button class="oc-b oc-del ib" data-k="'+k+'" onclick="cancelOrd(this.dataset.k)"><i>'+ico('x')+'</i>Anuluj</button>')+'</div>';
     return'<div class="o-card '+cc+'">'+'<div class="oc-body" data-k="'+k+'" onclick="openDet(this.dataset.k)">'+
       '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+(i.extra&&i.extra.fix?' <small class="fix-tag">🔁 Poprawka '+i.extra.fix+'</small>':'')+(String(i.key).indexOf('~')>-1?' <small class="fix-tag old">📁 wcześniejsza runda</small>':'')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
       (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
@@ -314,7 +314,7 @@ function openDet(k){
   }
   if(i.dateOut&&!can)h+='<div class="det-ev"><span>📅 Umówiony odbiór</span><b>'+esc(ensYr(i.dateOut))+'</b></div>';
   h+='</div>';
-  h+='<div class="m-btns det-btns"><button class="act blue ib" data-k="'+ek+'" onclick="closeDet();edOrd(this.dataset.k)"><i>✏️</i>Edytuj</button>'+(i.phone?'<a class="act call ib" style="text-decoration:none;margin:0" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'"><i>📞</i>Zadzwoń</a>':'')+'</div>';
+  h+='<div class="m-btns det-btns"><button class="act blue ib" data-k="'+ek+'" onclick="closeDet();edOrd(this.dataset.k)"><i>'+ico('pencil')+'</i>Edytuj</button>'+(i.phone?'<a class="act call ib" style="text-decoration:none;margin:0" href="tel:'+esc(String(i.phone).replace(/\s+/g,''))+'"><i>'+ico('phone')+'</i>Zadzwoń</a>':'')+'</div>';
   var b2='';
   if(out&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();pickSms(this.dataset.k)">✉️ '+(x.smsPickAt?'Wyślij potwierdzenie odbioru ponownie':'Wyślij potwierdzenie odbioru')+'</button>';
   if(can&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();cancSms(this.dataset.k)">✉️ '+(x.smsCancAt?'Wyślij info o anulowaniu ponownie':'Wyślij informację o anulowaniu')+'</button>';
@@ -322,7 +322,7 @@ function openDet(k){
   if(can)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';
   if(!out&&!can)b2+='<button class="act x-btn" data-k="'+ek+'" onclick="closeDet();cancelOrd(this.dataset.k)">✖ Anuluj zlecenie</button>';
   if(b2)h+='<div class="m-btns det-col">'+b2+'</div>';
-  h+='<div class="m-btns"><button class="act ib" style="background:#b91c1c;flex:.8" data-k="'+ek+'" onclick="closeDet();delOrd(this.dataset.k)"><i>🗑️</i>Usuń (pomyłka)</button><button class="act ib" style="background:#64748b" onclick="closeDet()"><i>✖</i>Zamknij</button></div>';
+  h+='<div class="m-btns"><button class="act ib" style="background:#b91c1c;flex:.8" data-k="'+ek+'" onclick="closeDet();delOrd(this.dataset.k)"><i>'+ico('trash')+'</i>Usuń (pomyłka)</button><button class="act ib" style="background:#64748b" onclick="closeDet()"><i>'+ico('x')+'</i>Zamknij</button></div>';
   document.getElementById('detBody').innerHTML=h;m.style.display='flex';
 }
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}

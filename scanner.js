@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['scanner.js']='1215-A';
+(window.__v=window.__v||{})['scanner.js']='1215-B';
 // Wyciąga sam numer karty z tekstu kodu (adres z ?karta=... albo zwykły numer)
 function cleanCard(raw){
   var c=String(raw||'').trim();

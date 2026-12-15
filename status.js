@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['status.js']='1215-A';
+(window.__v=window.__v||{})['status.js']='1215-B';
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}

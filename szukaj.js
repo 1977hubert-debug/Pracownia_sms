@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['szukaj.js']='1215-A';
+(window.__v=window.__v||{})['szukaj.js']='1215-B';
 // Zakładka „Szukaj”: tekst + zakres dat + status
 var szSt='all';
 function szPlain(s){return String(s==null?'':s).toLowerCase().replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/[źż]/g,'z')}
