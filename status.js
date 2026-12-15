@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['status.js']=27;
+(window.__v=window.__v||{})['status.js']=29;
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}
@@ -128,7 +128,7 @@ function renderStBox(k,i){
   var el=document.getElementById('stBox');if(!el)return;
   if(!k||!i){el.style.display='none';el.innerHTML='';return}
   var due=calcDue(i.price,i.deposit),paid=numVal(i.price)>0&&due===0,ek=esc(k);
-  if(i.status==='anulowane'){el.innerHTML='<div class="out-ok canc">❌ <b>Zlecenie anulowane'+(i.extra&&i.extra.cancelAt?' '+esc(fmtHM(i.extra.cancelAt)):'')+'</b>'+(numVal(i.deposit)>0?'<br>Zadatek '+numVal(i.deposit)+' zł: '+(i.extra&&i.extra.cancelKeep?'zostaje u mnie':'zwrócony klientowi'):'')+'</div><button type="button" class="act" style="background:#7c3aed;margin-top:6px" data-k="'+ek+'" onclick="blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';el.style.display='block';return}
+  if(i.status==='anulowane'){el.innerHTML='<div class="out-ok canc">❌ <b>Zlecenie anulowane'+(i.extra&&i.extra.cancelAt?' '+esc(fmtHM(i.extra.cancelAt)):'')+'</b>'+(numVal(i.deposit)>0?'<br>Zadatek '+numVal(i.deposit)+' zł: '+esc(cancTxt(i)):'')+'</div><button type="button" class="act" style="background:#7c3aed;margin-top:6px" data-k="'+ek+'" onclick="blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';el.style.display='block';return}
   if(i.status==='odebrane'){paid=true;due=0}
   var ord=['przyjeto','gotowe','odebrane'],cur=Math.max(0,ord.indexOf(i.status));
   var pills=ord.map(function(s,ix){

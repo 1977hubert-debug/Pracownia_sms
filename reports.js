@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['reports.js']=27;
+(window.__v=window.__v||{})['reports.js']=29;
 var rpS={mode:'week',off:0};
 var RP_WD=['pn','wt','śr','cz','pt','sb','nd'];
 function rpIso(ts){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts))}
@@ -26,13 +26,17 @@ function rpLabel(R,m){
 }
 function rpCalc(){
   var R=rpRange(),days={},d=rpU(R.a),e=rpU(R.b),n=0;
-  while(d<=e&&n<400){days[rpI(d)]={dep:0,pay:0};d=new Date(d.getTime()+86400000);n++}
-  var dep=0,pay=0,inN=0,outN=0,rest=0,ready=0,list=[],db=getDB();
+  while(d<=e&&n<400){days[rpI(d)]={dep:0,pay:0,ref:0};d=new Date(d.getTime()+86400000);n++}
+  var dep=0,pay=0,ref=0,inN=0,outN=0,rest=0,ready=0,list=[],db=getDB();
   Object.keys(db).forEach(function(k){
     var i=db[k],p=numVal(i.price),dp=numVal(i.deposit),di=rpFromPL(i.dateIn),out=i.status==='odebrane',inR=!!(di&&days[di]);
     if(i.status==='anulowane'){
-      // zadatek zatrzymany po anulowaniu zostaje w utargu (w dniu przyjęcia); zwrócony - nie liczymy
-      if(inR&&i.extra&&i.extra.cancelKeep&&dp>0){days[di].dep+=dp;dep+=dp;list.push({i:i,dep:dp,pay:0,note:'anulowane, zadatek zostaje'})}
+      if(isVoid(i))return;
+      // zadatek liczy się w dniu przyjęcia, zwrot w dniu anulowania (tak jak w kasie)
+      var rf=refOf(i),ci=rpIso((i.extra&&i.extra.cancelAt)||i.updatedAt||Date.now());
+      if(inR&&dp>0){days[di].dep+=dp;dep+=dp}
+      if(rf>0&&days[ci]){days[ci].ref+=rf;ref+=rf}
+      if((inR&&dp>0)||(rf>0&&days[ci]))list.push({i:i,dep:inR?dp:0,pay:0,ref:days[ci]?rf:0,note:'anulowane'+(cancTxt(i)?': '+cancTxt(i):'')});
       return;
     }
     if(inR)inN++;
@@ -49,18 +53,21 @@ function rpCalc(){
     if(inR||(out&&days[oi]))list.push({i:i,dep:rdep,pay:rpay,note:''});
   });
   list.sort(function(x,y){return(dNum(ensYr(x.i.dateIn))-dNum(ensYr(y.i.dateIn)))||String(x.i.cardNo).localeCompare(String(y.i.cardNo))});
-  return{R:R,days:days,dep:dep,pay:pay,inN:inN,outN:outN,rest:rest,ready:ready,list:list};
+  return{R:R,days:days,dep:dep,pay:pay,ref:ref,inN:inN,outN:outN,rest:rest,ready:ready,list:list};
 }
 function openStats(){rpS.off=rpS.off||0;document.getElementById('stMod').style.display='flex';rpRender()}
 function rpTable(c,m){
-  var rows='',keys=Object.keys(c.days);
+  var rows='',keys=Object.keys(c.days),R=c.ref>0;
+  var cell=function(v){return'<td>'+v.dep.toFixed(0)+'</td><td>'+v.pay.toFixed(0)+'</td>'+(R?'<td>'+(v.ref?'−'+v.ref.toFixed(0):'0')+'</td>':'')};
+  var net=function(v){return v.dep+v.pay-v.ref};
+  var head=function(f){return'<table class="rp-tb"><tr><th>'+f+'</th><th>Zadatki</th><th>Dopłaty</th>'+(R?'<th>Zwroty</th>':'')+'<th>Razem</th></tr>'};
   if(m==='year'){
-    var mo={};keys.forEach(function(k){var v=c.days[k],q=k.slice(5,7);mo[q]=mo[q]||{dep:0,pay:0};mo[q].dep+=v.dep;mo[q].pay+=v.pay});
-    Object.keys(mo).sort().forEach(function(q){var v=mo[q],t=v.dep+v.pay;rows+='<tr'+(t?'':' class="z"')+'><td>'+RP_MON[+q-1]+'</td><td>'+v.dep.toFixed(0)+'</td><td>'+v.pay.toFixed(0)+'</td><td><b>'+t.toFixed(0)+' zł</b></td></tr>'});
-    return'<table class="rp-tb"><tr><th>Miesiąc</th><th>Zadatki</th><th>Dopłaty</th><th>Razem</th></tr>'+rows+'</table>';
+    var mo={};keys.forEach(function(k){var v=c.days[k],q=k.slice(5,7);mo[q]=mo[q]||{dep:0,pay:0,ref:0};mo[q].dep+=v.dep;mo[q].pay+=v.pay;mo[q].ref+=v.ref});
+    Object.keys(mo).sort().forEach(function(q){var v=mo[q],t=net(v);rows+='<tr'+(t||v.ref?'':' class="z"')+'><td>'+RP_MON[+q-1]+'</td>'+cell(v)+'<td><b>'+t.toFixed(0)+' zł</b></td></tr>'});
+    return head('Miesiąc')+rows+'</table>';
   }
-  keys.forEach(function(k){var v=c.days[k],t=v.dep+v.pay;if(m!=='week'&&m!=='day'&&!t)return;var d=rpU(k);rows+='<tr'+(t?'':' class="z"')+'><td>'+RP_WD[(d.getUTCDay()+6)%7]+' '+rpPL(k).slice(0,5)+'</td><td>'+v.dep.toFixed(0)+'</td><td>'+v.pay.toFixed(0)+'</td><td><b>'+t.toFixed(0)+' zł</b></td></tr>'});
-  return'<table class="rp-tb"><tr><th>Dzień</th><th>Zadatki</th><th>Dopłaty</th><th>Razem</th></tr>'+(rows||'<tr><td colspan="4" style="text-align:center;color:#64748b">Brak wpłat w tym okresie</td></tr>')+'</table>';
+  keys.forEach(function(k){var v=c.days[k],t=net(v);if(m!=='week'&&m!=='day'&&!t&&!v.ref)return;var d=rpU(k);rows+='<tr'+(t||v.ref?'':' class="z"')+'><td>'+RP_WD[(d.getUTCDay()+6)%7]+' '+rpPL(k).slice(0,5)+'</td>'+cell(v)+'<td><b>'+t.toFixed(0)+' zł</b></td></tr>'});
+  return head('Dzień')+(rows||'<tr><td colspan="'+(R?5:4)+'" style="text-align:center;color:#64748b">Brak wpłat w tym okresie</td></tr>')+'</table>';
 }
 function rpRender(){
   var c=rpCalc(),m=rpS.mode;
@@ -68,11 +75,11 @@ function rpRender(){
   document.getElementById('rpNav').style.display=m==='custom'?'none':'flex';
   document.getElementById('rpCust').style.display=m==='custom'?'flex':'none';
   c.lbl=rpLabel(c.R,m);document.getElementById('rpLbl').innerText=c.lbl;
-  var tot=c.dep+c.pay;
+  var tot=c.dep+c.pay-c.ref;
   document.getElementById('stGrid').innerHTML=
     '<div class="s-item rp-tot"><div class="s-lbl">Utarg w okresie</div><div class="s-val">'+tot.toFixed(0)+' zł</div></div>'+
     '<div class="s-item"><div class="s-lbl">Zadatki (przy przyjęciu)</div><div class="s-val">'+c.dep.toFixed(0)+' zł</div></div>'+
-    '<div class="s-item"><div class="s-lbl">Dopłaty przy odbiorze</div><div class="s-val">'+c.pay.toFixed(0)+' zł</div></div>'+
+    '<div class="s-item"><div class="s-lbl">Dopłaty przy odbiorze</div><div class="s-val">'+c.pay.toFixed(0)+' zł</div></div>'+(c.ref>0?'<div class="s-item"><div class="s-lbl">Zwroty klientom</div><div class="s-val">−'+c.ref.toFixed(0)+' zł</div></div>':'')+
     '<div class="s-item"><div class="s-lbl">Przyjęte zlecenia</div><div class="s-val">'+c.inN+'</div></div>'+
     '<div class="s-item"><div class="s-lbl">Wydane zlecenia</div><div class="s-val">'+c.outN+'</div></div>'+
     '<div class="s-item"><div class="s-lbl">Do dopłaty (nieodebrane, razem)</div><div class="s-val">'+c.rest.toFixed(0)+' zł</div><div class="s-lbl">gotowe do odbioru: '+c.ready+'</div></div>';
@@ -81,9 +88,9 @@ function rpRender(){
 }
 function rpCsv(){
   var c=rpS.last;if(!c)return;
-  var csv='﻿sep=;\nRaport utargu;'+c.lbl+'\nDzień;Zadatki;Dopłaty;Razem\n';
-  Object.keys(c.days).forEach(function(k){var v=c.days[k];csv+=rpPL(k)+';'+v.dep+';'+v.pay+';'+(v.dep+v.pay)+'\n'});
-  csv+='SUMA;'+c.dep+';'+c.pay+';'+(c.dep+c.pay)+'\n\nPrzyjęte zlecenia;'+c.inN+'\nWydane zlecenia;'+c.outN+'\nDo dopłaty (nieodebrane);'+c.rest+'\n';
+  var csv='﻿sep=;\nRaport utargu;'+c.lbl+'\nDzień;Zadatki;Dopłaty;Zwroty;Razem\n';
+  Object.keys(c.days).forEach(function(k){var v=c.days[k];csv+=rpPL(k)+';'+v.dep+';'+v.pay+';'+v.ref+';'+(v.dep+v.pay-v.ref)+'\n'});
+  csv+='SUMA;'+c.dep+';'+c.pay+';'+c.ref+';'+(c.dep+c.pay-c.ref)+'\n\nPrzyjęte zlecenia;'+c.inN+'\nWydane zlecenia;'+c.outN+'\nDo dopłaty (nieodebrane);'+c.rest+'\n';
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Utarg_Alpaka_'+c.R.a+'_'+c.R.b+'.csv';a.click();
 }
 // wspólne okno wydruku A4 (potem „Zapisz jako PDF”)
@@ -95,14 +102,14 @@ function prWin(title,body){
 }
 function rpPrint(){
   var c=rpS.last;if(!c)return;
-  var tot=c.dep+c.pay,withList=document.getElementById('rpInclList')&&document.getElementById('rpInclList').checked;
+  var tot=c.dep+c.pay-c.ref,withList=document.getElementById('rpInclList')&&document.getElementById('rpInclList').checked;
   var body='<div class="hd"><h1>Alpaka – raport utargu</h1><small>'+esc(c.lbl)+'</small></div>'+
-    '<div class="sum"><div><span>Utarg w okresie</span><b>'+tot+' zł</b></div><div><span>Zadatki</span><b>'+c.dep+' zł</b></div><div><span>Dopłaty</span><b>'+c.pay+' zł</b></div></div>'+
+    '<div class="sum"><div><span>Utarg w okresie</span><b>'+tot+' zł</b></div><div><span>Zadatki</span><b>'+c.dep+' zł</b></div><div><span>Dopłaty</span><b>'+c.pay+' zł</b></div>'+(c.ref>0?'<div><span>Zwroty klientom</span><b>−'+c.ref+' zł</b></div>':'')+'</div>'+
     '<div class="sum"><div><span>Przyjęte zlecenia</span><b>'+c.inN+'</b></div><div><span>Wydane zlecenia</span><b>'+c.outN+'</b></div><div><span>Do dopłaty (nieodebrane)</span><b>'+c.rest+' zł</b></div></div>'+
     '<h2>Podział okresu</h2>'+rpTable(c,rpS.mode);
   if(withList){
     body+='<h2>Lista zleceń ('+c.list.length+')</h2><table class="lst"><tr><th>Nr karty</th><th>Klient</th><th>Rzecz</th><th>Przyjęto</th><th>Odebrano</th><th class="n">Cena</th><th class="n">Zadatek</th><th class="n">Dopłata</th></tr>'+
-    c.list.map(function(x){var i=x.i;return'<tr><td>'+esc(i.cardNo||'')+'</td><td>'+esc(cliName(i.phone)||i.phone||'')+'</td><td>'+esc(i.desc||'')+(x.note?' <i>('+esc(x.note)+')</i>':'')+'</td><td>'+esc(ensYr(i.dateIn))+'</td><td>'+(i.status==='odebrane'&&i.outAt?esc(fmtHM(i.outAt).slice(0,10)):'')+'</td><td class="n">'+(i.price?numVal(i.price):'')+'</td><td class="n">'+(x.dep||'')+'</td><td class="n">'+(x.pay||'')+'</td></tr>'}).join('')+'</table>';
+    c.list.map(function(x){var i=x.i;return'<tr><td>'+esc(i.cardNo||'')+'</td><td>'+esc(cliName(i.phone)||i.phone||'')+'</td><td>'+esc(i.desc||'')+(x.note?' <i>('+esc(x.note)+')</i>':'')+'</td><td>'+esc(ensYr(i.dateIn))+'</td><td>'+(i.status==='odebrane'&&i.outAt?esc(fmtHM(i.outAt).slice(0,10)):'')+'</td><td class="n">'+(i.price?numVal(i.price):'')+'</td><td class="n">'+(x.dep||'')+'</td><td class="n">'+(x.pay||(x.ref?'−'+x.ref:''))+'</td></tr>'}).join('')+'</table>';
   }
   prWin('Raport utargu '+c.lbl,body);
 }
@@ -149,4 +156,4 @@ function rkPrint(){
   var c=rpS.last;if(!c)return;
   prWin('Ranking '+c.lbl,'<div class="hd"><h1>Alpaka – ranking usług i rzeczy</h1><small>'+esc(c.lbl)+' (wg daty przyjęcia)</small></div>'+rkHtml(c)+'<p style="font-size:9pt;color:#555">Przychód = cena zlecenia. Gdy zlecenie ma kilka usług, cena dzielona jest po równo. Anulowane zlecenia nie są liczone.</p>');
 }
-function expCSV(list){var its=(Array.isArray(list)?list:Object.values(getDB())).slice().sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Usługi;Uwagi;Przyjęcie;Odbiór;Cena;Zadatek;Do dopłaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='anulowane'?'Anulowane':i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte',pn=numVal(i.price),dp=numVal(i.deposit),due=calcDue(i.price,i.deposit);if(i.status!=='anulowane')tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.svc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price?pn:'',i.deposit?dp:'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+function expCSV(list){var its=(Array.isArray(list)?list:Object.values(getDB())).filter(function(i){return !isVoid(i)}).slice().sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});if(!its.length){alert('Brak danych.');return}var cl=function(t){return t?String(t).replace(/[^\p{L}\p{N}\s.,:-]/gu,'').trim():''},tot=0,csv='\uFEFFsep=;\nLp.;Nr karty;Telefon;Asortyment;Usługi;Uwagi;Przyjęcie;Odbiór;Cena;Zadatek;Do dopłaty;Status;Powiadomienie\n';its.forEach(function(i,x){var st=i.status==='anulowane'?'Anulowane':i.status==='odebrane'?'Odebrane':i.status==='gotowe'?'Gotowe':'Przyjęte',pn=numVal(i.price),dp=numVal(i.deposit),due=calcDue(i.price,i.deposit);if(i.status!=='anulowane')tot+=pn;csv+=[x+1,(i.cardNo||'').replace(/;/g,','),(i.phone||'').replace(/;/g,','),(i.desc||'').replace(/;/g,','),(i.svc||'').replace(/;/g,','),(i.notes||'').replace(/;/g,','),ensYr(i.dateIn),ensYr(i.dateOut),i.price?pn:'',i.deposit?dp:'',due!==null?due:'',st,cl(i.smsInfo)].join(';')+'\n'});csv+=';SUMA;;;;;;;'+tot+';;;;;\n';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='Zlecenia_Alpaka_'+new Date().toISOString().slice(0,10)+'.csv';a.click()}

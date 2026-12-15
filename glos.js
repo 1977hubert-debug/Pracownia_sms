@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']=27;
+(window.__v=window.__v||{})['glos.js']=29;
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){

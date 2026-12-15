@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['app.js']=27;
+(window.__v=window.__v||{})['app.js']=29;
 function updOff(){var b=document.getElementById('offBar');if(!('serviceWorker'in navigator)){b.innerText='⚠️ Brak offline';return}if(navigator.serviceWorker.controller){b.innerText='🟢 Offline OK';b.classList.add('ok')}else b.innerText='🔄 Zamknij i otwórz ponownie'}
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(updOff).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',updOff)}
 function isRO(){return false}
@@ -6,9 +6,10 @@ function setShop(){var c=localStorage.getItem('pracownia_shop')||'Alpaka Pracown
 function init(){try{localStorage.removeItem('pracownia_readonly')}catch(e){}try{rndListIt()}catch(e){showErr(e)}try{renderSvc()}catch(e){showErr(e)}try{updDrukBadge()}catch(e){showErr(e)}updCnt();refUrg();updOff();document.getElementById('dateIn').value=fmtPL(new Date());var q=new URLSearchParams(window.location.search).get('karta');if(q){rstFlds();document.getElementById('cardNo').value=q;chkCard(q)}syncCloud(false);setInterval(function(){if(!document.hidden&&getUrl())syncCloud(false)},25000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&getUrl())syncCloud(false)})}
 window.addEventListener('online',function(){syncCloud(false)});
 init();
+try{phBtns()}catch(e){}
 // kontrola spójności: każdy plik programu zna swój numer wersji; stary plik = komunikat, który wgrać ponownie
 (function(){
-  var need=['utils.js', 'ui.js', 'storage.js', 'sms.js', 'catalog.js', 'clients.js', 'stock.js', 'scanner.js', 'orders.js', 'status.js', 'szukaj.js', 'kosz.js', 'klienci.js', 'reports.js', 'glos.js'],bad=need.filter(function(f){return(window.__v||{})[f]!==27});
+  var need=['utils.js', 'ui.js', 'storage.js', 'sms.js', 'catalog.js', 'clients.js', 'stock.js', 'scanner.js', 'orders.js', 'status.js', 'szukaj.js', 'kosz.js', 'klienci.js', 'reports.js', 'glos.js'],bad=need.filter(function(f){return(window.__v||{})[f]!==29});
   if(bad.length&&!(window.__errs&&window.__errs.length)){
     var b=document.createElement('div');b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;background:#b45309;color:#fff;font:14px/1.35 sans-serif;padding:10px 12px';
     b.innerText='⚠️ Plik '+bad.join(', ')+' jest w starszej wersji. Wgraj go ponownie na GitHub (albo: Ustawienia → Napraw aplikację). Dotknij, by zamknąć.';

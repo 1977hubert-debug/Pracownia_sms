@@ -1,18 +1,50 @@
-(window.__v=window.__v||{})['clients.js']=27;
-function chkClient(){
-  cnFromPhone();
-  var bc=document.getElementById('bCall');if(bc)bc.style.opacity=document.getElementById('phone').value.replace(/\D/g,'').length>=5?'':'.45';
+(window.__v=window.__v||{})['clients.js']=29;
+var cliMore=false;
+// znacznik zamknięcia zlecenia (odebrane = godzina wydania, anulowane = godzina anulowania; starsze bez daty: ostatnia zmiana)
+function cliTs(o){return o.status==='anulowane'?((o.extra&&o.extra.cancelAt)||o.updatedAt||0):(o.outAt||o.updatedAt||0)}
+function cliTsTxt(o){var ex=o.status==='anulowane'?!!(o.extra&&o.extra.cancelAt):!!o.outAt;return fmtHM(cliTs(o))+(ex?'':' (ok.)')}
+// aktywne na górze (gotowe pierwsze, potem przyjęte od najstarszego); zamknięte we wspólnej chronologii od najnowszego
+function cliSort(list){
+  var act=[],cl=[];
+  list.forEach(function(o){(o.status==='odebrane'||o.status==='anulowane'?cl:act).push(o)});
+  act.sort(function(a,b){return((a.status==='gotowe'?0:1)-(b.status==='gotowe'?0:1))||((dNum(ensYr(a.dateIn))||0)-(dNum(ensYr(b.dateIn))||0))||((a.updatedAt||0)-(b.updatedAt||0))});
+  cl.sort(function(a,b){return cliTs(b)-cliTs(a)});
+  return{act:act,cl:cl};
+}
+function cliRowHtml(o){
+  var can=o.status==='anulowane',out=o.status==='odebrane',p=numVal(o.price),dp=numVal(o.deposit),due=calcDue(o.price,o.deposit);
+  var st=can?'❌ anulowano':out?'🤝 odebrano':o.status==='gotowe'?'✅ gotowe':'📥 przyjęte';
+  var when=(can||out)?cliTsTxt(o):(ensYr(o.dateIn)+(o.timeIn?', '+o.timeIn:''));
+  var money=can?cancTxt(o):(p>0?(out||due===0?p+' zł · opłacone':p+' zł · do '+(dp>0?'dopłaty':'zapłaty')+' '+due+' zł'):'');
+  var cc=(can||out)?'picked':o.status==='gotowe'?'ready':'new';
+  var tg=(o.extra&&o.extra.fix?' <small class="fix-tag">🔁 Poprawka '+o.extra.fix+'</small>':'')+(String(o.key).indexOf('~')>-1?' <small class="fix-tag old">📁 wcześniejsza runda</small>':'');
+  return'<div class="kl-ord cl-r '+cc+'" data-k="'+esc(o.key)+'" onclick="openDet(this.dataset.k)"><b>'+esc(o.cardNo||'Brak nr')+'</b>'+tg+' · '+st+' <small>'+esc(when)+'</small><br>'+esc(o.desc||'Zlecenie')+(money?' — <b>'+esc(money)+'</b>':'')+'</div>';
+}
+function phBtns(){
+  var ok=document.getElementById('phone').value.replace(/\D/g,'').length>=9;
+  ['bIn','bOut'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=!ok;b.title=ok?'':'Wpisz telefon klienta'}});
+}
+function cliToggle(){cliMore=!cliMore;cliListRender()}
+function cliListRender(){
   var el=document.getElementById('cliInfo'),ph=document.getElementById('phone').value.replace(/\D/g,'');
+  if(!el)return;
   if(ph.length<9){el.style.display='none';return}
-  var tail=ph.slice(-9);
-  var l=Object.entries(getDB()).filter(function(e){return e[0]!==ldKey&&e[0].indexOf('~')<0&&(e[1].phone||'').replace(/\D/g,'').slice(-9)===tail}).map(function(e){return e[1]}).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});
-  if(!l.length){el.style.display='none';return}
-  var x=l[0],w=[x.desc,x.svc].filter(Boolean).join(', ');
-  el.innerHTML='🙂 <b>Klient wraca</b> — to jego '+(l.length+1)+'. zlecenie. Ostatnio '+esc(ensYr(x.dateIn))+(w?' ('+esc(w)+')':'')+' <u>Pokaż kartotekę</u>';
-  el.style.display='block';
+  var tail=ph.slice(-9),nums=cliNums(cliMain(tail));
+  var others=Object.entries(getDB()).filter(function(e){return e[0]!==ldKey&&nums.indexOf(ph9(e[1].phone))>-1}).map(function(e){return Object.assign({},e[1],{key:e[0]})});
+  if(!others.length){el.style.display='none';return}
+  var real=others.filter(function(o){return o.status!=='anulowane'&&String(o.key).indexOf('~')<0}).length;
+  var g=cliSort(others),h='<div class="cl-h"><span>🙂 <b>Klient wraca</b> — to jego '+(real+1)+'. zlecenie'+(nums.length>1?'<br><small>📞 jego numery: '+nums.map(cliFmt).join(', ')+'</small>':'')+'</span><button type="button" class="k-btn" onclick="openClient()">Kartoteka</button></div>';
+  h+=g.act.length?'<div class="cl-t">W toku ('+g.act.length+')</div>'+g.act.map(cliRowHtml).join(''):'<div class="cl-t">Nic nie jest teraz w toku</div>';
+  if(g.cl.length)h+='<div class="cl-more" onclick="cliToggle()">Wcześniejsze ('+g.cl.length+') '+(cliMore?'▴':'▾')+'</div>'+(cliMore?g.cl.map(cliRowHtml).join(''):'');
+  el.innerHTML=h;el.style.display='block';
+}
+function chkClient(){
+  cnFromPhone();phBtns();
+  var bc=document.getElementById('bCall');if(bc)bc.style.opacity=document.getElementById('phone').value.replace(/\D/g,'').length>=5?'':'.45';
+  cliListRender();
 }
 function openClient(){
-  var ph=document.getElementById('phone').value.replace(/\D/g,'').slice(-9);
+  var ph=cliMain(document.getElementById('phone').value);
   if(typeof openKlienci==='function'&&cliAll().some(function(c){return c.phone===ph})){openKlienci();kliOpen(ph);return}
   swTab('szuk');document.getElementById('szIn').value=ph;szStatus('all');
 }
@@ -21,11 +53,19 @@ function openClient(){
 function ph9(v){return String(v||'').replace(/\D/g,'').slice(-9)}
 function cliMap(){try{return JSON.parse(localStorage.getItem('pracownia_clients')||'{}')||{}}catch(e){return{}}}
 function cliSet(m){localStorage.setItem('pracownia_clients',JSON.stringify(m))}
-function cliName(phone){var p=ph9(phone);return p.length===9?(cliMap()[p]||''):''}
+// kilka numerów jednego klienta: numer główny (klucz) + „inne numery” (alts[główny] = „502111222,-601000555”, minus = nieużywany)
+function cliAltsMap(){try{return JSON.parse(localStorage.getItem('pracownia_cli_alts')||'{}')||{}}catch(e){return{}}}
+function cliAltsSet(m){localStorage.setItem('pracownia_cli_alts',JSON.stringify(m))}
+function parseAlts(s){return String(s||'').split(',').map(function(t){t=t.trim();if(!t)return null;var un=t.charAt(0)==='-',d=t.replace(/\D/g,'').slice(-9);return d.length===9?{p:d,un:un}:null}).filter(Boolean)}
+function altsStr(l){return l.map(function(a){return(a.un?'-':'')+a.p}).join(',')}
+function cliRev(){var am=cliAltsMap(),r={};Object.keys(am).forEach(function(m){parseAlts(am[m]).forEach(function(a){r[a.p]=m})});return r}
+function cliMain(p){p=ph9(p);if(p.length<9)return p;return cliRev()[p]||p}
+function cliNums(main){return[main].concat(parseAlts(cliAltsMap()[main]).map(function(a){return a.p}))}
+function cliName(phone){var p=cliMain(phone);return p.length===9?(cliMap()[p]||''):''}
 function cliFmt(p){p=ph9(p);return p.length===9?p.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'):p}
 function cleanCliName(v){return String(v||'').replace(/[,;|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)}
 function saveClientName(phone,name){
-  var p=ph9(phone);if(p.length<9)return;
+  var p=cliMain(phone);if(p.length<9)return;
   name=cleanCliName(name);var m=cliMap();
   if((m[p]||'')===name)return;
   if(name)m[p]=name;else delete m[p];
@@ -34,14 +74,16 @@ function saveClientName(phone,name){
 }
 // wszyscy znani klienci: z listy imion + z zleceń (sam telefon)
 function cliAll(){
-  var m=cliMap(),by={};
+  var m=cliMap(),am=cliAltsMap(),rev=cliRev(),by={};
   Object.keys(m).forEach(function(p){by[p]={phone:p,name:m[p],orders:[]}});
+  Object.keys(am).forEach(function(p){if(!by[p])by[p]={phone:p,name:'',orders:[]}});
   Object.entries(getDB()).forEach(function(e){
-    var p=ph9(e[1].phone);if(p.length<9)return;
+    var p0=ph9(e[1].phone);if(p0.length<9)return;
+    var p=rev[p0]||p0;
     if(!by[p])by[p]={phone:p,name:'',orders:[]};
     by[p].orders.push(Object.assign({},e[1],{key:e[0]}));
   });
-  return Object.keys(by).map(function(p){return by[p]});
+  return Object.keys(by).map(function(p){by[p].nums=cliNums(p);return by[p]});
 }
 function cliTokOK(tok,words){
   for(var i=0;i<words.length;i++){

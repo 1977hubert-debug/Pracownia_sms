@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['utils.js']=27;
+(window.__v=window.__v||{})['utils.js']=29;
 var curFlt='all',ldKey=null,vStrm=null,scTmr=null,isSync=false,recDel={};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function plain(s){var m={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z','–':'-','—':'-','−':'-'};return String(s||'').replace(/[^\x00-\x7F]/g,function(c){return m[c]||''})}
@@ -25,3 +25,9 @@ function onCalPick(v){if(!v)return;var p=v.split('-');document.getElementById('d
 function diffDays(s){var t=prsPL(s);if(!t)return null;var n=new Date();return Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000)}
 function detType(c){var u=c.trim().toUpperCase();if(u.indexOf('PK-')===0)return'✂️ Przeróbki damskie (karta PK)';if(u.indexOf('PM-')===0)return'✂️ Przeróbki męskie (karta PM)';if(u.indexOf('DK-')===0)return'👗 Karta Miarowa — Damska';if(u.indexOf('DM-')===0)return'👔 Karta Miarowa — Męska';return u?'Zlecenie krawieckie':'Zeskanuj QR lub wpisz numer karty'}
 function callForm(e){e.preventDefault();var p=document.getElementById('phone').value.trim().replace(/\s+/g,'');if(!p){alert('Wpisz telefon!');return}window.location.href='tel:'+p}
+
+// zwrot zadatku przy anulowaniu: extra.refund = oddana kwota (starsze wpisy: cancelKeep=true oznaczało „nic nie oddano”)
+function refOf(i){var e=i.extra||{},d=numVal(i.deposit);if(e.refund!=null)return Math.min(d,Math.max(0,Number(e.refund)||0));return e.cancelKeep?0:d}
+function keptOf(i){return Math.max(0,numVal(i.deposit)-refOf(i))}
+function cancTxt(i){var d=numVal(i.deposit);if(d<=0)return'';var r=refOf(i),k=d-r;return r>0&&k>0?'oddano '+r+' zł, '+k+' zł zostaje u mnie':r>0?'oddano '+r+' zł (cały zadatek)':'zadatek '+k+' zł zostaje u mnie'}
+function isVoid(i){return !!(i&&i.extra&&i.extra.voided)}

@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['storage.js']=27;
+(window.__v=window.__v||{})['storage.js']=29;
 function getUrl(){return(localStorage.getItem('pracownia_cloud_url')||'').trim()}
 function getQ(){return JSON.parse(localStorage.getItem('pracownia_pending_sync')||'[]')}
 function saveQ(q){localStorage.setItem('pracownia_pending_sync',JSON.stringify(q))}
@@ -23,7 +23,7 @@ async function syncCloud(al){
       var cur=document.getElementById('cardNo').value.trim();
       if(cur&&mdb[cur.toLowerCase()])chkCard(cur);
       if(dt.catalog&&dt.catalog.rzeczy&&dt.catalog.uslugi&&(dt.catalog.rzeczy.length||dt.catalog.uslugi.length)&&!catOpen){saveCat(dt.catalog);rndListIt();renderSvc()}
-      if(Array.isArray(dt.klienci)){var cm={};dt.klienci.forEach(function(c){if(c.phone&&c.name)cm[c.phone]=c.name});cliSet(cm);cnFromPhone()}
+      if(Array.isArray(dt.klienci)){var cm={},am={};dt.klienci.forEach(function(c){if(c.phone&&c.name)cm[c.phone]=c.name;if(c.phone&&c.alts)am[c.phone]=c.alts});cliSet(cm);cliAltsSet(am);cnFromPhone()}
       if(dt.stock){localStorage.setItem('pracownia_stock',JSON.stringify({stock:dt.stock,limit:dt.limit||10}));updDrukBadge()}
     }
     st.innerText='☁️ Wspólna baza OK';st.classList.add('ok');if(confl.length)alert('⚠️ Zlecenie '+confl.join(', ')+' zmieniono jednocześnie na dwóch telefonach. Nic nie zginęło: w arkuszu, w zakładce „Konflikty”, jest druga wersja.');else if(al)alert('Zsynchronizowano!');

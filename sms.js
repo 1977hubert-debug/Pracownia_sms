@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['sms.js']=27;
+(window.__v=window.__v||{})['sms.js']=29;
 function smsWhat(r){var p=[];if(r.desc)p.push(r.desc);if(r.svc)p.push(r.svc);return p.join(', ')}
 function smsPl(){return localStorage.getItem('pracownia_sms_pl')!=='0'}
 function togSmsPl(){localStorage.setItem('pracownia_sms_pl',smsPl()?'0':'1');updSmsPlT();toast(smsPl()?'SMS będą z polskimi znakami':'SMS będą bez polskich znaków')}
@@ -22,9 +22,11 @@ function buildSms(kind,r,upd){
     if(numVal(r.price)>0)m+=' Zlecenie opłacone w całości.';
     m+=' Dziękujemy. '+sh+'.';
   }else if(kind==='canc'){
-    var kp=r.extra&&r.extra.cancelKeep;
+    var rf=refOf(r),kp=keptOf(r);
     m='Dzień dobry, zlecenie'+nr+(r.desc?' ('+r.desc+')':'')+' zostało anulowane.';
-    if(dep>0)m+=kp?' Zadatek '+dep+' zł zostaje w pracowni.':' Zadatek '+dep+' zł został zwrócony.';
+    if(rf>0&&kp>0)m+=' Zwracamy '+rf+' zł zadatku, '+kp+' zł zostaje w pracowni.';
+    else if(rf>0)m+=' Zadatek '+rf+' zł został zwrócony.';
+    else if(kp>0)m+=' Zadatek '+kp+' zł zostaje w pracowni.';
     m+=' '+sh+'.';
   }else{
     m='Dzień dobry, zlecenie'+nr+(what?' ('+what+')':'')+(r.extra&&r.extra.fix?' po poprawce':'')+' jest gotowe do odbioru.';

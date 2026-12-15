@@ -28,7 +28,7 @@
     <div class="s-box" id="sBox"><video id="qrV" playsinline muted></video><div class="s-ov"></div><button type="button" class="s-cl" onclick="stpScan()">✖ Zamknij kamerę</button></div>
     <label>Telefon klienta</label>
     <div class="ph-w"><input type="tel" id="phone" placeholder="xxx xxx xxx" oninput="chkClient()"><a href="#" class="call-m" onclick="callForm(event)">📞</a></div>
-    <div class="cli-info" id="cliInfo" style="display:none" onclick="openClient()"></div>
+    <div class="cli-info" id="cliInfo" style="display:none"></div>
     <label>Imię i nazwisko <small style="font-weight:400;color:#64748b">(opcjonalnie)</small></label>
     <div class="cn-w"><input type="text" id="cname" placeholder="np. Małgorzata Bożyk" autocomplete="off" oninput="cnInput()" onblur="cnHide()"><div class="cn-sug" id="cnSug" style="display:none"></div></div>
     <div class="sec sec-rz">
@@ -146,7 +146,22 @@
     <button type="button" class="set-b" onclick="closeSet();expCSV()">📥 Pobierz kopię wszystkich zleceń (Excel)</button>
     <button type="button" class="set-b" onclick="closeSet();repairApp()">🔧 Napraw aplikację<small>czyści pamięć podręczną; zleceń nie rusza</small></button>
     <div class="m-btns"><button class="act blue" onclick="closeSet()">Zamknij</button></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 27</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 29</div>
+  </div>
+</div>
+<div class="m-bg" id="numMod">
+  <div class="m-card"><h3>➕ Dodaj numer telefonu</h3>
+    <p id="numWho"></p>
+    <input type="tel" id="numIn" placeholder="xxx xxx xxx" inputmode="tel" autocomplete="off">
+    <p style="font-size:13px;color:#64748b">Zlecenia z tego numeru połączą się z kartoteką klienta.</p>
+    <div class="m-btns"><button class="act blue" onclick="cliNumGo()">Dodaj</button><button class="act" style="background:#64748b" onclick="cliNumClose()">Anuluj</button></div>
+  </div>
+</div>
+<div class="m-bg" id="refMod">
+  <div class="m-card"><h3>💸 Zwrot części zadatku</h3>
+    <p id="refInfo"></p>
+    <input type="number" id="refAmt" placeholder="kwota w zł" inputmode="decimal">
+    <div class="m-btns"><button class="act blue" onclick="refGo()">Dalej</button><button class="act" style="background:#64748b" onclick="refClose()">Anuluj</button></div>
   </div>
 </div>
 <div class="m-bg" id="detMod">
@@ -181,7 +196,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 27</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 29</div>
 <script>
 // pasek błędów: pokazuje WSZYSTKIE błędy ze startu (także plik, który się nie wczytał albo ma błąd składni)
 window.__errs=[];

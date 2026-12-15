@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['szukaj.js']=27;
+(window.__v=window.__v||{})['szukaj.js']=29;
 // Zakładka „Szukaj”: tekst + zakres dat + status
 var szSt='all';
 function szPlain(s){return String(s==null?'':s).toLowerCase().replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/[źż]/g,'z')}
@@ -22,6 +22,7 @@ function szFiltered(){
   var f=isoNum(document.getElementById('szFrom').value),t=isoNum(document.getElementById('szTo').value);
   var its=Object.entries(getDB()).map(function(e){return Object.assign({},e[1],{key:e[0]})});
   its=its.filter(function(i){
+    if(isVoid(i))return false;
     if(szSt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;
     if(szSt==='ready'&&i.status!=='gotowe')return false;
     if(szSt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;
@@ -46,6 +47,7 @@ function rndSzuk(){
   c.innerHTML=its.slice(0,100).map(cardHtml).join('')+(n>100?'<div style="text-align:center;color:#64748b;padding:12px">Pokazano 100 z '+n+'. Zawęź wyszukiwanie.</div>':'');
 }
 function rndAll(){
+  try{var km=document.getElementById('kliMod');if(km&&km.style.display==='flex'&&kliCur&&!(document.activeElement&&document.activeElement.id==='kliNm'))kliOpen(kliCur);if(typeof cliListRender==='function')cliListRender()}catch(e){}
   var l=document.getElementById('vList'),s=document.getElementById('vSzuk');
   if(l&&l.style.display!=='none')rndList();
   if(s&&s.style.display!=='none')rndSzuk();
