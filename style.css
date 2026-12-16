@@ -374,3 +374,6 @@ button.act.ib{padding:7px 3px;min-height:50px;font-size:12px}
 .voice-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 10px;padding:12px;border:2px solid #94a3b8;background:#fff;color:#1e3a8a;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
 .voice-all .ic{width:20px;height:20px;margin:0}
 .f-bar #fNos{font-size:12px;padding:9px 2px;white-space:nowrap}
+.g-found{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.g-fr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f1f5f9;border-radius:10px;padding:8px 10px;font-size:14px}
+.g-open{flex:0 0 auto;border:0;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 14px;cursor:pointer}

@@ -186,12 +186,12 @@ function render(text){
   b.appendChild(btn('✖ Anuluj','g-x',closeOv));
   b.appendChild(btn('🎤 Jeszcze raz','g-again',function(){listen()}));
   var noId=false;
-  if(p&&p.ok&&state.mode==='all'&&!p.hasPhone&&!($('phone').value||'').trim()&&!($('cardNo').value||'').trim()){noId=true;res.innerHTML+='<br><span class="g-bad">Brak karty i telefonu — nie da się potem znaleźć zlecenia. Powiedz jeszcze telefon albo zeskanuj kartę.</span>';b.appendChild(btn('Zeskanuj kartę','g-again',function(){closeOv();if(typeof togScan==='function')togScan()}))}
+  if(p&&p.ok&&state.mode==='all'&&!p.searchOnly&&!p.hasPhone&&!($('phone').value||'').trim()&&!($('cardNo').value||'').trim()){noId=true;res.innerHTML+='<br><span class="g-bad">Brak karty i telefonu — nie da się potem znaleźć zlecenia. Powiedz jeszcze telefon albo zeskanuj kartę.</span>';b.appendChild(btn('Zeskanuj kartę','g-again',function(){closeOv();if(typeof togScan==='function')togScan()}))}
   if(p&&p.ok&&!noId){
     if(p.print){
       b.appendChild(btn('Tylko ustaw','g-again',function(){var q=state.parsed;closeOv();q.apply()}));
       b.appendChild(btn('✔ Zatwierdź i drukuj','g-ok',function(){var q=state.parsed;closeOv();q.apply();if(typeof printCards==='function')printCards()}));
-    }else b.appendChild(btn('✔ Zatwierdź','g-ok',function(){var q=state.parsed;if(state.mode==='all'||state.mode==='item'||state.mode==='svc')fixLearn(state.heard,state.text);closeOv();q.apply()}));
+    }else b.appendChild(btn(p.okLabel?'✔ '+p.okLabel:'✔ Zatwierdź','g-ok',function(){var q=state.parsed;if(state.mode==='all'||state.mode==='item'||state.mode==='svc')fixLearn(state.heard,state.text);closeOv();q.apply()}));
   }
 }
 function listen(){
@@ -305,9 +305,42 @@ function numFrom(toks,i){ // liczba cyframi albo słownie od pozycji i -> {v,n} 
   return found?{v:sum,n:n}:null;
 }
 var COLOR={szary:1,szare:1,szara:1,szarego:1,czarny:1,czarne:1,czarna:1,bialy:1,biale:1,biala:1,czerwony:1,czerwone:1,czerwona:1,niebieski:1,niebieskie:1,niebieska:1,granatowy:1,granatowe:1,granatowa:1,zielony:1,zielone:1,zielona:1,zolty:1,zolte:1,zolta:1,brazowy:1,brazowe:1,brazowa:1,beżowy:1,bezowy:1,bezowe:1,bezowa:1,rozowy:1,rozowe:1,rozowa:1,fioletowy:1,fioletowe:1,fioletowa:1,pomaranczowy:1,pomaranczowe:1,pomaranczowa:1,bordowy:1,bordowe:1,bordowa:1,kremowy:1,kremowe:1,kremowa:1,dluga:1,dlugie:1,dlugi:1,krotka:1,krotkie:1,krotki:1,stara:1,stare:1,nowa:1,nowe:1};
+var SRCH={odszukaj:1,znajdz:1,szukaj:1,wyszukaj:1,pokaz:1,zlecenie:1,zlecenia:1,zleceniu:1,klientka:1,klient:1,klienta:1,pani:1,pan:1,nazwisko:1,imie:1,stare:1,stary:1,tego:1,tej:1};
 var PREP={w:1,z:1,ze:1,na:1,do:1,od:1,po:1,bez:1,dla:1,przy:1,o:1,u:1};
 var ZL={zl:1,zlotych:1,zlote:1,zlotego:1,zloty:1,zlotowek:1};
 var FILL={telefon:1,telefonu:1,numer:1,nr:1,cena:1,cene:1,koszt:1,kosztuje:1,razem:1,zadatek:1,zadatku:1,klient:1,klienta:1,za:1,po:1,i:1,oraz:1,plus:1,a:1,jeszcze:1,tez:1,takze:1};
+function stLab(s){return s==='gotowe'?'gotowe':s==='odebrane'?'odebrane':s==='anulowane'?'anulowane':'przyjęte'}
+function findOrders(phone,words){
+  var db=getDB(),out=[],p9=phone?(typeof cliMain==='function'?cliMain(phone):phone):'';
+  var toks=(words||[]).map(function(w){return stem(w)}).filter(function(t){return t&&t.length>=2});
+  Object.keys(db).forEach(function(k){
+    var i=db[k];if(!i||(typeof isVoid==='function'&&isVoid(i)))return;
+    if(p9){if((typeof cliMain==='function'?cliMain(i.phone):i.phone)!==p9)return}
+    else{
+      if(!toks.length)return;
+      var hay=stem([i.cardNo==='Brak nr'?'':i.cardNo,i.phone,typeof cliName==='function'?cliName(i.phone):'',i.desc,i.svc,i.notes].join(' ')).split(' ');
+      for(var x=0;x<toks.length;x++){
+        var t=toks[x],ok=hay.some(function(w){return w&&(w.indexOf(t)===0||(t.length>=4&&score(t,w)>=0.8))});
+        if(!ok)return;
+      }
+    }
+    out.push({k:k,i:i});
+  });
+  var dn=function(i){return typeof dNum==='function'?dNum(ensYr(i.dateIn)):0};
+  out.sort(function(a,b){return(dn(b.i)-dn(a.i))||((b.i.updatedAt||0)-(a.i.updatedAt||0))});
+  return out;
+}
+function foundHtml(f){
+  if(!f.length)return'';
+  var h='<div class="g-found">';
+  f.slice(0,6).forEach(function(o){
+    var i=o.i,nm=(typeof cliName==='function'?cliName(i.phone):'');
+    h+='<div class="g-fr"><div class="g-ft"><b>'+E(i.cardNo&&i.cardNo!=='Brak nr'?i.cardNo:'bez karty')+'</b> · '+E(stLab(i.status))+' · '+E(i.dateIn||'')+'<br>'+E((nm?nm+' · ':'')+(i.desc||'')+(i.svc?' – '+i.svc:''))+'</div><button type="button" class="g-open" data-k="'+E(o.k)+'" onclick="gOpenOrd(this.dataset.k)">Otwórz</button></div>';
+  });
+  if(f.length>6)h+='<div class="g-fr"><small>…i jeszcze '+(f.length-6)+'. Reszta w zakładce Szukaj.</small></div>';
+  return h+'</div>';
+}
+window.gOpenOrd=function(k){closeOv();if(typeof openDet==='function')openDet(k)};
 function parseAll(text){
   var orig=String(text||'').replace(/[,;!?]/g,' ').replace(/(\d)\.(\d)/g,'$1$2').replace(/\.+/g,' ').split(/\s+/).filter(Boolean);
   if(!orig.length)return null;
@@ -318,14 +351,22 @@ function parseAll(text){
   var run=[];
   function flushRun(){
     if(run.length){var d='';run.forEach(function(r){d+=r.d});
-      if(!phone&&d.length>=9&&d.length<=11){phone=d;run.forEach(function(r){used[r.i]=true})}}
+      if(!phone&&d.length>=9&&d.length<=11){phone=d;run.forEach(function(r){used[r.i]=true;(r.more||[]).forEach(function(m){used[m]=true})})}}
     run=[];
   }
   for(i=0;i<low.length;i++){
     var tk=low[i].replace(/^\+/,''),dd=null;
     if(/^\d[\d\-]*$/.test(tk))dd=tk.replace(/-/g,'');
     else if(D1.hasOwnProperty(low[i]))dd=String(D1[low[i]]);
-    if(dd!==null&&(dd.length>=3||run.length||D1.hasOwnProperty(low[i])))run.push({i:i,d:dd});else flushRun();
+    var more=[];
+    if(dd===null&&HUND.hasOwnProperty(low[i])){ // "sześćset jeden" -> 601
+      dd=String(HUND[low[i]]/100);var nx=low[i+1],nx2=low[i+2];
+      if(nx!==undefined&&D2.hasOwnProperty(nx)){var tv=D2[nx];more.push(i+1);if(tv>=20&&tv%10===0&&nx2!==undefined&&D1.hasOwnProperty(nx2)&&D1[nx2]>0){tv+=D1[nx2];more.push(i+2)}dd+=String(tv)}
+      else if(nx!==undefined&&D1.hasOwnProperty(nx)&&D1[nx]>0){dd+='0'+D1[nx];more.push(i+1)}
+      else dd+='00';
+      i+=more.length;
+    }
+    if(dd!==null&&(dd.length>=3||run.length||D1.hasOwnProperty(low[i])))run.push({i:i-more.length,more:more.map(function(m){return m}),d:dd});else flushRun();
   }
   flushRun();
   if(phone.length===11&&phone.indexOf('48')===0)phone=phone.slice(2);
@@ -359,20 +400,34 @@ function parseAll(text){
     if(n3&&ZL[low[i+n3.n]]){price=n3.v;for(var q3=0;q3<n3.n;q3++)used[i+q3]=true;used[i+n3.n]=true}
   }
   // słowo "usługa": to, co po nim, to usługa (nowa, jeśli jej nie ma na liście)
-  var cat=catalogLists(),item=null,svcs=[],notes=[];
+  var cat=catalogLists(),item=null,svcs=[],notes=[],srch=false,qw=[];
   function addSv(name,isNew){if(!svcs.some(function(o){return o.name.toLowerCase()===name.toLowerCase()}))svcs.push({name:name,isNew:isNew})}
+  var CONJ={i:1,oraz:1,plus:1,a:1,tez:1,takze:1};var SKIP={to:1,jest:1,sa:1,bedzie:1,beda:1};
   function stopW(w){return FILL[w]||ZL[w]||/^\d/.test(w)||/^(cena|cene|kosztuje|razem|koszt|zadat|zaliczk)/.test(w)}
   for(i=0;i<low.length;i++){
     if(used[i]||!/^uslug(a|i|e)$/.test(low[i]))continue;
     used[i]=true;var seg=[];
-    for(j=i+1;j<low.length&&!used[j]&&!stopW(low[j])&&!/^uslug/.test(low[j]);j++){seg.push(orig[j]);used[j]=true}
-    if(seg.length){
-      var sm=matchOne(seg.join(' '),cat.uslugi);
-      if(sm&&sm.score>=0.8)addSv(sm.item.n,false);else addSv(cap(seg.join(' ').toLowerCase()),true);
-    }
+    for(j=i+1;j<low.length&&!used[j]&&(!stopW(low[j])||CONJ[low[j]])&&!/^uslug/.test(low[j]);j++){seg.push({w:orig[j],l:low[j]});used[j]=true}
+    // wnętrze: usuń "to/jest", rozdziel po "i/oraz", dopasuj do listy usług, resztę zbierz w nowe usługi
+    var grp=[],cur=[];
+    seg.forEach(function(t){if(CONJ[t.l]||SKIP[t.l]){if(cur.length)grp.push(cur);cur=[]}else cur.push(t.w)});
+    if(cur.length)grp.push(cur);
+    grp.forEach(function(g){
+      var st=g.map(stem),p=0,pend=[];
+      function flush(){if(pend.length){addSv(cap(pend.join(' ').toLowerCase()),true);pend=[]}}
+      while(p<g.length){
+        var h2=null;
+        for(var ln=Math.min(3,g.length-p);ln>=1&&!h2;ln--){
+          var m2=matchOne(st.slice(p,p+ln).join(' '),cat.uslugi);
+          if(m2&&m2.score>=(ln===1?0.8:0.95))h2={name:m2.item.n,len:ln};
+        }
+        if(h2){flush();addSv(h2.name,false);p+=h2.len}else{pend.push(g[p]);p++}
+      }
+      flush();
+    });
   }
   // reszta: rzecz z listy, usługi z listy, a co zostanie -> opis rzeczy
-  var rest=[];for(i=0;i<orig.length;i++){if(!used[i]&&!stopW(low[i]))rest.push(orig[i])}
+  var rest=[];for(i=0;i<orig.length;i++){if(!used[i]&&!stopW(low[i])&&!SKIP[low[i]])rest.push(orig[i])}
   if(rest.length){
     var stems=rest.map(stem),n=rest.length,k,sv=new Array(n),rz=new Array(n);
     k=0;
@@ -395,17 +450,35 @@ function parseAll(text){
         if(mm&&mm.score>=(l2===1?0.8:0.95)){item=mm.item.n;for(var u=0;u<l2;u++)rz[k+u]=true}
       }
     }
-    if(!item){ // rzecz spoza listy: pierwsze słowo, które nie jest kolorem ani przyimkiem
+    var force=low.some(function(w){return/^(odszukaj|znajdz|szukaj|wyszukaj|pokaz)/.test(w)});
+    srch=force||(!item&&!svcs.length&&price===null&&dep===null);
+    if(srch){
+      item=null;svcs=[];
+      rest.forEach(function(w){if(!SRCH[P(w)])qw.push(w)});
+    }
+    if(!item&&!srch){ // rzecz spoza listy: pierwsze słowo, które nie jest kolorem ani przyimkiem
       for(k=0;k<n;k++){
         if(sv[k])continue;
         if(!COLOR[stems[k]]&&!PREP[stems[k]]&&stems[k].length>2){item=cap(rest[k].toLowerCase());rz[k]=true;break}
       }
     }
-    for(k=0;k<n;k++){if(!sv[k]&&!rz[k])notes.push(rest[k])}
+    if(!srch)for(k=0;k<n;k++){if(!sv[k]&&!rz[k])notes.push(rest[k])}
   }
   var noteTxt=notes.join(' ').toLowerCase();
-  if(!item&&!svcs.length&&!noteTxt&&price===null&&dep===null&&!phone)return null;
+  if(!srch&&!item&&!svcs.length&&price===null&&dep===null&&!notes.length)srch=true;
+  if(!item&&!svcs.length&&!noteTxt&&price===null&&dep===null&&!phone&&!qw.length)return null;
   var h=[];
+  if(srch){
+    var fnd=findOrders(phone,qw);
+    var nameQ=phone?'':qw.join(' ');
+    if(phone){var g0=phone.replace(/(\d{3})(?=\d)/g,'$1 ');h.push('Telefon: <b>'+E(g0)+'</b>'+(phone.length!==9?' <span class="g-bad">(jest '+phone.length+' cyfr, powinno być 9)</span>':''))}
+    if(nameQ)h.push('Szukam: <b>'+E(nameQ)+'</b>');
+    h.push(fnd.length?('Znalazłem '+fnd.length+(fnd.length===1?' zlecenie':' zleceń')+':'):'<span class="g-bad">Nic nie znalazłem.</span> Możesz założyć nowe zlecenie.');
+    return{ok:true,searchOnly:true,hasPhone:!!phone,okLabel:'Nowe zlecenie',html:h.join('<br>')+foundHtml(fnd),apply:function(){
+      if(phone){var ph=$('phone');ph.value=phone;if(typeof chkClient==='function')chkClient()}
+      else if(nameQ){var cn=$('cname');if(cn){cn.value=cap(nameQ.toLowerCase());try{cn.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}}
+    }};
+  }
   if(item)h.push('Rzecz: <b>'+E(item)+'</b>');
   if(noteTxt)h.push('Opis rzeczy: <b>'+E(noteTxt)+'</b>');
   if(svcs.length)h.push('Usługi: '+svcs.map(function(o){return'<b>'+E(o.name)+'</b>'+(o.isNew?' <small>(nowa)</small>':'')}).join(', '));
@@ -413,7 +486,9 @@ function parseAll(text){
   if(dep!==null){var due=price!==null?(price-dep):null;h.push('Zadatek: <b>'+dep+' zł</b>'+(due!==null?(due>=0?' <small>(do dopłaty '+due+' zł)</small>':' <span class="g-bad">(większy niż cena!)</span>'):''))}
   if(phone){var g=phone.replace(/(\d{3})(?=\d)/g,'$1 ');h.push('Telefon: <b>'+E(g)+'</b>'+(phone.length!==9?' <span class="g-bad">(jest '+phone.length+' cyfr, powinno być 9)</span>':''))}
   h.push('<small>Czego nie usłyszałem, zostaje w formularzu bez zmian.</small>');
-  return{ok:true,hasPhone:!!phone,html:h.join('<br>'),apply:function(){
+  var fnd2=phone?findOrders(phone,[]):[];
+  var extra=fnd2.length?'<br>Ten klient ma już '+fnd2.length+(fnd2.length===1?' zlecenie:':' zleceń:')+foundHtml(fnd2):'';
+  return{ok:true,hasPhone:!!phone,html:h.join('<br>')+extra,apply:function(){
     if(item)setDesc(item);
     if(noteTxt){var ne=$('notes');if(ne&&ne.value.toLowerCase().indexOf(noteTxt)<0)ne.value=(ne.value?ne.value+', ':'')+noteTxt}
     svcs.forEach(function(o){if(typeof addSvc==='function')addSvc(o.name)});
