@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['szukaj.js']='1216-B';
+(window.__v=window.__v||{})['szukaj.js']='1216-C';
 // Zakładka „Szukaj”: tekst + zakres dat + status
 var szSt='all';
 function szPlain(s){return String(s==null?'':s).toLowerCase().replace(/ą/g,'a').replace(/ć/g,'c').replace(/ę/g,'e').replace(/ł/g,'l').replace(/ń/g,'n').replace(/ó/g,'o').replace(/ś/g,'s').replace(/[źż]/g,'z')}
@@ -8,7 +8,8 @@ function dNum(s){ // 'dd.mm.rrrr' -> rrrrmmdd
 }
 function isoNum(v){var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?parseInt(m[1],10)*10000+parseInt(m[2],10)*100+parseInt(m[3],10):0}
 function isoOf(d){var p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
-function szStatus(s){szSt=s;['szAll','szAct','szRdy','szPck'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.classList.toggle('active',['all','active','ready','picked'][i]===s)});rndSzuk()}
+function szTs(d){var m=String(d||'').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0}
+function szStatus(s){szSt=s;['szAll','szAct','szRdy','szPck','szOld'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.classList.toggle('active',['all','active','ready','picked','old'][i]===s)});rndSzuk()}
 function szRange(kind){
   var t=new Date(),f=new Date(),to=new Date();
   if(kind==='week'){var wd=(t.getDay()+6)%7;f.setDate(t.getDate()-wd)}
@@ -25,6 +26,7 @@ function szFiltered(){
     if(isVoid(i))return false;
     if(szSt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;
     if(szSt==='ready'&&i.status!=='gotowe')return false;
+    if(szSt==='old'){if(i.status!=='przyjeto'&&i.status!=='gotowe')return false;var bs=(i.status==='gotowe'&&i.readyAt)?i.readyAt:szTs(ensYr(i.dateIn));if(!bs||(Date.now()-bs)<60*86400000)return false}
     if(szSt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;
     if(f||t){var d=dNum(ensYr(i.dateIn));if(!d)return false;if(f&&d<f)return false;if(t&&d>t)return false}
     if(toks.length){

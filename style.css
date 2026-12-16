@@ -339,7 +339,7 @@ button.act:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
 .f-links{margin-top:6px;border-top:0;padding-top:4px}
 .f-icons .ic-pln{width:36px;height:24px}
 
-/* 1216-B: wariant C przyciskow, pasek zapisu, Dzis, zadatek, pasek statusu */
+/* 1216-C: wariant C przyciskow, pasek zapisu, Dzis, zadatek, pasek statusu */
 .ib{gap:1px}
 .ib>i .ic{width:18px;height:18px;stroke-width:2.6;margin:0 auto}
 .oc-b{font-size:11px;min-height:50px;padding:5px 2px 4px}
@@ -365,7 +365,7 @@ button.act.ib{padding:7px 3px;min-height:50px;font-size:12px}
 .o-card.picked{border-left-color:#94a3b8}
 .o-card.canceled{border-left-color:#ef4444}
 
-/* 1216-B */
+/* 1216-C */
 .f-bar{flex-wrap:wrap;overflow:visible}
 .f-bar .f-pill{flex:1 1 0;min-width:0;font-size:13px;padding:9px 4px}
 .f-bar #fNos{flex:2 1 0}
@@ -377,7 +377,7 @@ button.act.ib{padding:7px 3px;min-height:50px;font-size:12px}
 .g-found{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
 .g-fr{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f1f5f9;border-radius:10px;padding:8px 10px;font-size:14px}
 .g-open{flex:0 0 auto;border:0;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 14px;cursor:pointer}
-/* 1216-B: pasek postępu */
+/* 1216-C: pasek postępu */
 .pg{display:flex;gap:6px;margin:2px 0 6px}
 .pg-s{flex:1;min-width:0;text-align:center;padding:10px 0 4px;-webkit-tap-highlight-color:transparent}
 .pg-s i{display:block;height:8px;border-radius:5px;background:#e5e7eb;margin-bottom:4px}
@@ -399,3 +399,5 @@ button.act.ib{padding:7px 3px;min-height:50px;font-size:12px}
 .oc-a .oc-b{flex:1}
 @media(max-width:345px){.pg{gap:4px}.pg-s span{font-size:10px}}
 .cl-split{display:block;width:100%;margin-top:8px;padding:10px;border:1.5px dashed #94a3b8;background:#fff;color:#475569;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.det-cp{background:#fff7ed!important;border-color:#fdba74!important}
+.ui-b{white-space:pre-line}

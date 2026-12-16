@@ -106,6 +106,8 @@
       <button class="f-pill" id="szAct" onclick="szStatus('active')">Przyjęte</button>
       <button class="f-pill" id="szRdy" onclick="szStatus('ready')">Gotowe</button>
       <button class="f-pill" id="szPck" onclick="szStatus('picked')">Odebrane</button>
+      <div class="f-br"></div>
+      <button class="f-pill" id="szOld" onclick="szStatus('old')">Leży ponad 60 dni</button>
     </div>
     <div class="sz-info" id="szInfo"></div>
     <div class="o-list" id="szList"></div>
@@ -154,7 +156,7 @@
     <button type="button" class="set-b" onclick="closeSet();repairApp()">🔧 Napraw aplikację<small>czyści pamięć podręczną; zleceń nie rusza</small></button>
     <button type="button" class="set-b" onclick="voiceFixClear()">🧹 Wyczyść zapamiętane poprawki głosu</button>
     <div class="m-btns"><button class="act blue" onclick="closeSet()">Zamknij</button></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1216-B</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1216-C</div>
   </div>
 </div>
 <div class="m-bg" id="numMod">
@@ -204,7 +206,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1216-B</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1216-C</div>
 <script>
 // pasek błędów: pokazuje WSZYSTKIE błędy ze startu (także plik, który się nie wczytał albo ma błąd składni)
 window.__errs=[];

@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['orders.js']='1216-B';
+(window.__v=window.__v||{})['orders.js']='1216-C';
 function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
@@ -141,7 +141,7 @@ function procOrd(act,force){
     askYN('Wysłać klientowi SMS, że zlecenie'+(cn?' '+cn:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){procOrd(act,true)},'Wyślij SMS');return}
   var isNew=!pv.cardNo&&!pv.phone,upd=!!(act==='sms_in'&&(pv.smsInSent||pv.smsInfo==='✉️ SMS Przyjęto'));
   var rdy=(act==='sms_out')||(act!=='sms_in'&&pv.status==='gotowe'),nst=act==='sms_in'?'przyjeto':(rdy?'gotowe':(pv.status||'przyjeto')),slg=pv.smsInfo||'📵 Bez SMS';
-  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:Boolean(pv.smsInSent),smsOutSent:Boolean(pv.smsOutSent),smsInAt:pv.smsInAt||0,smsOutAt:pv.smsOutAt||0,readyAt:nst==='gotowe'?((pv.status==='gotowe'&&pv.readyAt)||Date.now()):0,timeIn:pv.timeIn||((pv.cardNo||pv.phone)?'':nowHM()),outAt:pv.outAt||0,payOut:pv.payOut||'',extra:pv.extra||{},updatedAt:Date.now()};
+  var rec={cardNo:cn||pv.cardNo||'Brak nr',phone:ph||pv.phone||'',dateIn:di||ensYr(pv.dateIn)||'',dateOut:doU||ensYr(pv.dateOut)||'',price:pr,deposit:dp,desc:ds,svc:sv,notes:nt,status:nst,smsInfo:slg,smsInSent:Boolean(pv.smsInSent),smsOutSent:Boolean(pv.smsOutSent),smsInAt:pv.smsInAt||0,smsOutAt:pv.smsOutAt||0,readyAt:nst==='gotowe'?((pv.status==='gotowe'&&pv.readyAt)||Date.now()):0,timeIn:pv.timeIn||((pv.cardNo||pv.phone)?'':nowHM()),outAt:pv.outAt||0,payOut:pv.payOut||'',extra:priceExtra(pv,pr),updatedAt:Date.now()};
   var archOld=arch?db[arch]:null;
   db[k]=rec;saveDB(db);
   if(rec.phone&&cnm)saveClientName(rec.phone,cnm);
@@ -150,8 +150,8 @@ function procOrd(act,force){
   if(isNew)useCat(ds,selSvc.slice());
   loadRec(k,rec);updCnt();refUrg();if(typeof focusCard==='function')focusCard(true);
   if(act==='no_sms'){toastSaved(k,undoSnap,arch);return}
-  smsAsk(k,act==='sms_in'?'in':'out');
-  window.location.href='sms:'+ph+'?body='+encodeURIComponent(buildSms(act==='sms_in'?'in':'out',rec,upd));
+  var goSms=function(){smsAsk(k,act==='sms_in'?'in':'out');window.location.href='sms:'+ph+'?body='+encodeURIComponent(buildSms(act==='sms_in'?'in':'out',rec,upd))};
+  phGuard(ph,goSms);
 }
 function setFlt(f){curFlt=f;['fAll','fUrg','fAct','fRdy','fPck','fNos'].forEach(function(id,i){document.getElementById(id).classList.toggle('active',['all','urgent','active','ready','picked','nosms'][i]===f)});rndList()}
 function rndList(){
@@ -227,13 +227,33 @@ function pgTap(k,s){
 function qIn(k,force){
   var i=getDB()[k];if(!i||!i.phone)return;
   if(!force&&(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')){askYN('SMS „przyjęto” już wysłano. Wysłać ponownie z aktualnymi kwotami?',function(){qIn(k,true)},'Wyślij ponownie');return}
-  smsAsk(k,'in');window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('in',i,!!(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')));
+  phGuard(i.phone,function(){smsAsk(k,'in');window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('in',i,!!(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')))});
 }
 function mkCall(k){var i=getDB()[k];if(i&&i.status==='gotowe')smsAsk(k,'call')}
 function mkRdy0(k){setStatus(k,'gotowe')}
 function mkPck(k){pickAsk(k,function(){setStatus(k,'odebrane')})}
 function qRdy(k,force){var db=getDB(),i=db[k];if(!i||!i.phone)return;if(!force&&(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))){askYN('SMS „gotowe” już wysłano. Wysłać ponownie?',function(){qRdy(k,true)},'Wyślij ponownie');return}if(!force){var rc=i.updatedAt&&(Date.now()-i.updatedAt)<600000;askYN('Wysłać klientowi SMS, że zlecenie'+(i.cardNo&&i.cardNo!=='Brak nr'?' '+i.cardNo:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){qRdy(k,true)},'Wyślij SMS');return}
-var b=i.updatedAt||0;if(i.status!=='gotowe')i.readyAt=Date.now();i.status='gotowe';i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k}),base:b});rndAll();if(ldKey===k)refreshStatusUI(k);smsAsk(k,'out');window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('out',i))}
+if(!phIsOk(i.phone)){phGuard(i.phone,function(){qRdy(k,true)});return}var b=i.updatedAt||0;if(i.status!=='gotowe')i.readyAt=Date.now();i.status='gotowe';i.dateIn=ensYr(i.dateIn);i.dateOut=ensYr(i.dateOut);i.updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},i,{key:k}),base:b});rndAll();if(ldKey===k)refreshStatusUI(k);smsAsk(k,'out');window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('out',i))}
+function priceExtra(pv,pr){
+  var x=pv.extra||{},a=numVal(pv.price),b=numVal(pr);
+  if((pv.cardNo||pv.phone)&&String(pv.price||'')!==''&&a!==b){x=Object.assign({},x);x.priceLog=(x.priceLog||[]).concat([{t:Date.now(),from:a,to:b}])}
+  return x;
+}
+// ---- pytanie o numer przed pierwszym SMS-em na nowy numer ----
+function phOkList(){try{return JSON.parse(localStorage.getItem('pracownia_ph_ok')||'[]')||[]}catch(e){return[]}}
+function phIsOk(ph){
+  try{if(localStorage.getItem('pracownia_ph_off')==='1')return true}catch(e){}
+  var p=ph9(ph);if(p.length<9)return true;
+  if(phOkList().indexOf(p)>-1)return true;
+  return Object.values(getDB()).some(function(o){return ph9(o.phone)===p&&(o.smsInSent||o.smsOutSent)});
+}
+function phGuard(ph,go){
+  if(phIsOk(ph)){go();return}
+  var p=ph9(ph);
+  uiShow('x',[{label:'Tak, wyślij SMS',cls:'ui-yes',fn:function(){var l=phOkList();l.push(p);try{localStorage.setItem('pracownia_ph_ok',JSON.stringify(l.slice(-500)))}catch(e){}go()}},{label:'Popraw numer',cls:'ui-no'}]);
+  var t=document.getElementById('uiTxt');
+  if(t)t.innerHTML='<b>Czy to na pewno ten numer?</b><div style="font-size:36px;font-weight:900;letter-spacing:1px;margin:12px 0 4px;color:#0f172a">'+esc(cliFmt(p))+'</div><div style="font-size:13px;color:#64748b">Pierwszy SMS na ten numer.<br>Sprawdź cyfry z klientem.</div>';
+}
 function formDirty(){
   var g=function(id){return document.getElementById(id).value.trim()},sv=ldKey?getDB()[ldKey]:null,dg=function(x){return String(x||'').replace(/\D/g,'')};
   if(sv)return dg(sv.phone)!==dg(g('phone'))||String(sv.desc||'').trim()!==g('desc')||String(sv.notes||'').trim()!==g('notes')||String(sv.price||'').trim()!==g('price')||String(sv.deposit||'').trim()!==g('deposit');
@@ -313,6 +333,8 @@ function openDet(k){
   var stl=can?'❌ ANULOWANE':out?'🤝 ODEBRANE':i.status==='gotowe'?'✅ GOTOWE':'📥 PRZYJĘTE',ek=esc(k);
   var h='<div class="det-h"><div><div class="det-n">'+esc((i.cardNo&&i.cardNo!=='Brak nr')?i.cardNo:'Brak numeru')+(x.fix?' <small class="fix-tag">🔁 Poprawka '+x.fix+'</small>':'')+'</div>'+(nm?'<div class="det-nm">👤 '+esc(nm)+'</div>':'')+(i.phone?'<div class="det-ph">'+ico('phone','s')+' '+esc(i.phone)+'</div>':'')+'</div><span class="det-st '+(can?'canceled':out?'picked':i.status==='gotowe'?'ready':'new')+'">'+stl+'</span></div>';
   if(arch)h+='<div class="det-sec det-note"><div class="det-v">📁 To zamknięta, wcześniejsza runda tego zlecenia (nie zmienia się).</div></div>';
+  if(x.priceLog&&x.priceLog.length)h+='<div class="det-sec det-cp"><div class="det-l">💰 Zmiany ceny</div><div class="det-v">'+x.priceLog.map(function(l){return esc(l.from+' → '+l.to+' zł')+' <small>· '+esc(fmtHM(l.t))+'</small>'}).join('<br>')+'</div></div>';
+  if(out&&x.pickBy==='other')h+='<div class="det-sec"><div class="det-l">🤝 Odbiór</div><div class="det-v">odebrała inna osoba</div></div>';
   if(x.fix)h+='<div class="det-sec det-fix"><div class="det-l">🔁 Poprawka '+x.fix+' — co poprawiamy</div><div class="det-v">'+esc(x.fixWhat||'—')+'</div><div class="det-l" style="margin-top:4px">dotyczy zlecenia z '+esc(x.fixFromIn||'—')+'</div></div>';
   h+='<div class="det-sec"><div class="det-l">Rzecz</div><div class="det-v">'+esc(i.desc||'—')+'</div></div>';
   if(i.notes)h+='<div class="det-sec det-note"><div class="det-l">📝 Opis rzeczy (tylko dla mnie)</div><div class="det-v">'+esc(i.notes)+'</div></div>';
@@ -364,7 +386,7 @@ function openDet(k){
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}
 try{updSmsB(null)}catch(e){}
 
-// ---- 1216-B: data „Dziś”, przyciski zadatku
+// ---- 1216-C: data „Dziś”, przyciski zadatku
 var dtForce=false;
 function dtCmp(){try{var i=document.getElementById('dateIn'),c=document.getElementById('dtCmp');if(!i||!c)return;var today=fmtPL(new Date()),v=ensYr((i.value||'').trim());var comp=(!dtForce&&document.activeElement!==i&&v===today);c.style.display=comp?'flex':'none';i.style.display=comp?'none':'';if(comp)document.getElementById('dtCmpT').textContent='Dziś, '+today}catch(e){}}
 function dtChg(){dtForce=true;var i=document.getElementById('dateIn');i.style.display='';document.getElementById('dtCmp').style.display='none';i.focus()}

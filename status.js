@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['status.js']='1216-B';
+(window.__v=window.__v||{})['status.js']='1216-C';
 // Pole statusu zlecenia (przyjęte / gotowe / odebrane, opłacone, znaczniki SMS), szybkie wydawanie i „Cofnij”
 function cloneRec(r){return JSON.parse(JSON.stringify(r||{}))}
 function p2(n){return String(n).padStart(2,'0')}
@@ -73,8 +73,15 @@ function issueDo(k){
 function pickAsk(k,fn){
   var i=getDB()[k];if(!i)return;
   var due=calcDue(i.price,i.deposit)||0,nr=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
-  if(due>0)askYN('Klient dopłaca '+due+' zł i odbiera zlecenie'+nr+'?',fn,'Tak, przyjęto '+due+' zł');
-  else askYN('Wydać klientowi zlecenie'+nr+'?'+(numVal(i.price)>0?'\n\n✓ Opłacone w całości':''),fn,'Tak, wydaj');
+  var other=function(){fn();mutRec(k,function(r){r.extra=Object.assign({},r.extra||{},{pickBy:'other'})})};
+  if(due>0)uiShow('Klient dopłaca '+due+' zł.\nWydać zlecenie'+nr+'?',[
+    {label:'Przyjęto '+due+' zł\nodbiera klient',cls:'ui-yes',fn:fn},
+    {label:'Przyjęto '+due+' zł\nodebrała inna osoba',cls:'ui-yes',fn:other},
+    {label:'Wróć',cls:'ui-no'}]);
+  else uiShow('Wydać zlecenie'+nr+'?'+(numVal(i.price)>0?'\n\n✓ Opłacone w całości':''),[
+    {label:'Wydaj klientowi',cls:'ui-yes',fn:fn},
+    {label:'Wydaj innej osobie',cls:'ui-yes',fn:other},
+    {label:'Wróć',cls:'ui-no'}]);
 }
 function pillStatus(k,s){
   var i=getDB()[k],was=i&&i.status;

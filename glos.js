@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']='1216-B';
+(window.__v=window.__v||{})['glos.js']='1216-C';
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -289,7 +289,7 @@ MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
 MODES.search={title:'Szukaj'};
 MODES.fix={title:'Co poprawiamy?',parse:function(t){var v=cap(t);return v?{ok:true,html:'Poprawka: <b>'+E(v)+'</b>',apply:function(){var el=$('fixWhat');el.value=(el.value?el.value+' ':'')+v}}:null}};
 
-// ---------- 1216-B: całe zlecenie jednym zdaniem + zapamiętywanie poprawek ----------
+// ---------- 1216-C: całe zlecenie jednym zdaniem + zapamiętywanie poprawek ----------
 var HUND={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900};
 function numFrom(toks,i){ // liczba cyframi albo słownie od pozycji i -> {v,n} albo null
   var t=toks[i];if(t==null)return null;
@@ -308,7 +308,7 @@ var COLOR={szary:1,szare:1,szara:1,szarego:1,czarny:1,czarne:1,czarna:1,bialy:1,
 var SRCH={odszukaj:1,znajdz:1,szukaj:1,wyszukaj:1,pokaz:1,zlecenie:1,zlecenia:1,zleceniu:1,klientka:1,klient:1,klienta:1,pani:1,pan:1,nazwisko:1,imie:1,stare:1,stary:1,tego:1,tej:1};
 var PREP={w:1,z:1,ze:1,na:1,do:1,od:1,po:1,bez:1,dla:1,przy:1,o:1,u:1};
 var ZL={zl:1,zlotych:1,zlote:1,zlotego:1,zloty:1,zlotowek:1};
-var FILL={telefon:1,telefonu:1,numer:1,nr:1,cena:1,cene:1,koszt:1,kosztuje:1,razem:1,zadatek:1,zadatku:1,klient:1,klienta:1,za:1,po:1,i:1,oraz:1,plus:1,a:1,jeszcze:1,tez:1,takze:1};
+var FILL={nowa:1,nowe:1,nowy:1,telefon:1,telefonu:1,numer:1,nr:1,cena:1,cene:1,koszt:1,kosztuje:1,razem:1,zadatek:1,zadatku:1,klient:1,klienta:1,za:1,po:1,i:1,oraz:1,plus:1,a:1,jeszcze:1,tez:1,takze:1};
 function stLab(s){return s==='gotowe'?'gotowe':s==='odebrane'?'odebrane':s==='anulowane'?'anulowane':'przyjęte'}
 function findOrders(phone,words){
   var db=getDB(),out=[],p9=phone?(typeof cliMain==='function'?cliMain(phone):phone):'';
@@ -370,6 +370,7 @@ function parseAll(text){
   }
   flushRun();
   if(phone.length===11&&phone.indexOf('48')===0)phone=phone.slice(2);
+  var delta=low.some(function(w){return /^(dolicz|dodatkow)/.test(w)});
   // zadatek: liczba po słowie "zadatek"
   for(i=0;i<low.length;i++){
     if(used[i])continue;
@@ -403,7 +404,7 @@ function parseAll(text){
   var cat=catalogLists(),item=null,svcs=[],notes=[],srch=false,qw=[];
   function addSv(name,isNew){if(!svcs.some(function(o){return o.name.toLowerCase()===name.toLowerCase()}))svcs.push({name:name,isNew:isNew})}
   var CONJ={i:1,oraz:1,plus:1,a:1,tez:1,takze:1};var SKIP={to:1,jest:1,sa:1,bedzie:1,beda:1};
-  function stopW(w){return FILL[w]||ZL[w]||/^\d/.test(w)||/^(cena|cene|kosztuje|razem|koszt|zadat|zaliczk)/.test(w)}
+  function stopW(w){return /^(dolicz|dodatkow)/.test(w)||FILL[w]||ZL[w]||/^\d/.test(w)||/^(cena|cene|kosztuje|razem|koszt|zadat|zaliczk)/.test(w)}
   for(i=0;i<low.length;i++){
     if(used[i]||!/^uslug(a|i|e)$/.test(low[i]))continue;
     used[i]=true;var seg=[];
@@ -486,6 +487,13 @@ function parseAll(text){
   if(dep!==null){var due=price!==null?(price-dep):null;h.push('Zadatek: <b>'+dep+' zł</b>'+(due!==null?(due>=0?' <small>(do dopłaty '+due+' zł)</small>':' <span class="g-bad">(większy niż cena!)</span>'):''))}
   if(phone){var g=phone.replace(/(\d{3})(?=\d)/g,'$1 ');h.push('Telefon: <b>'+E(g)+'</b>'+(phone.length!==9?' <span class="g-bad">(jest '+phone.length+' cyfr, powinno być 9)</span>':''))}
   h.push('<small>Czego nie usłyszałem, zostaje w formularzu bez zmian.</small>');
+  if(delta&&price!==null){
+    var base=parseFloat(String(($('price')&&$('price').value)||'0').replace(',','.'))||0;
+    var np=base+price;
+    h=h.map(function(x){return/^Cena:/.test(x)?'Cena: <b>'+base+' → '+np+' zł</b> <small>(doliczono '+price+' zł)</small>':x});
+    if(dep===null)h.push('Do dopłaty: <b>'+(np-(parseFloat(($('deposit')&&$('deposit').value)||'0')||0))+' zł</b>');
+    price=np;
+  }
   var fnd2=phone?findOrders(phone,[]):[];
   var extra=fnd2.length?'<br>Ten klient ma już '+fnd2.length+(fnd2.length===1?' zlecenie:':' zleceń:')+foundHtml(fnd2):'';
   return{ok:true,hasPhone:!!phone,html:h.join('<br>')+extra,apply:function(){
