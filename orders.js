@@ -183,7 +183,7 @@ function cardHtml(i){
       ((pck||can)?'':'<button class="oc-b oc-del ib" data-k="'+k+'" onclick="cancelOrd(this.dataset.k)"><i>'+ico('x')+'</i>Anuluj</button>')+'</div>';
     return'<div class="o-card '+cc+'">'+'<div class="oc-body" data-k="'+k+'" onclick="openDet(this.dataset.k)">'+
       '<div class="oc-t"><span class="oc-n">'+esc(i.cardNo||'Brak nr')+(i.extra&&i.extra.fix?' <small class="fix-tag">🔁 Poprawka '+i.extra.fix+'</small>':'')+(String(i.key).indexOf('~')>-1?' <small class="fix-tag old">📁 wcześniejsza runda</small>':'')+'</span><span class="oc-s">'+st+'</span></div>'+((pck||i.timeIn)?'<div class="oc-hm">'+inOutLine(i)+'</div>':'')+
-      (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':'')+
+      (cliName(i.phone)?'<div class="oc-nm">👤 '+esc(cliName(i.phone))+'</div>':(i.extra&&i.extra.prevPhone?'<div class="oc-nm">👤 '+esc(i.extra.prevName||'')+' <small>(dawny numer '+esc(cliFmt(i.extra.prevPhone))+')</small></div>':''))+
       '<div class="oc-row"><b>'+esc(i.desc||'Zlecenie krawieckie')+'</b><span>'+(i.phone?''+ico('phone','s')+' '+esc(i.phone):'')+'</span></div>'+
       (i.svc?'<div class="oc-svc">🧵 '+esc(i.svc)+'</div>':'')+
       (i.notes?'<div class="oc-no">📝 '+esc(i.notes)+'</div>':'')+

@@ -398,3 +398,4 @@ button.act.ib{padding:7px 3px;min-height:50px;font-size:12px}
 .oc-pay .oc-due{width:100%;text-align:right}
 .oc-a .oc-b{flex:1}
 @media(max-width:345px){.pg{gap:4px}.pg-s span{font-size:10px}}
+.cl-split{display:block;width:100%;margin-top:8px;padding:10px;border:1.5px dashed #94a3b8;background:#fff;color:#475569;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}

@@ -28,7 +28,7 @@ function szFiltered(){
     if(szSt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;
     if(f||t){var d=dNum(ensYr(i.dateIn));if(!d)return false;if(f&&d<f)return false;if(t&&d>t)return false}
     if(toks.length){
-      var hay=szPlain([i.cardNo,i.phone,cliName(i.phone),i.desc,i.svc,i.notes].join(' '));
+      var hay=szPlain([i.cardNo,i.phone,cliName(i.phone),i.desc,i.svc,i.notes,i.extra&&i.extra.prevPhone,i.extra&&i.extra.prevName].join(' '));
       for(var x=0;x<toks.length;x++){if(hay.indexOf(toks[x])===-1)return false}
     }
     return true;

@@ -318,7 +318,7 @@ function findOrders(phone,words){
     if(p9){if((typeof cliMain==='function'?cliMain(i.phone):i.phone)!==p9)return}
     else{
       if(!toks.length)return;
-      var hay=stem([i.cardNo==='Brak nr'?'':i.cardNo,i.phone,typeof cliName==='function'?cliName(i.phone):'',i.desc,i.svc,i.notes].join(' ')).split(' ');
+      var hay=stem([i.cardNo==='Brak nr'?'':i.cardNo,i.phone,typeof cliName==='function'?cliName(i.phone):'',i.desc,i.svc,i.notes,i.extra&&i.extra.prevPhone,i.extra&&i.extra.prevName].join(' ')).split(' ');
       for(var x=0;x<toks.length;x++){
         var t=toks[x],ok=hay.some(function(w){return w&&(w.indexOf(t)===0||(t.length>=4&&score(t,w)>=0.8))});
         if(!ok)return;

@@ -36,7 +36,50 @@ function cliListRender(){
   var g=cliSort(others),h='<div class="cl-h"><span>🙂 <b>Klient wraca</b> — to jego '+(real+1)+'. zlecenie'+(nums.length>1?'<br><small>'+ico('phone','s')+' jego numery: '+nums.map(cliFmt).join(', ')+'</small>':'')+'</span><button type="button" class="k-btn" onclick="openClient()">Kartoteka</button></div>';
   h+=g.act.length?'<div class="cl-t">W toku ('+g.act.length+')</div>'+g.act.map(cliRowHtml).join(''):'<div class="cl-t">Nic nie jest teraz w toku</div>';
   if(g.cl.length)h+='<div class="cl-more" onclick="cliToggle()">Wcześniejsze ('+g.cl.length+') '+(cliMore?'▴':'▾')+'</div>'+(cliMore?g.cl.map(cliRowHtml).join(''):'');
+  if(!ldKey)h+='<button type="button" class="cl-split" onclick="cliSplitAsk()">To inny klient — numer ma nowego właściciela</button>';
   el.innerHTML=h;el.style.display='block';
+}
+// numer przeszedł na nowego właściciela: stare zlecenia odłączamy od numeru (zostają w bazie, do znalezienia w Szukaj)
+function cliSplitAsk(){
+  var ph=ph9(document.getElementById('phone').value);if(ph.length<9)return;
+  var nm=cliName(ph),olds=Object.entries(getDB()).filter(function(e){return ph9(e[1].phone)===ph}),act=olds.filter(function(e){return e[1].status==='przyjeto'||e[1].status==='gotowe'}).length;
+  askYN('Numer '+cliFmt(ph)+' należał do: '+(nm||'(bez imienia)')+' ('+olds.length+' '+plZl(olds.length)+').\n\nTo teraz inny klient?\nStare zlecenia zostają w bazie (znajdziesz je w Szukaj po karcie, nazwisku albo rzeczy), ale przestają być przypisane do tego numeru.'+(act?'\n\n⚠️ '+act+' z nich jest jeszcze w toku — zostanie bez telefonu.':''),function(){cliSplit(ph)},'Tak, inny klient');
+}
+function cliSplit(ph){
+  var db=getDB(),names=cliMap(),am=cliAltsMap(),oldName=names[ph]||'',main=cliMain(ph);
+  var snap={orders:{},names:JSON.parse(JSON.stringify(names)),alts:JSON.parse(JSON.stringify(am))},now=Date.now(),touched=[];
+  Object.keys(db).forEach(function(k){
+    var i=db[k];if(ph9(i.phone)!==ph)return;
+    snap.orders[k]=JSON.parse(JSON.stringify(i));
+    i.extra=Object.assign({},i.extra||{},{prevPhone:ph,prevName:oldName||(names[main]||'')});
+    i.phone='';i.updatedAt=now;touched.push(k);
+  });
+  // numer w kartotece: odłącz od starego klienta
+  if(main!==ph){
+    var l=parseAlts(am[main]).filter(function(a){return a.p!==ph});
+    if(l.length)am[main]=altsStr(l);else delete am[main];
+    cliAltsSet(am);qChg('client_save',{phone:main,name:names[main]||'',alts:altsStr(l)});
+  }else{
+    var L=parseAlts(am[ph]);
+    if(L.length){
+      var nx=L.filter(function(a){return !a.un})[0]||L[0],rest=L.filter(function(a){return a.p!==nx.p});
+      delete am[ph];delete names[ph];if(rest.length)am[nx.p]=altsStr(rest);if(oldName)names[nx.p]=oldName;
+      cliSet(names);cliAltsSet(am);
+      qChg('client_save',{phone:ph,name:'',alts:''});qChg('client_save',{phone:nx.p,name:oldName,alts:altsStr(rest)});
+    }else if(oldName){delete names[ph];cliSet(names);qChg('client_save',{phone:ph,name:'',alts:''})}
+  }
+  saveDB(db);
+  touched.forEach(function(k){qChg('upsert',{item:Object.assign({},db[k],{key:k}),base:snap.orders[k].updatedAt||0})});
+  var n=document.getElementById('cname');if(n){n.value='';cnAuto=''}
+  chkClient();if(typeof rndAll==='function')rndAll();
+  toast('Numer ma teraz nowego klienta. Stare zlecenia: Szukaj → '+(oldName||cliFmt(ph)),function(){
+    var d=getDB();Object.keys(snap.orders).forEach(function(k){d[k]=snap.orders[k];d[k].updatedAt=Date.now()});saveDB(d);
+    cliSet(snap.names);cliAltsSet(snap.alts);
+    Object.keys(snap.orders).forEach(function(k){qChg('upsert',{item:Object.assign({},d[k],{key:k}),base:now})});
+    qChg('client_save',{phone:main,name:snap.names[main]||'',alts:snap.alts[main]||''});
+    if(main!==ph&&(snap.names[ph]||snap.alts[ph]))qChg('client_save',{phone:ph,name:snap.names[ph]||'',alts:snap.alts[ph]||''});
+    chkClient();if(typeof rndAll==='function')rndAll();
+  },12000);
 }
 function chkClient(){
   cnFromPhone();phBtns();
