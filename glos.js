@@ -185,7 +185,9 @@ function render(text){
   else res.innerHTML=p.html;
   b.appendChild(btn('✖ Anuluj','g-x',closeOv));
   b.appendChild(btn('🎤 Jeszcze raz','g-again',function(){listen()}));
-  if(p&&p.ok){
+  var noId=false;
+  if(p&&p.ok&&state.mode==='all'&&!p.hasPhone&&!($('phone').value||'').trim()&&!($('cardNo').value||'').trim()){noId=true;res.innerHTML+='<br><span class="g-bad">Brak karty i telefonu — nie da się potem znaleźć zlecenia. Powiedz jeszcze telefon albo zeskanuj kartę.</span>';b.appendChild(btn('Zeskanuj kartę','g-again',function(){closeOv();if(typeof togScan==='function')togScan()}))}
+  if(p&&p.ok&&!noId){
     if(p.print){
       b.appendChild(btn('Tylko ustaw','g-again',function(){var q=state.parsed;closeOv();q.apply()}));
       b.appendChild(btn('✔ Zatwierdź i drukuj','g-ok',function(){var q=state.parsed;closeOv();q.apply();if(typeof printCards==='function')printCards()}));
@@ -198,6 +200,7 @@ function listen(){
   $('gL').innerText='🎤 Słucham… mów teraz';
   if(state.mode==='all')$('gRes').innerHTML='<small>Np.: „spodnie, skrócenie, osiemdziesiąt złotych, zadatek dwadzieścia, telefon pięć zero dwa jeden jeden jeden dwa dwa dwa”</small>';
   var b=$('gB');b.appendChild(btn('✖ Anuluj','g-x',closeOv));
+  if(state.mode==='all'&&!($('cardNo').value||'').trim())b.appendChild(btn('Zeskanuj kartę','g-again',function(){closeOv();if(typeof togScan==='function')togScan()}));
   rec=new SR();rec.lang='pl-PL';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
   var finalTxt='',err=null;
   rec.onresult=function(ev){
@@ -301,6 +304,8 @@ function numFrom(toks,i){ // liczba cyframi albo słownie od pozycji i -> {v,n} 
   }
   return found?{v:sum,n:n}:null;
 }
+var COLOR={szary:1,szare:1,szara:1,szarego:1,czarny:1,czarne:1,czarna:1,bialy:1,biale:1,biala:1,czerwony:1,czerwone:1,czerwona:1,niebieski:1,niebieskie:1,niebieska:1,granatowy:1,granatowe:1,granatowa:1,zielony:1,zielone:1,zielona:1,zolty:1,zolte:1,zolta:1,brazowy:1,brazowe:1,brazowa:1,beżowy:1,bezowy:1,bezowe:1,bezowa:1,rozowy:1,rozowe:1,rozowa:1,fioletowy:1,fioletowe:1,fioletowa:1,pomaranczowy:1,pomaranczowe:1,pomaranczowa:1,bordowy:1,bordowe:1,bordowa:1,kremowy:1,kremowe:1,kremowa:1,dluga:1,dlugie:1,dlugi:1,krotka:1,krotkie:1,krotki:1,stara:1,stare:1,nowa:1,nowe:1};
+var PREP={w:1,z:1,ze:1,na:1,do:1,od:1,po:1,bez:1,dla:1,przy:1,o:1,u:1};
 var ZL={zl:1,zlotych:1,zlote:1,zlotego:1,zloty:1,zlotowek:1};
 var FILL={telefon:1,telefonu:1,numer:1,nr:1,cena:1,cene:1,koszt:1,kosztuje:1,razem:1,zadatek:1,zadatku:1,klient:1,klienta:1,za:1,po:1,i:1,oraz:1,plus:1,a:1,jeszcze:1,tez:1,takze:1};
 function parseAll(text){
@@ -327,7 +332,7 @@ function parseAll(text){
   // zadatek: liczba po słowie "zadatek"
   for(i=0;i<low.length;i++){
     if(used[i])continue;
-    if(/^zadat/.test(low[i])){
+    if(/^(zadat|zaliczk)/.test(low[i])){
       used[i]=true;
       for(j=i+1;j<=i+2&&j<low.length;j++){
         if(used[j])continue;
@@ -353,57 +358,64 @@ function parseAll(text){
     var n3=numFrom(low,i);
     if(n3&&ZL[low[i+n3.n]]){price=n3.v;for(var q3=0;q3<n3.n;q3++)used[i+q3]=true;used[i+n3.n]=true}
   }
-  // reszta: rzecz + usługi
-  var rest=[];for(i=0;i<orig.length;i++){if(!used[i]&&!FILL[low[i]]&&!ZL[low[i]]&&!/^\d+$/.test(low[i]))rest.push(orig[i])}
-  var item=null,svcs=[];
+  // słowo "usługa": to, co po nim, to usługa (nowa, jeśli jej nie ma na liście)
+  var cat=catalogLists(),item=null,svcs=[],notes=[];
+  function addSv(name,isNew){if(!svcs.some(function(o){return o.name.toLowerCase()===name.toLowerCase()}))svcs.push({name:name,isNew:isNew})}
+  function stopW(w){return FILL[w]||ZL[w]||/^\d/.test(w)||/^(cena|cene|kosztuje|razem|koszt|zadat|zaliczk)/.test(w)}
+  for(i=0;i<low.length;i++){
+    if(used[i]||!/^uslug(a|i|e)$/.test(low[i]))continue;
+    used[i]=true;var seg=[];
+    for(j=i+1;j<low.length&&!used[j]&&!stopW(low[j])&&!/^uslug/.test(low[j]);j++){seg.push(orig[j]);used[j]=true}
+    if(seg.length){
+      var sm=matchOne(seg.join(' '),cat.uslugi);
+      if(sm&&sm.score>=0.8)addSv(sm.item.n,false);else addSv(cap(seg.join(' ').toLowerCase()),true);
+    }
+  }
+  // reszta: rzecz z listy, usługi z listy, a co zostanie -> opis rzeczy
+  var rest=[];for(i=0;i<orig.length;i++){if(!used[i]&&!stopW(low[i]))rest.push(orig[i])}
   if(rest.length){
-    var cat=catalogLists(),stems=rest.map(stem),n=rest.length,svcSpan=[],k;
-    var sv=new Array(n);
+    var stems=rest.map(stem),n=rest.length,k,sv=new Array(n),rz=new Array(n);
     k=0;
     while(k<n){
       if(!stems[k]){k++;continue}
       var hit=null;
       for(var len=Math.min(4,n-k);len>=1&&!hit;len--){
-        var cand=stems.slice(k,k+len).join(' ');
-        var m=matchOne(cand,cat.uslugi);
-        if(m&&m.score>=(len===1?0.74:0.8))hit={name:m.item.n,len:len};
+        var m=matchOne(stems.slice(k,k+len).join(' '),cat.uslugi);
+        if(m&&m.score>=(len===1?0.8:0.95))hit={name:m.item.n,len:len};
       }
-      if(hit){for(var z=0;z<hit.len;z++)sv[k+z]=true;if(!svcs.some(function(o){return o.name===hit.name}))svcs.push({name:hit.name,isNew:false});k+=hit.len}
+      if(hit){for(var z=0;z<hit.len;z++)sv[k+z]=true;addSv(hit.name,false);k+=hit.len}
       else k++;
     }
-    // rzecz z katalogu spośród słów nie będących usługą
-    var itHit=null;
-    for(k=0;k<n&&!itHit;k++){
+    for(k=0;k<n&&!item;k++){
       if(sv[k])continue;
-      for(var l2=Math.min(3,n-k);l2>=1&&!itHit;l2--){
+      for(var l2=Math.min(3,n-k);l2>=1&&!item;l2--){
         var okRun=true;for(var y=0;y<l2;y++){if(sv[k+y])okRun=false}
         if(!okRun)continue;
         var mm=matchOne(stems.slice(k,k+l2).join(' '),cat.rzeczy);
-        if(mm&&mm.score>=(l2===1?0.74:0.8))itHit={name:mm.item.n,i:k,len:l2};
+        if(mm&&mm.score>=(l2===1?0.8:0.95)){item=mm.item.n;for(var u=0;u<l2;u++)rz[k+u]=true}
       }
     }
-    var left=[];
-    if(itHit){item=itHit.name;for(var u=0;u<itHit.len;u++)sv[itHit.i+u]=true}
-    for(k=0;k<n;k++){if(!sv[k])left.push(rest[k])}
-    if(!item&&left.length){
-      // rzecz nieznana: pierwsze słowa przed pierwszą usługą (maks. 3), reszta to nowa usługa
-      var firstSv=-1;for(k=0;k<n;k++){if(sv[k]){firstSv=k;break}}
-      var lead=[];
-      for(k=0;k<n&&lead.length<3;k++){if(sv[k])break;if(!sv[k])lead.push(rest[k]);}
-      if(firstSv===-1||firstSv>0){item=cap(lead.join(' '));left=left.slice(lead.length)}
+    if(!item){ // rzecz spoza listy: pierwsze słowo, które nie jest kolorem ani przyimkiem
+      for(k=0;k<n;k++){
+        if(sv[k])continue;
+        if(!COLOR[stems[k]]&&!PREP[stems[k]]&&stems[k].length>2){item=cap(rest[k].toLowerCase());rz[k]=true;break}
+      }
     }
-    if(left.length){var nn=cap(left.join(' '));if(!svcs.some(function(o){return o.name.toLowerCase()===nn.toLowerCase()}))svcs.push({name:nn,isNew:true})}
+    for(k=0;k<n;k++){if(!sv[k]&&!rz[k])notes.push(rest[k])}
   }
-  if(!item&&!svcs.length&&price===null&&dep===null&&!phone)return null;
+  var noteTxt=notes.join(' ').toLowerCase();
+  if(!item&&!svcs.length&&!noteTxt&&price===null&&dep===null&&!phone)return null;
   var h=[];
   if(item)h.push('Rzecz: <b>'+E(item)+'</b>');
+  if(noteTxt)h.push('Opis rzeczy: <b>'+E(noteTxt)+'</b>');
   if(svcs.length)h.push('Usługi: '+svcs.map(function(o){return'<b>'+E(o.name)+'</b>'+(o.isNew?' <small>(nowa)</small>':'')}).join(', '));
   if(price!==null)h.push('Cena: <b>'+price+' zł</b>');
   if(dep!==null){var due=price!==null?(price-dep):null;h.push('Zadatek: <b>'+dep+' zł</b>'+(due!==null?(due>=0?' <small>(do dopłaty '+due+' zł)</small>':' <span class="g-bad">(większy niż cena!)</span>'):''))}
   if(phone){var g=phone.replace(/(\d{3})(?=\d)/g,'$1 ');h.push('Telefon: <b>'+E(g)+'</b>'+(phone.length!==9?' <span class="g-bad">(jest '+phone.length+' cyfr, powinno być 9)</span>':''))}
   h.push('<small>Czego nie usłyszałem, zostaje w formularzu bez zmian.</small>');
-  return{ok:true,html:h.join('<br>'),apply:function(){
+  return{ok:true,hasPhone:!!phone,html:h.join('<br>'),apply:function(){
     if(item)setDesc(item);
+    if(noteTxt){var ne=$('notes');if(ne&&ne.value.toLowerCase().indexOf(noteTxt)<0)ne.value=(ne.value?ne.value+', ':'')+noteTxt}
     svcs.forEach(function(o){if(typeof addSvc==='function')addSvc(o.name)});
     if(price!==null){var pe=$('price');pe.value=price;if(typeof onPrice==='function')onPrice()}
     if(dep!==null){$('deposit').value=dep}

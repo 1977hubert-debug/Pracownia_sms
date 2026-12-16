@@ -17,7 +17,7 @@ var reuseKey=null;
 function chkCard(v){
   document.getElementById('cInfo').innerText=detType(v);
   var k=v.trim().toLowerCase(),b=document.getElementById('sBadge');reuseKey=null;
-  if(!k){if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}
+  if(!k){var lr=ldKey!==null?getDB()[ldKey]:null;if(ldKey!==null&&!(lr&&(!lr.cardNo||lr.cardNo==='Brak nr')))rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null);return}
   var db=getDB(),r=db[k];
   var qb=document.getElementById('qaBox');
   var blk=!!(r&&(r.status==='odebrane'||r.status==='anulowane'));
@@ -43,7 +43,7 @@ function chkCard(v){
       '<button type="button" class="qa-btn" onclick="clrForm()">✖ Zamknij</button>';
     return}
   if(r)loadRec(k,r);
-  else{if(ldKey!==null)rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
+  else{var lr2=ldKey!==null?getDB()[ldKey]:null;if(ldKey!==null&&!(lr2&&(!lr2.cardNo||lr2.cardNo==='Brak nr')))rstFlds();b.innerText='Nowa karta';b.classList.remove('active');updSmsB(null)}
 }
 function blkShow(k){var r=getDB()[k];if(r)loadRec(k,r)}
 // ---- poprawka po wydaniu: stare zlecenie zostaje zamrożone w historii, na tym samym numerze karty powstaje nowe ----
@@ -320,6 +320,7 @@ function openDet(k){
   if(can&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();cancSms(this.dataset.k)">✉️ '+(x.smsCancAt?'Wyślij info o anulowaniu ponownie':'Wyślij informację o anulowaniu')+'</button>';
   if(out&&!arch)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkReopen(this.dataset.k)">🔁 Poprawka (otwórz ponownie)</button>';
   if(can)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';
+  if(!out&&!can&&!arch&&(!i.cardNo||i.cardNo==='Brak nr'))b2+='<button class="act" style="background:#0f766e" data-k="'+ek+'" onclick="closeDet();addCard(this.dataset.k)">'+ico('qr','s')+' Dopisz kartę</button>';
   if(!out&&!can)b2+='<button class="act x-btn" data-k="'+ek+'" onclick="closeDet();cancelOrd(this.dataset.k)">✖ Anuluj zlecenie</button>';
   if(b2)h+='<div class="m-btns det-col">'+b2+'</div>';
   h+='<div class="m-btns"><button class="act ib" style="background:#b91c1c;flex:.8" data-k="'+ek+'" onclick="closeDet();delOrd(this.dataset.k)"><i>'+ico('trash')+'</i>Usuń (pomyłka)</button><button class="act ib" style="background:#64748b" onclick="closeDet()"><i>'+ico('x')+'</i>Zamknij</button></div>';
@@ -336,3 +337,5 @@ document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='dat
 setInterval(dtCmp,500);
 function zadSet(v){var p=parseFloat(String(document.getElementById('price').value).replace(',','.'))||0;if(v==='half'){if(!p){toast('Najpierw wpisz cenę');return}v=Math.round(p/2)}if(p&&v>p)v=p;document.getElementById('deposit').value=v;updDue()}
 function szDtTog(){var b=document.getElementById('szDtBody'),a=document.getElementById('szDtArr'),o=b.style.display==='none';b.style.display=o?'':'none';a.textContent=o?'▴':'▾'}
+
+function addCard(k){var i=getDB()[k];if(!i)return;if(typeof swTab==='function')swTab('form');edOrd(k);setTimeout(function(){var c=document.getElementById('cardNo');if(c)c.value='';if(typeof togScan==='function')togScan()},350)}
