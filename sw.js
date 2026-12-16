@@ -1,9 +1,9 @@
-const CACHE_NAME = 'alpaka-offline-1215-C';
+const CACHE_NAME = 'alpaka-offline-1216-A';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon.png', './druk_kart.html', './style.css',
   './utils.js', './storage.js', './sms.js', './catalog.js', './clients.js', './stock.js',
   './jsqr.min.js', './scanner.js', './orders.js', './reports.js', './ui.js', './status.js',
-  './szukaj.js', './kosz.js', './klienci.js', './glos.js', './app.js'
+  './szukaj.js', './kosz.js', './klienci.js', './glos.js', './app.js', './inter-latin.woff2', './inter-latin-ext.woff2'
 ];
 
 // instalacja: każdy plik osobno - brak jednego (np. ikony) nie psuje reszty

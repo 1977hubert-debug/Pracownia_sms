@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['ui.js']='1215-C';
+(window.__v=window.__v||{})['ui.js']='1216-A';
 // Własne, duże okna (zamiast małych okienek przeglądarki), pasek „Cofnij” i rozmiar tekstu
 function uiBox(){
   var b=document.getElementById('uiDlg');

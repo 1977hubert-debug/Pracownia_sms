@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['clients.js']='1215-C';
+(window.__v=window.__v||{})['clients.js']='1216-A';
 var cliMore=false;
 // znacznik zamknięcia zlecenia (odebrane = godzina wydania, anulowane = godzina anulowania; starsze bez daty: ostatnia zmiana)
 function cliTs(o){return o.status==='anulowane'?((o.extra&&o.extra.cancelAt)||o.updatedAt||0):(o.outAt||o.updatedAt||0)}

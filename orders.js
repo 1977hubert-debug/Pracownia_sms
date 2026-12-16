@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['orders.js']='1215-C';
+(window.__v=window.__v||{})['orders.js']='1216-A';
 function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
@@ -157,7 +157,7 @@ function setFlt(f){curFlt=f;['fAll','fUrg','fAct','fRdy','fPck','fNos'].forEach(
 function rndList(){
   var ro=false;
   var its=Object.entries(getDB()).map(function(e){return Object.assign({},e[1],{key:e[0]})}).sort(function(a,b){return(b.updatedAt||0)-(a.updatedAt||0)});
-  var flt=its.filter(function(i){if(isVoid(i))return false;if(curFlt==='all'&&(i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;if(curFlt==='nosms'&&(i.status==='odebrane'||i.status==='anulowane'||!i.phone||i.smsInSent||i.smsOutSent))return false;return true});
+  var flt=its.filter(function(i){if(isVoid(i))return false;if(curFlt==='all'&&(i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='urgent'&&!isUrg(i))return false;if(curFlt==='active'&&(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane'))return false;if(curFlt==='ready'&&i.status!=='gotowe')return false;if(curFlt==='picked'&&i.status!=='odebrane'&&i.status!=='anulowane')return false;if(curFlt==='nosms'&&(i.status==='odebrane'||i.status==='anulowane'||!i.phone||i.smsInSent||i.smsOutSent||(i.extra&&i.extra.callAt)))return false;return true});
   var c=document.getElementById('oListC');
   if(!flt.length){c.innerHTML='<div style="text-align:center;color:#64748b;padding:24px">Brak zleceń.</div>';return}
   c.innerHTML=flt.map(cardHtml).join('');
@@ -168,7 +168,7 @@ function cardHtml(i){
     var rdy=i.status==='gotowe',pck=i.status==='odebrane',can=i.status==='anulowane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
     var st=can?'❌ ANULOWANE':pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
     if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
-    var cc=can?'canceled':pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
+    var cc=can?'canceled':pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&i.extra&&i.extra.callAt)sm='<span class="call-ok">'+ico('phone','s')+' Zadzwoniono '+fmtHM(i.extra.callAt)+'</span>';else if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
     var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
     var payHtml='';
     if(can){if(numVal(i.deposit)>0)payHtml='<div class="oc-pay"><span>Zadatek: <b>'+numVal(i.deposit)+' zł</b></span><span class="oc-due zero">'+esc(cancTxt(i))+'</span></div>'}
@@ -195,7 +195,7 @@ function cardHtml(i){
       '<div class="oc-dt"><span>'+(i.dateIn?'Przyjęto: '+ensYr(i.dateIn):'')+'</span><span>'+(co?'Odbiór: <b>'+co+'</b>':'')+' • '+sm+'</span></div>'+
       '</div>'+act+'</div>';
 }
-function mkCall(k){var db=getDB();if(db[k]){var b=db[k].updatedAt||0;db[k].smsInfo='📞 Dzwoniono';db[k].updatedAt=Date.now();saveDB(db);qChg('upsert',{item:Object.assign({},db[k],{key:k}),base:b})}}
+function mkCall(k){var i=getDB()[k];if(i&&i.status==='gotowe')smsAsk(k,'call')}
 function mkRdy0(k){setStatus(k,'gotowe')}
 function mkPck(k){pickAsk(k,function(){setStatus(k,'odebrane')})}
 function qRdy(k,force){var db=getDB(),i=db[k];if(!i||!i.phone)return;if(!force&&(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'))){askYN('SMS „gotowe” już wysłano. Wysłać ponownie?',function(){qRdy(k,true)},'Wyślij ponownie');return}if(!force){var rc=i.updatedAt&&(Date.now()-i.updatedAt)<600000;askYN('Wysłać klientowi SMS, że zlecenie'+(i.cardNo&&i.cardNo!=='Brak nr'?' '+i.cardNo:'')+' jest GOTOWE do odbioru?'+(rc?'\n\n⚠️ To zlecenie zmieniono przed chwilą. Na pewno gotowe?':''),function(){qRdy(k,true)},'Wyślij SMS');return}
@@ -239,7 +239,7 @@ function smsDone(k,kind){
   mutRec(k,function(r){
     if(kind==='in'){r.smsInSent=true;r.smsInAt=Date.now();if(!r.smsOutSent)r.smsInfo='✉️ SMS Przyjęto'}
     else if(kind==='out'){r.smsOutSent=true;r.smsOutAt=Date.now();r.smsInfo='✉️ SMS Gotowe'}
-    else{r.extra=Object.assign({},r.extra||{});if(kind==='pick')r.extra.smsPickAt=Date.now();else r.extra.smsCancAt=Date.now()}
+    else{r.extra=Object.assign({},r.extra||{});if(kind==='call')r.extra.callAt=Date.now();else if(kind==='pick')r.extra.smsPickAt=Date.now();else r.extra.smsCancAt=Date.now()}
   });
   updCnt();refUrg();rndAll();if(ldKey===k)refreshStatusUI(k);
 }
@@ -255,9 +255,9 @@ function smsPendingCheck(){
   var clr=function(){try{localStorage.removeItem('pracownia_sms_pending')}catch(e){}smsAsking=false};
   var nm=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
   smsAsking=true;
-  uiShow('Czy SMS „'+(s.kind==='in'?'przyjęto':s.kind==='out'?'gotowe':s.kind==='pick'?'potwierdzenie odbioru':'anulowanie')+'” do klienta (zlecenie'+nm+') został wysłany?\n\nTak = oznaczę jako wysłany.\n'+(s.kind==='in'||s.kind==='out'?'Nie = zlecenie zostaje bez SMS (zobaczysz je w filtrze „Bez SMS”).':'Nie = nic nie zapisuję.')+'\nPóźniej = zapytam znowu przy następnym otwarciu programu.',[
-    {label:'Tak, wysłany',cls:'ui-yes',fn:function(){clr();smsDone(s.k,s.kind)}},
-    {label:'Nie wysłałem',cls:'ui-no',fn:clr},
+  var isC=s.kind==='call';
+  uiShow(isC?('Czy klient został poinformowany telefonicznie, że zlecenie'+nm+' jest gotowe?\n\nTak = zapiszę godzinę rozmowy.\nNie = nic nie zapisuję (zlecenie zostanie w filtrze „Bez powiadomienia”).\nPóźniej = zapytam znowu przy następnym otwarciu programu.'):('Czy SMS „'+(s.kind==='in'?'przyjęto':s.kind==='out'?'gotowe':s.kind==='pick'?'potwierdzenie odbioru':'anulowanie')+'” do klienta (zlecenie'+nm+') został wysłany?\n\nTak = oznaczę jako wysłany.\n'+(s.kind==='in'||s.kind==='out'?'Nie = zlecenie zostaje bez SMS (zobaczysz je w filtrze „Bez powiadomienia”).':'Nie = nic nie zapisuję.')+'\nPóźniej = zapytam znowu przy następnym otwarciu programu.'),[    {label:isC?'Tak, poinformowany':'Tak, wysłany',cls:'ui-yes',fn:function(){clr();smsDone(s.k,s.kind)}},
+    {label:isC?'Nie dodzwoniłem się':'Nie wysłałem',cls:'ui-no',fn:clr},
     {label:'Zapytaj później',cls:'ui-no',fn:function(){smsLater=s.t;smsAsking=false}}
   ]);
 }
@@ -304,7 +304,7 @@ function openDet(k){
   h+=detT('✉️ SMS „przyjęto”',i.smsInAt,inOk?'wysłano':'📵 nie wysłano')+(inOk||!i.phone?'':smsMarkBtn(ek,'in'));
   if(!can){
     if(i.status==='gotowe'||out||i.readyAt)h+=detT('✅ Gotowe',i.readyAt,'—');
-    if(i.status==='gotowe'||out||i.smsOutSent){var outOk=!!(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'));h+=detT('✉️ SMS „gotowe”',i.smsOutAt,outOk?'wysłano':'📵 nie wysłano')+(outOk||!i.phone?'':smsMarkBtn(ek,'out'));}
+    if(i.status==='gotowe'||out||i.smsOutSent){if(i.extra&&i.extra.callAt)h+=detT('📞 Telefon: klient poinformowany',i.extra.callAt,'zadzwoniono');var outOk=!!(i.smsOutSent||(i.status==='gotowe'&&i.smsInfo==='✉️ SMS Gotowe'));h+=detT('✉️ SMS „gotowe”',i.smsOutAt,outOk?'wysłano':'📵 nie wysłano')+(outOk||!i.phone?'':smsMarkBtn(ek,'out'));}
     if(out)h+=detT('🤝 Odebrano',i.outAt,'—');
     if(out&&x.smsPickAt)h+=detT('✉️ SMS „odbiór”',x.smsPickAt);
   }else{
@@ -328,7 +328,7 @@ function openDet(k){
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}
 try{updSmsB(null)}catch(e){}
 
-// ---- 1215-C: data „Dziś”, przyciski zadatku
+// ---- 1216-A: data „Dziś”, przyciski zadatku
 var dtForce=false;
 function dtCmp(){try{var i=document.getElementById('dateIn'),c=document.getElementById('dtCmp');if(!i||!c)return;var today=fmtPL(new Date()),v=ensYr((i.value||'').trim());var comp=(!dtForce&&document.activeElement!==i&&v===today);c.style.display=comp?'flex':'none';i.style.display=comp?'none':'';if(comp)document.getElementById('dtCmpT').textContent='Dziś, '+today}catch(e){}}
 function dtChg(){dtForce=true;var i=document.getElementById('dateIn');i.style.display='';document.getElementById('dtCmp').style.display='none';i.focus()}

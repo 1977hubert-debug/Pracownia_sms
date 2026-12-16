@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']='1215-C';
+(window.__v=window.__v||{})['glos.js']='1216-A';
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -189,13 +189,14 @@ function render(text){
     if(p.print){
       b.appendChild(btn('Tylko ustaw','g-again',function(){var q=state.parsed;closeOv();q.apply()}));
       b.appendChild(btn('✔ Zatwierdź i drukuj','g-ok',function(){var q=state.parsed;closeOv();q.apply();if(typeof printCards==='function')printCards()}));
-    }else b.appendChild(btn('✔ Zatwierdź','g-ok',function(){var q=state.parsed;closeOv();q.apply()}));
+    }else b.appendChild(btn('✔ Zatwierdź','g-ok',function(){var q=state.parsed;if(state.mode==='all'||state.mode==='item'||state.mode==='svc')fixLearn(state.heard,state.text);closeOv();q.apply()}));
   }
 }
 function listen(){
   if(!state)return;
   $('gEdit').style.display='none';$('gRes').innerHTML='';$('gB').innerHTML='';$('gLive').innerText='';
   $('gL').innerText='🎤 Słucham… mów teraz';
+  if(state.mode==='all')$('gRes').innerHTML='<small>Np.: „spodnie, skrócenie, osiemdziesiąt złotych, zadatek dwadzieścia, telefon pięć zero dwa jeden jeden jeden dwa dwa dwa”</small>';
   var b=$('gB');b.appendChild(btn('✖ Anuluj','g-x',closeOv));
   rec=new SR();rec.lang='pl-PL';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
   var finalTxt='',err=null;
@@ -218,8 +219,8 @@ function listen(){
       var bb=$('gB');bb.innerHTML='';bb.appendChild(btn('✖ Zamknij','g-x',closeOv));bb.appendChild(btn('🎤 Jeszcze raz','g-again',function(){listen()}));
       return;
     }
-    state.text=txt;
-    if(state.mode==='search'){closeSearch(txt);return}
+    state.text=txt;state.heard=txt;
+    if(state.mode==='search'){closeSearch(fixApply(txt));return}
     var ed=$('gEdit');ed.value=txt;ed.style.display='block';
     $('gLive').innerText='';
     render(txt);
@@ -256,6 +257,7 @@ window.gAttachAll=function(){
   attach('cname','name');attach('desc','item');attach('notes','notes');attach('phone','phone');
   var sb=$('svcBox');if(sb&&!$('svcMic')){var mb=document.createElement('button');mb.type='button';mb.id='svcMic';mb.className='mic-b';mb.innerHTML=MICH;mb.title='Mów';mb.onclick=function(){gStart('svc')};sb.appendChild(mb)}
   var cm=$('cardMic');if(cm){cm.innerHTML=MICH;cm.style.display=''}
+  var va=$('voiceAll');if(va)va.style.display='';
   attach('fixWhat','fix');attach('szIn','search','szIn');attach('svcCustom','svc');attach('itemSearch','search','itemSearch');
 };
 MODES.card={title:'Powiedz numer karty',parse:function(text){
@@ -283,5 +285,155 @@ MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
 }};
 MODES.search={title:'Szukaj'};
 MODES.fix={title:'Co poprawiamy?',parse:function(t){var v=cap(t);return v?{ok:true,html:'Poprawka: <b>'+E(v)+'</b>',apply:function(){var el=$('fixWhat');el.value=(el.value?el.value+' ':'')+v}}:null}};
+
+// ---------- 1216-A: całe zlecenie jednym zdaniem + zapamiętywanie poprawek ----------
+var HUND={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900};
+function numFrom(toks,i){ // liczba cyframi albo słownie od pozycji i -> {v,n} albo null
+  var t=toks[i];if(t==null)return null;
+  if(/^\d+$/.test(t))return{v:parseInt(t,10),n:1};
+  var sum=0,n=0,found=false;
+  for(var j=i;j<toks.length&&j<i+4;j++){
+    var p=P(toks[j]);
+    if(HUND.hasOwnProperty(p)){sum+=HUND[p];found=true;n++}
+    else if(D2.hasOwnProperty(p)){sum+=D2[p];found=true;n++}
+    else if(D1.hasOwnProperty(p)&&p!=='zero'){sum+=D1[p];found=true;n++}
+    else break;
+  }
+  return found?{v:sum,n:n}:null;
+}
+var ZL={zl:1,zlotych:1,zlote:1,zlotego:1,zloty:1,zlotowek:1};
+var FILL={telefon:1,telefonu:1,numer:1,nr:1,cena:1,cene:1,koszt:1,kosztuje:1,razem:1,zadatek:1,zadatku:1,klient:1,klienta:1,za:1,po:1,i:1,oraz:1,plus:1,a:1,jeszcze:1,tez:1,takze:1};
+function parseAll(text){
+  var orig=String(text||'').replace(/[,;!?]/g,' ').replace(/(\d)\.(\d)/g,'$1$2').replace(/\.+/g,' ').split(/\s+/).filter(Boolean);
+  if(!orig.length)return null;
+  var low=orig.map(function(w){return P(w).replace(/[^a-z0-9+\-]/g,'')});
+  var used=orig.map(function(){return false});
+  var phone='',price=null,dep=null,i,j;
+  // telefon: ciąg liczb/cyfr o łącznej długości >= 9
+  var run=[];
+  function flushRun(){
+    if(run.length){var d='';run.forEach(function(r){d+=r.d});
+      if(!phone&&d.length>=9&&d.length<=11){phone=d;run.forEach(function(r){used[r.i]=true})}}
+    run=[];
+  }
+  for(i=0;i<low.length;i++){
+    var tk=low[i].replace(/^\+/,''),dd=null;
+    if(/^\d[\d\-]*$/.test(tk))dd=tk.replace(/-/g,'');
+    else if(D1.hasOwnProperty(low[i]))dd=String(D1[low[i]]);
+    if(dd!==null&&(dd.length>=3||run.length||D1.hasOwnProperty(low[i])))run.push({i:i,d:dd});else flushRun();
+  }
+  flushRun();
+  if(phone.length===11&&phone.indexOf('48')===0)phone=phone.slice(2);
+  // zadatek: liczba po słowie "zadatek"
+  for(i=0;i<low.length;i++){
+    if(used[i])continue;
+    if(/^zadat/.test(low[i])){
+      used[i]=true;
+      for(j=i+1;j<=i+2&&j<low.length;j++){
+        if(used[j])continue;
+        var nf=numFrom(low,j);
+        if(nf){dep=nf.v;for(var q=0;q<nf.n;q++)used[j+q]=true;if(ZL[low[j+nf.n]])used[j+nf.n]=true;break}
+      }
+    }
+  }
+  // cena: liczba przy "złotych" albo po słowie "cena/kosztuje/razem"
+  for(i=0;i<low.length;i++){
+    if(used[i])continue;
+    if(/^(cena|cene|kosztuje|razem|koszt)$/.test(low[i])){
+      used[i]=true;
+      for(j=i+1;j<=i+2&&j<low.length;j++){
+        if(used[j])continue;
+        var n2=numFrom(low,j);
+        if(n2){if(price===null)price=n2.v;for(var q2=0;q2<n2.n;q2++)used[j+q2]=true;if(ZL[low[j+n2.n]])used[j+n2.n]=true;break}
+      }
+    }
+  }
+  for(i=0;i<low.length;i++){
+    if(used[i]||price!==null)continue;
+    var n3=numFrom(low,i);
+    if(n3&&ZL[low[i+n3.n]]){price=n3.v;for(var q3=0;q3<n3.n;q3++)used[i+q3]=true;used[i+n3.n]=true}
+  }
+  // reszta: rzecz + usługi
+  var rest=[];for(i=0;i<orig.length;i++){if(!used[i]&&!FILL[low[i]]&&!ZL[low[i]]&&!/^\d+$/.test(low[i]))rest.push(orig[i])}
+  var item=null,svcs=[];
+  if(rest.length){
+    var cat=catalogLists(),stems=rest.map(stem),n=rest.length,svcSpan=[],k;
+    var sv=new Array(n);
+    k=0;
+    while(k<n){
+      if(!stems[k]){k++;continue}
+      var hit=null;
+      for(var len=Math.min(4,n-k);len>=1&&!hit;len--){
+        var cand=stems.slice(k,k+len).join(' ');
+        var m=matchOne(cand,cat.uslugi);
+        if(m&&m.score>=(len===1?0.74:0.8))hit={name:m.item.n,len:len};
+      }
+      if(hit){for(var z=0;z<hit.len;z++)sv[k+z]=true;if(!svcs.some(function(o){return o.name===hit.name}))svcs.push({name:hit.name,isNew:false});k+=hit.len}
+      else k++;
+    }
+    // rzecz z katalogu spośród słów nie będących usługą
+    var itHit=null;
+    for(k=0;k<n&&!itHit;k++){
+      if(sv[k])continue;
+      for(var l2=Math.min(3,n-k);l2>=1&&!itHit;l2--){
+        var okRun=true;for(var y=0;y<l2;y++){if(sv[k+y])okRun=false}
+        if(!okRun)continue;
+        var mm=matchOne(stems.slice(k,k+l2).join(' '),cat.rzeczy);
+        if(mm&&mm.score>=(l2===1?0.74:0.8))itHit={name:mm.item.n,i:k,len:l2};
+      }
+    }
+    var left=[];
+    if(itHit){item=itHit.name;for(var u=0;u<itHit.len;u++)sv[itHit.i+u]=true}
+    for(k=0;k<n;k++){if(!sv[k])left.push(rest[k])}
+    if(!item&&left.length){
+      // rzecz nieznana: pierwsze słowa przed pierwszą usługą (maks. 3), reszta to nowa usługa
+      var firstSv=-1;for(k=0;k<n;k++){if(sv[k]){firstSv=k;break}}
+      var lead=[];
+      for(k=0;k<n&&lead.length<3;k++){if(sv[k])break;if(!sv[k])lead.push(rest[k]);}
+      if(firstSv===-1||firstSv>0){item=cap(lead.join(' '));left=left.slice(lead.length)}
+    }
+    if(left.length){var nn=cap(left.join(' '));if(!svcs.some(function(o){return o.name.toLowerCase()===nn.toLowerCase()}))svcs.push({name:nn,isNew:true})}
+  }
+  if(!item&&!svcs.length&&price===null&&dep===null&&!phone)return null;
+  var h=[];
+  if(item)h.push('Rzecz: <b>'+E(item)+'</b>');
+  if(svcs.length)h.push('Usługi: '+svcs.map(function(o){return'<b>'+E(o.name)+'</b>'+(o.isNew?' <small>(nowa)</small>':'')}).join(', '));
+  if(price!==null)h.push('Cena: <b>'+price+' zł</b>');
+  if(dep!==null){var due=price!==null?(price-dep):null;h.push('Zadatek: <b>'+dep+' zł</b>'+(due!==null?(due>=0?' <small>(do dopłaty '+due+' zł)</small>':' <span class="g-bad">(większy niż cena!)</span>'):''))}
+  if(phone){var g=phone.replace(/(\d{3})(?=\d)/g,'$1 ');h.push('Telefon: <b>'+E(g)+'</b>'+(phone.length!==9?' <span class="g-bad">(jest '+phone.length+' cyfr, powinno być 9)</span>':''))}
+  h.push('<small>Czego nie usłyszałem, zostaje w formularzu bez zmian.</small>');
+  return{ok:true,html:h.join('<br>'),apply:function(){
+    if(item)setDesc(item);
+    svcs.forEach(function(o){if(typeof addSvc==='function')addSvc(o.name)});
+    if(price!==null){var pe=$('price');pe.value=price;if(typeof onPrice==='function')onPrice()}
+    if(dep!==null){$('deposit').value=dep}
+    if(typeof updDue==='function')updDue();
+    if(phone){var ph=$('phone');ph.value=phone;if(typeof chkClient==='function')chkClient()}
+  }};
+}
+// poprawki zapamiętywane po dwóch takich samych korektach
+function fixGet(){try{return JSON.parse(localStorage.getItem('pracownia_voice_fix')||'{}')||{}}catch(e){return{}}}
+function fixApply(text){
+  var m=fixGet();
+  return String(text||'').split(/\s+/).map(function(w){var e=m[P(w)];return(e&&e.n>=2)?e.to:w}).join(' ');
+}
+function fixLearn(heard,final){
+  var a=String(heard||'').trim().split(/\s+/),b=String(final||'').trim().split(/\s+/);
+  if(a.length!==b.length||!a[0])return;
+  var diff=0;a.forEach(function(w,i){if(P(w)!==P(b[i]))diff++});
+  if(!diff||diff>2)return;
+  var m=fixGet();
+  a.forEach(function(w,i){
+    var x=P(w);if(!x||x===P(b[i]))return;
+    var e=m[x];if(e&&P(e.to)===P(b[i]))e.n++;else m[x]={to:b[i],n:1};
+  });
+  try{localStorage.setItem('pracownia_voice_fix',JSON.stringify(m))}catch(e){}
+}
+window.voiceFixClear=function(){try{localStorage.removeItem('pracownia_voice_fix')}catch(e){}if(typeof toast==='function')toast('Zapamiętane poprawki głosu wyczyszczone')};
+window.__voiceParse=function(mode,text){return MODES[mode]?MODES[mode].parse(text):null};
+function withFix(fn){return function(t){return fn(fixApply(t))}}
+MODES.all={title:'Powiedz całe zlecenie',parse:withFix(parseAll)};
+MODES.item.parse=withFix(MODES.item.parse);
+MODES.svc.parse=withFix(MODES.svc.parse);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.gAttachAll);else window.gAttachAll();
 })();
