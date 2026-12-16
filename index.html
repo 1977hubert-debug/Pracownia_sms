@@ -35,9 +35,9 @@
     <div class="sec sec-rz">
     <div class="row">
       <div class="col-d"><label>Rzecz <span class="lnk" onclick="openCat('rzeczy')"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> zmień listę</span></label><input type="text" id="desc" list="aList" placeholder="rzecz…" autocomplete="off" oninput="rndItemQuick()"><datalist id="aList"></datalist></div>
-      <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"><div class="dt-cmp" id="dtCmp" style="display:none"><span id="dtCmpT"></span><button type="button" onclick="dtChg()">Zmień</button></div></div>
     </div>
     <div class="svc-chips" id="itemQuick" style="margin-top:4px"></div>
+      <div class="col-dt"><label>Data przyjęcia</label><input type="text" id="dateIn"><div class="dt-cmp" id="dtCmp" style="display:none"><span id="dtCmpT"></span><button type="button" onclick="dtChg()">Zmień</button></div></div>
     </div>
     <div class="sec-note"><div class="nt-t">📝 Opis rzeczy <small>— tylko dla mnie, klient go nie dostaje</small></div>
     <input type="text" id="notes" placeholder="np. zielone, w kratę, skrócić o 3 cm"></div>
@@ -154,7 +154,7 @@
     <button type="button" class="set-b" onclick="closeSet();repairApp()">🔧 Napraw aplikację<small>czyści pamięć podręczną; zleceń nie rusza</small></button>
     <button type="button" class="set-b" onclick="voiceFixClear()">🧹 Wyczyść zapamiętane poprawki głosu</button>
     <div class="m-btns"><button class="act blue" onclick="closeSet()">Zamknij</button></div>
-    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1216-A</div>
+    <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:6px">wersja 1216-B</div>
   </div>
 </div>
 <div class="m-bg" id="numMod">
@@ -204,7 +204,7 @@
     <div class="m-btns"><button class="act blue" onclick="saveCatalog()">💾 Zapisz</button><button class="act" style="background:#64748b" onclick="closeCat()">Anuluj</button></div>
   </div>
 </div>
-<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1216-A</div>
+<div style="text-align:center;color:#94a3b8;font-size:11px;padding:8px">wersja 1216-B</div>
 <script>
 // pasek błędów: pokazuje WSZYSTKIE błędy ze startu (także plik, który się nie wczytał albo ma błąd składni)
 window.__errs=[];

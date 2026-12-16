@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['glos.js']='1216-A';
+(window.__v=window.__v||{})['glos.js']='1216-B';
 // Obsługa głosu: mikrofony przy polach, wyszukiwanie i komendy wydruku kart.
 // Rozpoznawanie mowy wykonuje przeglądarka (Chrome na Androidzie, wymaga internetu).
 (function(){
@@ -289,7 +289,7 @@ MODES.name={title:'Powiedz imię i nazwisko',parse:function(text){
 MODES.search={title:'Szukaj'};
 MODES.fix={title:'Co poprawiamy?',parse:function(t){var v=cap(t);return v?{ok:true,html:'Poprawka: <b>'+E(v)+'</b>',apply:function(){var el=$('fixWhat');el.value=(el.value?el.value+' ':'')+v}}:null}};
 
-// ---------- 1216-A: całe zlecenie jednym zdaniem + zapamiętywanie poprawek ----------
+// ---------- 1216-B: całe zlecenie jednym zdaniem + zapamiętywanie poprawek ----------
 var HUND={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900};
 function numFrom(toks,i){ // liczba cyframi albo słownie od pozycji i -> {v,n} albo null
   var t=toks[i];if(t==null)return null;

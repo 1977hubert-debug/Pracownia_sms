@@ -1,4 +1,4 @@
-(window.__v=window.__v||{})['orders.js']='1216-A';
+(window.__v=window.__v||{})['orders.js']='1216-B';
 function isUrg(i){if(i.status==='gotowe'||i.status==='odebrane'||i.status==='anulowane')return false;var d=diffDays(i.dateOut);return d!==null&&d<=2}
 function refUrg(){var u=Object.values(getDB()).filter(isUrg);document.getElementById('uCnt').innerText=u.length;var b=document.getElementById('uBan');if(!u.length){b.style.display='none';return}b.classList.toggle('overdue',u.some(function(x){return diffDays(x.dateOut)<0}));document.getElementById('ubT').innerText='⏰ Pilne zlecenia: '+u.length+' (≤2 dni)';document.getElementById('ubL').innerHTML=u.slice(0,3).map(function(x){var c=ensYr(x.dateOut),d=diffDays(c),w=d<0?'po terminie ('+c+')':d===0?'DZISIAJ ('+c+')':d===1?'JUTRO ('+c+')':'za 2 dni ('+c+')';return'• <b>'+esc(x.cardNo)+'</b>'+(x.desc?' ('+esc(x.desc)+')':'')+' — '+w}).join('<br>');b.style.display='block'}
 function openUrgent(){swTab('list');setFlt('urgent')}
@@ -168,7 +168,7 @@ function cardHtml(i){
     var rdy=i.status==='gotowe',pck=i.status==='odebrane',can=i.status==='anulowane',urg=isUrg(i),co=ensYr(i.dateOut),df=diffDays(co);
     var st=can?'❌ ANULOWANE':pck?'🤝 ODEBRANE':rdy?'✅ GOTOWE':'📥 PRZYJĘTE';
     if(urg)st=df<0?'⚠️ PO TERMINIE':df===0?'⏰ DZIŚ':'⏰ ZA '+df+' DNI';
-    var cc=can?'canceled':pck?'picked':rdy?'ready':(urg?'urgent':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&i.extra&&i.extra.callAt)sm='<span class="call-ok">'+ico('phone','s')+' Zadzwoniono '+fmtHM(i.extra.callAt)+'</span>';else if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
+    var cc=(can?'canceled':pck?'picked':rdy?'ready':(urg?'urgent':''))+(i.extra&&i.extra.fix?' fixc':''),sm=i.smsInfo||(rdy?'✉️ SMS Gotowe':'✉️ SMS Przyjęto');if(!i.smsInSent&&!i.smsOutSent&&i.extra&&i.extra.callAt)sm='<span class="call-ok">'+ico('phone','s')+' Zadzwoniono '+fmtHM(i.extra.callAt)+'</span>';else if(!i.smsInSent&&!i.smsOutSent&&/Bez SMS/.test(sm))sm='<span class="no-sms">📵 Bez SMS</span>';
     var p=numVal(i.price),d=numVal(i.deposit),due=calcDue(i.price,i.deposit);
     var payHtml='';
     if(can){if(numVal(i.deposit)>0)payHtml='<div class="oc-pay"><span>Zadatek: <b>'+numVal(i.deposit)+' zł</b></span><span class="oc-due zero">'+esc(cancTxt(i))+'</span></div>'}
@@ -179,10 +179,6 @@ function cardHtml(i){
     }
     var k=esc(i.key);
     var act=ro?'':'<div class="oc-a">'+
-      (i.phone?'<a href="tel:'+esc(i.phone)+'" data-k="'+k+'" onclick="mkCall(this.dataset.k)" class="oc-b oc-call ib"><i>'+ico('phone')+'</i>Zadzwoń</a>':'')+
-      (!pck&&!can&&i.phone?'<button class="oc-b oc-ready ib" data-k="'+k+'" onclick="qRdy(this.dataset.k)"><i>'+ico('mail')+'</i>SMS gotowe</button>':'')+
-      (!rdy&&!pck&&!can&&!i.phone?'<button class="oc-b oc-rdy0 ib" data-k="'+k+'" onclick="mkRdy0(this.dataset.k)"><i>'+ico('check')+'</i>Gotowe</button>':'')+
-      (rdy?'<button class="oc-b oc-pick ib" data-k="'+k+'" onclick="mkPck(this.dataset.k)"><i>'+ico('pkg')+'</i>Odebrane</button>':'')+
       '<button class="oc-b oc-edit ib" data-k="'+k+'" onclick="edOrd(this.dataset.k)"><i>'+ico('pencil')+'</i>Edytuj</button>'+
       ((pck||can)?'':'<button class="oc-b oc-del ib" data-k="'+k+'" onclick="cancelOrd(this.dataset.k)"><i>'+ico('x')+'</i>Anuluj</button>')+'</div>';
     return'<div class="o-card '+cc+'">'+'<div class="oc-body" data-k="'+k+'" onclick="openDet(this.dataset.k)">'+
@@ -193,7 +189,45 @@ function cardHtml(i){
       (i.notes?'<div class="oc-no">📝 '+esc(i.notes)+'</div>':'')+
       payHtml+
       '<div class="oc-dt"><span>'+(i.dateIn?'Przyjęto: '+ensYr(i.dateIn):'')+'</span><span>'+(co?'Odbiór: <b>'+co+'</b>':'')+' • '+sm+'</span></div>'+
-      '</div>'+act+'</div>';
+      '</div>'+(ro?'':pgBar(i))+act+'</div>';
+}
+// ---- pasek postępu na karcie ----
+function pgBar(i){
+  var st=i.status;if(st==='anulowane')return'';
+  var k=esc(i.key),rdy=st==='gotowe',pck=st==='odebrane',x=i.extra||{},ph=!!i.phone,fx=!!x.fix;
+  var inOk=!!(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto');
+  var outOk=!!(i.smsOutSent||(rdy&&i.smsInfo==='✉️ SMS Gotowe'));
+  var callOk=!!(x.callAt&&(!i.readyAt||x.callAt>=i.readyAt));
+  var nOn=pck?true:rdy?(outOk||callOk):inOk;
+  var nLab=pck?'Powiadom.':rdy?(outOk?'SMS wysł.':callOk?'Telefon':'Powiadom.'):(inOk?'SMS wysł.':'Powiadom.');
+  var gOn=rdy||pck,oOn=pck;
+  var nAct=!pck&&ph&&!nOn,gAct=st==='przyjeto'&&(nOn||!ph),oAct=rdy;
+  function seg(on,act,lab,step,click){
+    return'<div class="pg-s'+(on?' on':'')+(act?' act':'')+(click?' clk':'')+'"'+(click?' data-k="'+k+'" data-s="'+step+'" onclick="pgTap(this.dataset.k,this.dataset.s)"':'')+'><i></i><span>'+lab+'</span></div>';
+  }
+  var h='';
+  if(fx&&x.fixFromOut){var d=new Date(x.fixFromOut);h+='<div class="pg-old"><span>Wcześniej: odebrane '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'</span><b></b><span>✓</span></div>'}
+  h+='<div class="pg'+(pck?' pg-done':'')+(fx?' pg-fix':'')+'">'+seg(true,false,'Przyjęte','p',false)+seg(nOn,nAct,nLab,'n',ph&&!pck)+seg(gOn,gAct,'Gotowe','g',st==='przyjeto')+seg(oOn,oAct,'Odebrane','o',rdy)+'</div>';
+  return h;
+}
+function pgTap(k,s){
+  var i=getDB()[k];if(!i)return;
+  if(s==='g'){pillStatus(k,'gotowe');return}
+  if(s==='o'){mkPck(k);return}
+  if(s!=='n'||!i.phone)return;
+  var rdy=i.status==='gotowe',nr=(i.cardNo&&i.cardNo!=='Brak nr')?' '+i.cardNo:'';
+  var sent=rdy?(i.smsOutSent||i.smsInfo==='✉️ SMS Gotowe'):(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto');
+  var at=rdy?i.smsOutAt:i.smsInAt;
+  var info=sent?('SMS „'+(rdy?'gotowe':'przyjęto')+'” już wysłano'+(at?' '+fmtHM(at):'')+'.\n\n'):'';
+  uiShow('Powiadomić klienta'+nr+'?\n\n'+info+(sent?'Możesz wysłać SMS jeszcze raz albo zadzwonić.':'Wyślij SMS albo zadzwoń.'),[
+    {label:sent?'Wyślij SMS ponownie':'Wyślij SMS',cls:'ui-yes',fn:function(){rdy?qRdy(k,true):qIn(k,true)}},
+    {label:'Zadzwoń',cls:'ui-yes',fn:function(){if(rdy)smsAsk(k,'call');window.location.href='tel:'+i.phone}},
+    {label:'Wróć',cls:'ui-no'}]);
+}
+function qIn(k,force){
+  var i=getDB()[k];if(!i||!i.phone)return;
+  if(!force&&(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')){askYN('SMS „przyjęto” już wysłano. Wysłać ponownie z aktualnymi kwotami?',function(){qIn(k,true)},'Wyślij ponownie');return}
+  smsAsk(k,'in');window.location.href='sms:'+i.phone+'?body='+encodeURIComponent(buildSms('in',i,!!(i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')));
 }
 function mkCall(k){var i=getDB()[k];if(i&&i.status==='gotowe')smsAsk(k,'call')}
 function mkRdy0(k){setStatus(k,'gotowe')}
@@ -320,6 +354,7 @@ function openDet(k){
   if(can&&i.phone)b2+='<button class="act" style="background:#0d9488" data-k="'+ek+'" onclick="closeDet();cancSms(this.dataset.k)">✉️ '+(x.smsCancAt?'Wyślij info o anulowaniu ponownie':'Wyślij informację o anulowaniu')+'</button>';
   if(out&&!arch)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkReopen(this.dataset.k)">🔁 Poprawka (otwórz ponownie)</button>';
   if(can)b2+='<button class="act" style="background:#7c3aed" data-k="'+ek+'" onclick="closeDet();blkUncancel(this.dataset.k)">↩️ Cofnij anulowanie</button>';
+  if(i.phone&&i.status==='przyjeto'&&!arch)b2+='<button class="act" style="background:#2563eb" data-k="'+ek+'" onclick="closeDet();qIn(this.dataset.k)">'+ico('mail','s')+' '+((i.smsInSent||i.smsInfo==='✉️ SMS Przyjęto')?'Wyślij SMS „przyjęto” ponownie':'SMS „przyjęto”')+'</button>';
   if(!out&&!can&&!arch&&(!i.cardNo||i.cardNo==='Brak nr'))b2+='<button class="act" style="background:#0f766e" data-k="'+ek+'" onclick="closeDet();addCard(this.dataset.k)">'+ico('qr','s')+' Dopisz kartę</button>';
   if(!out&&!can)b2+='<button class="act x-btn" data-k="'+ek+'" onclick="closeDet();cancelOrd(this.dataset.k)">✖ Anuluj zlecenie</button>';
   if(b2)h+='<div class="m-btns det-col">'+b2+'</div>';
@@ -329,7 +364,7 @@ function openDet(k){
 function closeDet(){var m=document.getElementById('detMod');if(m)m.style.display='none'}
 try{updSmsB(null)}catch(e){}
 
-// ---- 1216-A: data „Dziś”, przyciski zadatku
+// ---- 1216-B: data „Dziś”, przyciski zadatku
 var dtForce=false;
 function dtCmp(){try{var i=document.getElementById('dateIn'),c=document.getElementById('dtCmp');if(!i||!c)return;var today=fmtPL(new Date()),v=ensYr((i.value||'').trim());var comp=(!dtForce&&document.activeElement!==i&&v===today);c.style.display=comp?'flex':'none';i.style.display=comp?'none':'';if(comp)document.getElementById('dtCmpT').textContent='Dziś, '+today}catch(e){}}
 function dtChg(){dtForce=true;var i=document.getElementById('dateIn');i.style.display='';document.getElementById('dtCmp').style.display='none';i.focus()}
